@@ -2740,3 +2740,4 @@
 {"url": "https://www.youtube.com/watch?v=W8x4m-qpmJ8", "title": "Fei Yu-ching - Yi Jian Mei (1983)", "thread": "", "tags": [], "ts": 1795898859, "via": "password"}
 {"action": "tag", "ids": ["t1795898859_0"], "add": ["#luca"], "remove": [], "ts": 1795898879, "via": "password"}
 {"url": "https://www.youtube.com/watch?v=GJP9ZTsgxJs", "title": "Daddy Yankee - Gasolina (2004)", "thread": "p1795898859", "tags": ["#luca"], "ts": 1795899652, "via": "password"}
+{"action": "edit", "thread": "p1859392284077487", "id": "t1874464815903567_0", "title": "L.A.C. - Blue Lagune (1994)", "url": "https://www.youtube.com/watch?v=uQjFk0JY2EQ", "tags": ["duplicate", "downtempo", "atmospheric"], "ts": 1795949463}
