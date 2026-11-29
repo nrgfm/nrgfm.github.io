@@ -2776,3 +2776,6 @@
 {"action": "tag", "ids": ["t25523961467193903_0"], "add": ["indie"], "remove": [], "ts": 1795950591}
 {"action": "tag", "ids": ["t25523921533864563_0"], "add": ["evergreens"], "remove": [], "ts": 1795950620}
 {"action": "edit", "thread": "p25523830120540371", "id": "t25523921533864563_0", "title": "Randy Newman – You've Got a Friend in Me (1995)", "url": "https://www.youtube.com/watch?v=0hG-2tQtdlE", "tags": ["evergreens"], "ts": 1795950631}
+{"action": "tag", "ids": ["t25523830120540371_0"], "add": ["ballad"], "remove": [], "ts": 1795950664}
+{"action": "edit", "thread": "p25523830120540371", "id": "t25523830120540371_0", "title": "Lady Gaga, Bruno Mars - Die With A Smile (2024)", "url": "https://www.youtube.com/watch?v=PfH7jq_uSCM", "tags": ["#elena", "ballad"], "ts": 1795950674}
+{"action": "tag", "ids": ["t25523830120540371_0"], "add": ["soul", "soft rock"], "remove": [], "ts": 1795950702}
