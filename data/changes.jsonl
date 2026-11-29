@@ -2741,3 +2741,4 @@
 {"action": "tag", "ids": ["t1795898859_0"], "add": ["#luca"], "remove": [], "ts": 1795898879, "via": "password"}
 {"url": "https://www.youtube.com/watch?v=GJP9ZTsgxJs", "title": "Daddy Yankee - Gasolina (2004)", "thread": "p1795898859", "tags": ["#luca"], "ts": 1795899652, "via": "password"}
 {"action": "edit", "thread": "p1859392284077487", "id": "t1874464815903567_0", "title": "L.A.C. - Blue Lagune (1994)", "url": "https://www.youtube.com/watch?v=uQjFk0JY2EQ", "tags": ["duplicate", "downtempo", "atmospheric"], "ts": 1795949463}
+{"action": "delete", "thread": "p7681095881907069", "id": "t7745314012151922_0", "ts": 1795949498, "url": "https://www.youtube.com/watch?v=uQjFk0JY2EQ", "title": "L A C    Blue Lagune 1994"}
