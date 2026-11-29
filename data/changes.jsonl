@@ -2748,3 +2748,5 @@
 {"action": "edit", "thread": "p1859392284077487", "id": "t1935306583152723_0", "title": "Voiski - TRN FCO [SUPER95-001] (2017)", "url": "https://www.youtube.com/watch?v=auqVUlfP30Q", "tags": [], "ts": 1795949753}
 {"action": "tag", "ids": ["t1935306583152723_0"], "add": ["experimental", "ambient trance"], "remove": [], "ts": 1795949780}
 {"action": "tag", "ids": ["t1935306583152723_0"], "add": ["deconstructed"], "remove": ["ambient trance"], "ts": 1795949789}
+{"action": "tag", "ids": ["t1879371458746236_0"], "add": ["rainforest"], "remove": [], "ts": 1795949815}
+{"action": "tag", "ids": ["t1879371458746236_0"], "add": ["downtempo"], "remove": [], "ts": 1795949822}
