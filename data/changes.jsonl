@@ -2756,3 +2756,5 @@
 {"action": "tag", "ids": ["t1647750301908354_0"], "add": ["deep house"], "remove": [], "ts": 1795949902}
 {"action": "edit", "thread": "p1638682829481768", "id": "t1676467359036648_0", "title": "Hi Mount & C.K - I Know (First Mix) (Regelbau 2016)", "url": "https://www.youtube.com/watch?v=JC0qh5mFIOg", "tags": [], "ts": 1795949958}
 {"action": "edit", "thread": "p1638682829481768", "id": "t1679789052037812_0", "title": "Casino Times - Oddity (Moomin Remix) (2017)", "url": "https://www.youtube.com/watch?v=hiufSA94vZU", "tags": [], "ts": 1795950032}
+{"action": "tag", "ids": ["t1668175576532493_0"], "add": ["balearic", "house", "smooth"], "remove": [], "ts": 1795950126}
+{"action": "edit", "thread": "p1638682829481768", "id": "t1668175576532493_0", "title": "Iz & Diz - Biolatinoids (2000)", "url": "https://www.youtube.com/watch?v=OffoLEgI3FA", "tags": ["balearic", "house", "smooth"], "ts": 1795950142}
