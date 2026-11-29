@@ -2774,3 +2774,5 @@
 {"action": "edit", "thread": "p25523830120540371", "id": "t25523978663858850_0", "title": "Weyes Blood - Do You Need My Love (2016)", "url": "https://www.youtube.com/watch?v=Ics8IKLLb1o", "tags": ["indie"], "ts": 1795950567}
 {"action": "edit", "thread": "p25523830120540371", "id": "t25523961467193903_0", "title": "Weyes Blood - Andromeda (2019)", "url": "https://www.youtube.com/watch?v=Aki1Xn36eJ8", "tags": [], "ts": 1795950586}
 {"action": "tag", "ids": ["t25523961467193903_0"], "add": ["indie"], "remove": [], "ts": 1795950591}
+{"action": "tag", "ids": ["t25523921533864563_0"], "add": ["evergreens"], "remove": [], "ts": 1795950620}
+{"action": "edit", "thread": "p25523830120540371", "id": "t25523921533864563_0", "title": "Randy Newman – You've Got a Friend in Me (1995)", "url": "https://www.youtube.com/watch?v=0hG-2tQtdlE", "tags": ["evergreens"], "ts": 1795950631}
