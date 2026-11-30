@@ -2789,3 +2789,5 @@
 {"url": "https://www.youtube.com/watch?v=7HHgedNNQco", "title": "Fleet Foxes - Helplessness Blues (2011)", "thread": "", "tags": ["indie folk", "chamber pop"], "ts": 1796025935}
 {"url": "https://www.youtube.com/watch?v=VCokhCqK9rw", "title": "Regina Spektor - Better (2006)", "thread": "p1792771349", "tags": ["2000s pop"], "ts": 1796026281}
 {"action": "tag", "ids": ["t1794047469_0"], "add": ["dreamy"], "remove": [], "ts": 1796026688}
+{"action": "tag", "ids": ["t1794047469_0"], "add": ["emotional"], "remove": [], "ts": 1796026704}
+{"action": "tag", "ids": ["t1794047469_0"], "add": ["chamber pop"], "remove": [], "ts": 1796026722}
