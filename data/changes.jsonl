@@ -2824,3 +2824,4 @@
 {"action": "tag", "ids": ["t2114492075234172_0"], "add": ["hardcore"], "remove": [], "ts": 1796029357}
 {"action": "edit", "thread": "p2114492075234172", "id": "t2145652452118134_0", "title": "Sneaker Pimps - Spin Spin Sugar (Armand's Dark Garage Mix) (1996)", "url": "https://www.youtube.com/watch?v=xYjTVyHO3dQ", "tags": ["london", "speed garage"], "ts": 1796029409}
 {"action": "promote", "thread": "p2114492075234172", "id": "t2145652452118134_0", "to": "original", "ts": 1796029439}
+{"action": "tag", "ids": ["t2140810425935670_0"], "add": ["fusion", "japanese", "smooth"], "remove": [], "ts": 1796029688}
