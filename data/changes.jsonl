@@ -2858,3 +2858,5 @@
 {"action": "tag", "ids": ["t5635670609782950_0"], "add": ["vgm"], "remove": ["ambient jungle"], "ts": 1796031394}
 {"action": "tag", "ids": ["t5635670609782950_0"], "add": ["future jungle"], "remove": [], "ts": 1796031442}
 {"action": "tag", "ids": ["t27179391961650837_0"], "add": ["hyper", "deconstructed", "art pop"], "remove": [], "ts": 1796033325}
+{"action": "edit", "thread": "p26891115727145130", "id": "t27179391961650837_0", "title": "SOPHIE – Is It Cold In The Water? (2018)", "url": "https://www.youtube.com/watch?v=RxyT8PRSDRo", "tags": ["hyper", "deconstructed", "art pop"], "ts": 1796033344}
+{"action": "tag", "ids": ["t27657571907166171_0"], "add": ["old school techno"], "remove": [], "ts": 1796033364}
