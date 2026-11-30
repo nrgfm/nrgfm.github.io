@@ -2840,3 +2840,4 @@
 {"action": "edit", "thread": "p2130512496965463", "id": "t2142315595785153_0", "title": "Dream Generation - The Mood (Moody Mix) (1995)", "url": "https://www.youtube.com/watch?v=zFNo3DXz02Q", "tags": [], "ts": 1796030125}
 {"action": "edit", "thread": "p2130512496965463", "id": "t2142315595785153_0", "title": "Dream Generation - The Mood (Moody Mix) (1995)", "url": "https://www.youtube.com/watch?v=zFNo3DXz02Q", "tags": ["jazzy house"], "ts": 1796030154}
 {"action": "edit", "thread": "p2130512496965463", "id": "t2142315595785153_0", "title": "Dream Generation - The Mood (Moody Mix) (1995)", "url": "https://www.youtube.com/watch?v=zFNo3DXz02Q", "tags": ["jazzy house"], "ts": 1796030154}
+{"action": "tag", "ids": ["t2142315595785153_0"], "add": ["balearic"], "remove": [], "ts": 1796030164}
