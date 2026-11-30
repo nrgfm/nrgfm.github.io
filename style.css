@@ -245,7 +245,7 @@ main { max-width: 860px; padding: 8px 24px calc(var(--dock-h, 0px) + 40px); }
   display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
   margin: 10px 0; padding: 8px; border-radius: var(--radius-sm); position: relative;
 }
-.head-row:hover { background: var(--surface); }
+.head-row:hover, .head-row.kb-on { background: var(--surface); }
 .head-row.playing { background: var(--surface-2); }
 .head-row.hit .t-title, .track.hit .tr-title {
   display: inline; background: var(--seek, var(--jade)); color: var(--jade-ink); padding: 2px 7px; /* the Add track fill, square like a highlighter (earlier colours: see the theme file) */ margin: 0 -3px; border-radius: 0; line-height: 1.55;
@@ -284,7 +284,7 @@ img.broken { visibility: hidden; }
   display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center;
   padding: 6px 8px; border-radius: var(--radius-sm);
 }
-.track:hover { background: var(--surface); }
+.track:hover, .track.kb-on { background: var(--surface); }
 .track.playing { background: var(--surface-2); }
 
 .track .chip { width: 48px; height: 36px; border-radius: 3px; background: var(--surface-2); object-fit: cover; display: block; }
@@ -1099,7 +1099,7 @@ html, body { touch-action: manipulation; }
   #resultInfo.two-rows .search-fields { position: absolute; right: auto; top: 50%; transform: translateY(calc(-50% - 3px)); justify-content: flex-start; flex-wrap: wrap; row-gap: 2px; column-gap: 12px; }
 }
 @media (max-width: 640px) {
-  #resultInfo .search-fields { order: 3; width: 100%; flex-wrap: wrap; gap: 4px 14px; }
+  #resultInfo .search-fields { order: 3; width: 100%; flex-wrap: nowrap; gap: 4px 14px; white-space: nowrap; } /* (always one line: placeFilters makes the words smaller to fit) */
 }
 /* edit card: the suggested releases start on the label's line and wrap under themselves */
 .af-sug .rel-releases { flex: 1 1 0; min-width: 0; }
@@ -1433,8 +1433,9 @@ body.side-open .tag-panel { visibility: hidden; }
 .tg-letter { margin: 22px 0 8px; font-size: 22px; font-weight: 500; color: var(--jade); scroll-margin-top: 140px; }
 .tg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tg-card { display: grid; gap: 2px; padding: 12px 14px; border: 1px dotted var(--line); border-radius: 6px; color: var(--text); text-decoration: none; }
-.tg-card:hover { background: var(--surface); border-color: var(--jade); }
-.tg-card:hover .tg-name { color: var(--jade); }
+.tg-card:hover, .tg-card.kb-on { background: var(--surface); border-color: var(--jade); }
+.tg-card:hover .tg-name, .tg-card.kb-on .tg-name { color: var(--jade); }
+.tag-input.kb-away { caret-color: transparent; } /* (a result below is marked with the arrows) */
 .tg-name { font-size: 17px; overflow-wrap: anywhere; }
 .tg-meta { color: var(--muted); font-size: 12.5px; }
 @media (max-width: 640px) {
@@ -1927,3 +1928,6 @@ input.yg-on { caret-color: transparent; }
 /* Threads' side list: the track titles in the player title's colour */
 .browse-panel .side-name { color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
 .browse-panel .browse-row.here .side-name { color: var(--jade); }
+
+/* the search field while a result below is marked with the arrows: no cursor in it */
+#q.kb-away, .tag-input.kb-away { caret-color: transparent; }

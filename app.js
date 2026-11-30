@@ -313,8 +313,17 @@ function placeFilters() {
   const info = $("#resultInfo"), f = info.querySelector(".search-fields");
   if (!f || info.hidden) return;
   f.querySelectorAll(".sf, .gi-n").forEach((x) => x.style.removeProperty("font-size"));
-  f.style.maxWidth = ""; f.style.left = ""; info.classList.remove("two-rows");
-  if (phone()) return;
+  f.style.maxWidth = ""; f.style.left = ""; f.style.columnGap = ""; info.classList.remove("two-rows");
+  if (phone()) { // (phone: always one line; the words get smaller until they fit)
+    const sizes = [...f.querySelectorAll(".sf, .gi-n")].map((x) => [x, parseFloat(getComputedStyle(x).fontSize)]);
+    const gap = parseFloat(getComputedStyle(f).columnGap) || 14;
+    for (let k = 0; k < 3 && f.scrollWidth > f.clientWidth + 0.5; k++) {
+      const r = Math.max(0.6, (f.clientWidth - 1) / f.scrollWidth) * (k ? 0.99 : 1), cur = parseFloat(f.style.columnGap) || gap;
+      for (const [x] of sizes) x.style.setProperty("font-size", parseFloat(getComputedStyle(x).fontSize) * r + "px", "important");
+      f.style.columnGap = cur * r + "px";
+    }
+    return;
+  }
   const n = info.querySelector(".result-n").getBoundingClientRect(), o = info.querySelector(".sf-order").getBoundingClientRect();
   const room = o.left - n.right - 36;
   if (f.getBoundingClientRect().width <= room) return;
@@ -328,7 +337,9 @@ addEventListener("resize", placeFilters);
 const whyBox = el("div", { class: "why", hidden: true });
 document.body.append(whyBox);
 let whyTimer = 0, whyRow = null, whyXY = [0, 0];
+const TOUCH_ONLY = matchMedia("(hover: none)").matches; // (phones: no note; holding a track there opens the quick tag field)
 document.addEventListener("mousemove", (e) => {
+  if (TOUCH_ONLY || phone()) return;
   whyXY = [e.clientX, e.clientY];
   const title = e.target.closest && e.target.closest(".tr-title, .t-title"); // only over the highlighted title itself
   const row = title && title.closest(".thread.searching .track.hit, .thread.searching .head-row.hit, .result-item .track.hit");
@@ -737,14 +748,20 @@ const browsePanel = el("aside", { class: "tag-panel hist-panel browse-panel", hi
 document.body.append(browsePanel);
 const BROWSE_KEY = "nrgfm-browse", BROWSE_MAX = 300;
 let browse = { seen: [], marks: [] }; // seen: post ids, newest first; marks: bookmarked post ids, newest first
-try { const b = JSON.parse(localStorage.getItem(BROWSE_KEY) || "null"); if (b && Array.isArray(b.seen)) browse = { seen: b.seen, marks: Array.isArray(b.marks) ? b.marks : [] }; } catch {}
+// (kept in this browser's storage; every change first reads what's stored, so two open tabs don't undo each other's
+// bookmarks, and a tab redraws its list when another tab changes it)
+const loadBrowse = () => { try { const b = JSON.parse(localStorage.getItem(BROWSE_KEY) || "null"); if (b && Array.isArray(b.seen)) browse = { seen: b.seen, marks: Array.isArray(b.marks) ? b.marks : [] }; } catch {} };
+loadBrowse();
 const saveBrowse = () => { try { localStorage.setItem(BROWSE_KEY, JSON.stringify(browse)); } catch {} };
+addEventListener("storage", (e) => { if (e.key === BROWSE_KEY) { loadBrowse(); drawBrowse(); } });
 function browseAdd(id) {
   if (level() !== 1 || !id) return;
+  loadBrowse();
   browse.seen = [id, ...browse.seen.filter((x) => x !== id)].slice(0, BROWSE_MAX);
   saveBrowse(); drawBrowse();
 }
 function browseMark(id) {
+  loadBrowse();
   browse.marks = browse.marks.includes(id) ? browse.marks.filter((x) => x !== id) : [id, ...browse.marks];
   saveBrowse(); drawBrowse();
 }
@@ -2786,7 +2803,11 @@ function inBtn(label, search, input) {
       e.preventDefault();
       let q = e.currentTarget.closest("form").title.value.trim();
       if (google && q) { q = googleTitle(q); if (e.metaKey || e.ctrlKey) q += " year"; } // (Cmd/Ctrl: the cleaned title + " year")
-      if (q) open(search + encodeURIComponent(q), "_blank", "noopener");
+      if (!q) return;
+      const go = () => open(search + encodeURIComponent(q), "_blank", "noopener");
+      // (with Cmd/Ctrl held the browser would open the tab in the background; opened a moment later, outside the
+      // click, it opens in front like a plain click)
+      if (e.metaKey || e.ctrlKey) setTimeout(go, 0); else go();
     } }, label));
 }
 function closeAddForm(form, opts = {}) {
@@ -3740,7 +3761,24 @@ function tagSearchField() {
       t.name, el("span", { class: "gi-n" }, t.tracks.length)))));
     drop.hidden = !opts.length;
   };
-  const update = () => { tp.q = input.value; drawChips(); drawDrop(); renderTagsPage(); };
+  // (on the Tags page the matching tags already show below while typing, so no list under the field; ↓ / ↑ walk
+  // through the boxes below instead, Enter opens the one marked, typing goes on in the field)
+  const gridKeys = () => view === "tags";
+  let kb = -1;
+  const boxes = () => [...document.querySelectorAll("#threads .tg-card")];
+  const markBox = (k) => {
+    const bs = boxes();
+    kb = Math.max(-1, Math.min(k, bs.length - 1));
+    bs.forEach((b, j) => b.classList.toggle("kb-on", j === kb));
+    input.classList.toggle("kb-away", kb > -1);
+    const b = bs[kb];
+    if (b) {
+      const r = b.getBoundingClientRect(), top = contentTop() + 8, bottom = innerHeight - ($("#dock").hidden ? 0 : $("#dock").offsetHeight) - 12;
+      if (r.top < top || r.bottom > bottom) pageScrollTo(Math.max(0, (scroller() === window ? scrollY : document.body.scrollTop) + r.top - (r.top < top ? top : bottom - r.height)));
+      if (!phone()) openTagPanel(b.dataset.tag, false);
+    } else if (k < 0) pageScrollTo(0);
+  };
+  const update = () => { tp.q = input.value; kb = -1; input.classList.remove("kb-away"); drawChips(); if (!gridKeys()) drawDrop(); renderTagsPage(); };
   const pick = (g) => { // a tag picked from the suggestions: kept as a search, highlighted and in the panel
     tp.terms = [...tp.terms.filter((x) => x !== g), g]; input.value = ""; tp.q = "";
     drawChips(); drop.hidden = true; renderTagsPage();
@@ -3748,9 +3786,16 @@ function tagSearchField() {
   };
   input.addEventListener("input", update);
   input.addEventListener("blur", () => setTimeout(() => (drop.hidden = true), 100));
-  input.addEventListener("focus", () => { if (input.value.trim()) drawDrop(); });
+  input.addEventListener("focus", () => { if (input.value.trim() && !gridKeys()) drawDrop(); });
+  input.addEventListener("blur", () => { if (kb > -1) { kb = -1; boxes().forEach((b) => b.classList.remove("kb-on")); input.classList.remove("kb-away"); } });
   input.addEventListener("keydown", (e) => {
     const items = [...drop.querySelectorAll("li")];
+    if (gridKeys() && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); markBox(kb + (e.key === "ArrowDown" ? 1 : -1)); return; }
+      if (e.key === "Enter" && kb > -1) { e.preventDefault(); const b = boxes()[kb]; if (b) openTagPage(b.dataset.tag); return; }
+      if (e.key === "Escape" && kb > -1) { e.preventDefault(); e.stopPropagation(); markBox(-1); return; }
+      if (kb > -1 && (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete")) markBox(-1); // (typing: back in the field)
+    }
     if (e.key === "Enter") {
       e.preventDefault();
       if (active > -1 && opts[active]) { pick(opts[active].name); return; }
@@ -4418,6 +4463,40 @@ function playNextResult() {
   const [t, i] = list[qPlay.n];
   play(t, i);
 }
+/* ↓ / ↑ in the search field (computer): walk through the results shown (the page scrolls along), Enter plays the one
+   marked; ↑ from the first, typing, or Esc: back in the field */
+let qKb = -1;
+const qRows = () => { const rows = [...document.querySelectorAll("#threads .track.hit, #threads .head-row.hit")]; return rows.length ? rows : [...document.querySelectorAll("#threads .track[data-k], #threads .head-row[data-k]")]; };
+function qMark(k) {
+  let rows = qRows();
+  while (k >= rows.length && rendered < shown.length) { renderMore(); rows = qRows(); } // (further down isn't drawn yet)
+  qKb = Math.max(-1, Math.min(k, rows.length - 1));
+  document.querySelectorAll("#threads .kb-on").forEach((r) => r.classList.remove("kb-on"));
+  $("#q").classList.toggle("kb-away", qKb > -1);
+  const r = rows[qKb];
+  if (r) {
+    r.classList.add("kb-on");
+    const b = r.getBoundingClientRect(), top = contentTop() + 8, bottom = innerHeight - ($("#dock").hidden ? 0 : $("#dock").offsetHeight) - 12;
+    if (b.top < top || b.bottom > bottom) pageScrollTo(Math.max(0, (scroller() === window ? scrollY : document.body.scrollTop) + b.top - (b.top < top ? top : bottom - b.height)));
+  } else if (k < 0) pageScrollTo(0);
+}
+function qPlayMarked() {
+  const r = qRows()[qKb], k = r && r.dataset.k;
+  if (!k) return;
+  const tid = k.slice(0, k.lastIndexOf(":")), i = +k.slice(k.lastIndexOf(":") + 1), t = threads.find((x) => x.id === tid);
+  if (t) play(t, i);
+}
+$("#q").addEventListener("input", () => { if (qKb > -1) { qKb = -1; $("#q").classList.remove("kb-away"); } });
+$("#q").addEventListener("blur", () => { if (qKb > -1) { qKb = -1; $("#q").classList.remove("kb-away"); document.querySelectorAll("#threads .kb-on").forEach((r) => r.classList.remove("kb-on")); } });
+$("#q").addEventListener("keydown", (e) => {
+  if (phone() || e.metaKey || e.ctrlKey || e.altKey || !query) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); clearTimeout(timer);
+    if (fold($("#q").value) !== query) { runSearch(); qKb = -1; }
+    qMark(qKb + (e.key === "ArrowDown" ? 1 : -1));
+  } else if (e.key === "Enter" && !e.shiftKey && qKb > -1) { e.preventDefault(); e.stopImmediatePropagation(); qPlayMarked(); }
+  else if (e.key === "Escape" && qKb > -1) { e.preventDefault(); e.stopImmediatePropagation(); qMark(-1); }
+});
 $("#q").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   e.preventDefault(); clearTimeout(timer);
@@ -4912,7 +4991,6 @@ function lkItemNode(x) {
       const draw = () => row.replaceChildren(el("span", { class: "lk-line-text" }, lkLineText(ln)),
         el("span", { class: "lk-btns" },
           el("button", { class: "when-link", onclick: () => copyIn(lkLineText(ln)) }, "Copy"),
-          el("button", { class: "when-link", onclick: edit }, "Edit"),
           lkSearchBtns(() => lkLineText(ln))));
       const edit = () => {
         const input = el("input", { type: "text", class: "lk-in lk-line-in", value: lkLineText(ln) });
