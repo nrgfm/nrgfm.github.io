@@ -2801,3 +2801,5 @@
 {"action": "tag", "ids": ["t1793477449_0"], "add": ["dramatic"], "remove": [], "ts": 1796027684}
 {"action": "tag", "ids": ["t5189443034405712_0"], "add": ["eclectic 80s"], "remove": [], "ts": 1796028404}
 {"action": "tag", "ids": ["t5189451817738167_0"], "add": ["city pop", "eclectic 80s", "eurobeat"], "remove": [], "ts": 1796028482}
+{"action": "edit", "thread": "p5189443034405712", "id": "t5189451817738167_0", "title": "D-PROJECT - SAYONARA, SO LONG (1988)", "url": "https://www.youtube.com/watch?v=9G3rBU8k9Ok", "tags": ["city pop", "eclectic 80s", "eurobeat"], "ts": 1796028494}
+{"action": "tag", "ids": ["t5189451817738167_0"], "add": [], "remove": ["eurobeat"], "ts": 1796028508}
