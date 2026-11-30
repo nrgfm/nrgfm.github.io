@@ -1931,3 +1931,6 @@ input.yg-on { caret-color: transparent; }
 
 /* the search field while a result below is marked with the arrows: no cursor in it */
 #q.kb-away, .tag-input.kb-away { caret-color: transparent; }
+
+/* search: the result marked with ↓ / ↑ also gets a dotted line around its box */
+#threads .track.kb-on, #threads .head-row.kb-on { outline: 1px dotted var(--muted); outline-offset: -1px; }

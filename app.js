@@ -981,6 +981,7 @@ $("#menu").addEventListener("click", (e) => {
   if (VIEW_NAMES[b.dataset.view] || (phone() && b.dataset.view === "random")) toggleMenu(false); // a page closes the menu (phone: Random too)
   if (b.dataset.view === "tags") tagsByLatest = false; // (Tags opens A–Z)
   setView(b.dataset.view);
+  if (b.dataset.view === "threads") freshIfNewer(); // (what was changed since this page was opened shows up, without a reload)
 });
 /* scrolling the page closes the menu; the page is moved back by the menu's height, so nothing jumps */
 let keepMenuUntil = 0; // (a size change moves the page a little: that doesn't close the menu)
@@ -2956,11 +2957,13 @@ async function freshData(version) {
     pendingSaves = pendingSaves.filter((p) => !done.has(p.key));
     if (pendingSaves.length) return; // not all there yet: the next publish
   }
-  let d, m;
+  let d, m, x, ai;
   try {
-    [d, m] = await Promise.all([
+    [d, m, x, ai] = await Promise.all([
       fetch("data/tracks.json?fresh=" + Date.now(), { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; return r.json(); }),
       fetch("data/meta.json?fresh=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("data/extra.json?fresh=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null), // (years, genres, …)
+      fetch("data/ai.json?fresh=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
   } catch { return; }
   if (busy()) { setTimeout(() => freshData(version), 10000); return; }
@@ -2970,6 +2973,7 @@ async function freshData(version) {
   const anchorId = anchor && anchor.id, anchorAt = anchor ? anchor.getBoundingClientRect().top : 0;
   const nowTr = playing && playing.thread.tracks[playing.index], nowThread = playing && playing.thread.id;
   if (m) meta = m;
+  if (x) extra = withGemini(x, ai || {});
   if (version) dataVersion = version;
   threads = d.threads;
   for (const t of threads) for (const tr of t.tracks) { setYear(tr); setGenresOf(tr); setArtistCountry(tr); }
@@ -4476,9 +4480,10 @@ function qMark(k) {
   const r = rows[qKb];
   if (r) {
     r.classList.add("kb-on");
-    const b = r.getBoundingClientRect(), top = contentTop() + 8, bottom = innerHeight - ($("#dock").hidden ? 0 : $("#dock").offsetHeight) - 12;
-    if (b.top < top || b.bottom > bottom) pageScrollTo(Math.max(0, (scroller() === window ? scrollY : document.body.scrollTop) + b.top - (b.top < top ? top : bottom - b.height)));
-  } else if (k < 0) pageScrollTo(0);
+    // (the page glides, so it's clear which way it went; it starts a little before the marked one reaches the edge)
+    const b = r.getBoundingClientRect(), top = contentTop() + 70, bottom = innerHeight - ($("#dock").hidden ? 0 : $("#dock").offsetHeight) - 70;
+    if (b.top < top || b.bottom > bottom) scroller().scrollTo({ top: Math.max(0, (scroller() === window ? scrollY : document.body.scrollTop) + b.top - (b.top < top ? top : bottom - b.height)), behavior: "smooth" });
+  } else if (k < 0) scroller().scrollTo({ top: 0, behavior: "smooth" });
 }
 function qPlayMarked() {
   const r = qRows()[qKb], k = r && r.dataset.k;
@@ -4528,7 +4533,7 @@ if (HOVER_MENU) {
   document.documentElement.addEventListener("mouseleave", () => { if (!$("#menu").hidden && !tClose) tClose = setTimeout(() => { tClose = null; toggleMenu(false); }, 100); });
 }
 $("#q").addEventListener("mousedown", () => { if (!$("#menu").hidden) toggleMenu(false); }); // clicking in the search closes the menu
-$("#home").ondblclick = (e) => { e.preventDefault(); toggleMenu(false); setView("threads"); }; // back to Threads
+$("#home").ondblclick = (e) => { e.preventDefault(); toggleMenu(false); setView("threads"); freshIfNewer(); }; // back to Threads, with what was changed since (no reload)
 
 /* Gemini's decision (from what the lookups found, or its own web search) replaces the lookups' suggested
    release, year and genres; the years the lookups found stay as "also" */
