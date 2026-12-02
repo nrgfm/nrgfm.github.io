@@ -4068,8 +4068,8 @@ addEventListener("scroll", () => {
 }, { passive: true });
 addEventListener("resize", placeTpBar);
 /* Threads (with the side list): a scroll bar like the Mac's own, at the window's right edge, centred in the gap right
-   of the side list. Its handle stands for the whole archive (the posts not drawn yet counted at the average height
-   of those drawn), so it doesn't shrink as more are drawn. Shows while scrolling and fades out a second later;
+   of the side list. Its handle stands for the page as drawn so far, like the Mac's own: big at first, smaller as
+   more posts are drawn further down. Shows while scrolling and fades out a second later;
    under the pointer while showing it gets wider with a faint track; at the top and bottom it squeezes when the page
    is pulled past the end (where the browser says so). Drag it or click beside it: the page goes there (the posts on
    the way are drawn first). */
@@ -4080,7 +4080,7 @@ function macEstimate() {
   const list = $("#threads"), drawn = Math.max(1, rendered), left = Math.max(0, shown.length - rendered);
   const listTop = list.getBoundingClientRect().top + pageY(), listH = list.offsetHeight;
   const docH = document.documentElement.scrollHeight;
-  return docH + left * (listH / drawn); // the whole page, as if every post were drawn
+  return docH; // (as the Mac's own: the page as drawn so far, so the handle starts big and gets smaller as more posts are drawn)
 }
 function placeMacBar() {
   const on = view === "threads" && !phone() && typeof browsePanel !== "undefined" && !browsePanel.hidden;
