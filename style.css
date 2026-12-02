@@ -1355,7 +1355,7 @@ html.tp-own-bar { scrollbar-width: none; }
 html.tp-own-bar::-webkit-scrollbar { display: none; }
 .tp-bar { position: fixed; z-index: 3; width: 8px; border-radius: 4px; }
 .tp-bar[hidden] { display: none; }
-.tp-bar-thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: var(--line); cursor: grab; }
+.tp-bar-thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: var(--line); cursor: default; } /* (the normal arrow, also while dragging) */
 .tp-bar-thumb { transition: background .25s; }
 .tp-bar.clear .tp-bar-thumb { background: transparent; transition: background .6s; } /* (Threads: see-through when still) */
 .tp-bar:hover .tp-bar-thumb, .tp-bar.drag .tp-bar-thumb, .tp-bar.live .tp-bar-thumb { background: var(--muted); transition: none; }
@@ -1941,3 +1941,6 @@ input.yg-on { caret-color: transparent; }
 .float-layer { position: sticky; top: 0; height: 0; z-index: 9; }
 @media (min-width: 641px) { .float-layer > .tag-panel, .float-layer > .tp-bar { position: absolute; } }
 @media (max-width: 640px) { .float-layer { z-index: 30; } }
+
+/* Threads: the pointer on the bar's line or handle doesn't show it; only scrolling (or dragging it) does */
+.tp-bar.clear:hover:not(.live):not(.drag) .tp-bar-thumb { background: transparent; transition: background .6s; }
