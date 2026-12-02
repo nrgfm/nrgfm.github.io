@@ -4016,6 +4016,7 @@ function drawTagPanel(show, page) {
    and on Threads while the side list is there (there it's see-through until the page scrolls or the pointer is on it).
    It runs from below the header (and the sticky line) to above the player bar, never over them. */
 const tpBar = el("div", { class: "tp-bar", hidden: true }, el("div", { class: "tp-bar-thumb" }));
+let tpBarPx = 71; // the handle's length on the Tags page (as measured there; this until then)
 document.body.append(tpBar);
 function placeTpBar() {
   const onTags = tagsView() && !phone() && !tagPanel.box.hidden && !$("#q").value.trim();
@@ -4030,7 +4031,10 @@ function placeTpBar() {
   const H = Math.max(40, bottom - top), docH = document.documentElement.scrollHeight, vh = innerHeight;
   tpBar.style.left = Math.round((list.right + pl.left) / 2 - 4) + "px";
   tpBar.style.top = top + "px"; tpBar.style.height = H + "px";
-  const thumb = tpBar.firstChild, th = Math.max(30, H * Math.min(1, vh / docH));
+  // (on Threads the handle has the Tags page's size: the list there keeps growing as more posts are drawn, so its own
+  // size would mean nothing)
+  const thumb = tpBar.firstChild, th = onThreads ? Math.min(H, tpBarPx) : Math.max(30, H * Math.min(1, vh / docH));
+  if (onTags && docH > vh) tpBarPx = th;
   tpBar.hidden = docH <= vh + 2;
   thumb.style.height = th + "px";
   thumb.style.top = (docH > vh ? Math.max(0, Math.min(1, scrollY / (docH - vh))) * (H - th) : 0) + "px"; // (no overshoot past the ends)
