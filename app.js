@@ -726,8 +726,13 @@ function setThumbSize() {
 setThumbSize();
 document.body.classList.add("hist-thumbs-on");
 /* History: hovering a post with tracks under it shows them in the side space (as on Tags: only the list) */
+/* the side panels and the page's own scroll bar sit in a layer that sticks to the top of the page like the header
+   (not fixed to the window): when the Mac pulls the page down past its top (the bounce), they move with it */
+const floatLayer = el("div", { class: "float-layer" });
+document.body.prepend(floatLayer);
+const layerTop = () => floatLayer.getBoundingClientRect().top; // (0, or how far the page is pulled down)
 const histPanel = el("aside", { class: "tag-panel hist-panel", hidden: true });
-document.body.append(histPanel);
+floatLayer.append(histPanel);
 let histHoverT = 0, histTh = null;
 function hideHistPanel() { histPanel.hidden = true; histTh = null; document.querySelectorAll(".month-row.on").forEach((r) => r.classList.remove("on")); }
 function showHistPanel(th, row) {
@@ -745,7 +750,7 @@ function showHistPanel(th, row) {
 /* Threads (level 1, laptop): the posts opened by their date, newest on top, in the side space. A bookmarked post
    stays at the top (above the others, the newest bookmark first) until its bookmark is taken off. Kept on this device. */
 const browsePanel = el("aside", { class: "tag-panel hist-panel browse-panel", hidden: true });
-document.body.append(browsePanel);
+floatLayer.append(browsePanel);
 const BROWSE_KEY = "nrgfm-browse", BROWSE_MAX = 300;
 let browse = { seen: [], marks: [] }; // seen: post ids, newest first; marks: bookmarked post ids, newest first
 // (kept in this browser's storage; every change first reads what's stored, so two open tabs don't undo each other's
@@ -3878,7 +3883,7 @@ function renderTagsPage() {
 /* the panel: computer, in the column on the right (hovering a row shows its tag; clicking a row keeps it there);
    phone, full screen over the page */
 const tagPanel = { box: el("aside", { class: "tag-panel", hidden: true }) };
-document.body.append(tagPanel.box);
+floatLayer.append(tagPanel.box);
 function openTagPanel(g, pin) {
   if (tp.active !== g) tp.editing = false;
   tp.active = g; if (pin !== undefined) tp.pinned = !!pin;
@@ -3896,7 +3901,7 @@ function placeSidePanel(box) {
     const barTop = d.hidden ? innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h")) || 90) : d.querySelector(".bar").getBoundingClientRect().top;
     bottom = Math.min(bottom, barTop - 8 - 204 - 10);
   }
-  box.style.top = top + "px"; box.style.maxHeight = Math.max(160, bottom - top) + "px";
+  box.style.top = top - layerTop() + "px"; box.style.maxHeight = Math.max(160, bottom - top) + "px";
 }
 addEventListener("resize", () => { if (tagsView()) { if (!phone() && innerWidth < 966) tagPanel.box.hidden = true; else if (!phone()) drawTagPanel(); } });
 function hideTagPanel() { tagPanel.box.hidden = true; document.body.classList.remove("tag-panel-open"); if (typeof placeTpBar === "function") placeTpBar(); }
@@ -4017,7 +4022,7 @@ function drawTagPanel(show, page) {
    It runs from below the header (and the sticky line) to above the player bar, never over them. */
 const tpBar = el("div", { class: "tp-bar", hidden: true }, el("div", { class: "tp-bar-thumb" }));
 let tpBarPx = 71; // the handle's length on the Tags page (as measured there; this until then)
-document.body.append(tpBar);
+floatLayer.append(tpBar);
 function placeTpBar() {
   const onTags = tagsView() && !phone() && !tagPanel.box.hidden && !$("#q").value.trim();
   const onThreads = !onTags && view === "threads" && !phone() && typeof browsePanel !== "undefined" && !browsePanel.hidden;
@@ -4030,7 +4035,7 @@ function placeTpBar() {
   const vh0 = $("#viewHead"), top = (vh0.hidden ? headerBottom() : vh0.getBoundingClientRect().bottom) + 4, d = $("#dock"), bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4; // (down to the player bar, also with the video window open: that sits right of the bar)
   const H = Math.max(40, bottom - top), docH = document.documentElement.scrollHeight, vh = innerHeight;
   tpBar.style.left = Math.round((list.right + pl.left) / 2 - 4) + "px";
-  tpBar.style.top = top + "px"; tpBar.style.height = H + "px";
+  tpBar.style.top = top - layerTop() + "px"; tpBar.style.height = H + "px";
   // (on Threads the handle has the Tags page's size: the list there keeps growing as more posts are drawn, so its own
   // size would mean nothing)
   const thumb = tpBar.firstChild, th = onThreads ? Math.min(H, tpBarPx) : Math.max(30, H * Math.min(1, vh / docH));

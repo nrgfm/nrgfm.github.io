@@ -1935,3 +1935,9 @@ input.yg-on { caret-color: transparent; }
 
 /* search: the result marked with ↓ / ↑ also gets a dotted line around its box */
 #threads .track.kb-on, #threads .head-row.kb-on { outline: 1px dotted var(--muted); outline-offset: -1px; }
+
+/* the layer for the side panels and the page's scroll bar: stuck to the top like the header, so the Mac's bounce at the
+   top of the page moves them along; under the player bar and the video window, over the page */
+.float-layer { position: sticky; top: 0; height: 0; z-index: 9; }
+@media (min-width: 641px) { .float-layer > .tag-panel, .float-layer > .tp-bar { position: absolute; } }
+@media (max-width: 640px) { .float-layer { z-index: 30; } }
