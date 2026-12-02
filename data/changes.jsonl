@@ -2864,3 +2864,4 @@
 {"action": "edit", "thread": "p26891115727145130", "id": "t27853363867586973_0", "title": "Ignition Technician - Worq It (Original Mix) (2000)", "url": "https://www.youtube.com/watch?v=9_nl43uU6Mc", "tags": ["hard house"], "ts": 1796033404}
 {"action": "tag", "ids": ["t27853363867586973_0"], "add": ["old school techno"], "remove": [], "ts": 1796033418}
 {"action": "recheck", "ts": 1796054732, "meta_set": {"https://www.youtube.com/watch?v=juuWYMkXkyA": {"dead": true, "status": 404}}, "meta_clear": [], "tag": [{"ids": ["t9444557215560918_0"], "add": ["broken link"]}, {"ids": [], "add": ["plays on youtube only"]}, {"ids": [], "remove": ["broken link", "plays on youtube only"]}]}
+{"action": "tag", "ids": ["t29810901285166545_0"], "add": ["emo"], "remove": [], "ts": 1796200751}
