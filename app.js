@@ -964,6 +964,7 @@ function setView(v, keepHash) {
   document.querySelectorAll("#menu [data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view || (view === "lookup" && b.dataset.view === "activity"))));
   preSearch = null; $("#q").value = ""; syncClear();
   runSearch(); pageScrollTo(0);
+  requestAnimationFrame(() => typeof placeMacBar === "function" && placeMacBar());
   if (view === "tags" && tp.restoreY != null) { const y = tp.restoreY; tp.restoreY = null; requestAnimationFrame(() => pageScrollTo(y)); }
 }
 function toggleMenu(open = $("#menu").hidden) {
@@ -4071,12 +4072,13 @@ addEventListener("scroll", () => {
   tpBarShow(); // shown while scrolling
 }, { passive: true });
 addEventListener("resize", placeTpBar);
-/* Threads (with the side list): a scroll bar like the Mac's own, at the window's right edge, centred in the gap right
-   of the side list. Its handle stands for the page as drawn so far, like the Mac's own: big at first, smaller as
+/* Threads, Archive, Genres and History (computer, every level): a scroll bar like the Mac's own, at the window's
+   right edge, centred in the gap right of the side panels. Its handle stands for the page as drawn so far, like the Mac's own: big at first, smaller as
    more posts are drawn further down. Shows while scrolling and fades out a second later;
    under the pointer while showing it gets wider with a faint track; at the top and bottom it squeezes when the page
    is pulled past the end (where the browser says so). Drag it or click beside it: the page goes there (the posts on
    the way are drawn first). */
+const MAC_VIEWS = ["threads", "tagged", "genres", "history"]; // (all levels, computer)
 const macBar = el("div", { class: "mac-bar", hidden: true }, el("div", { class: "mac-bar-thumb" }));
 floatLayer.append(macBar);
 let macGeom = null;
@@ -4087,18 +4089,20 @@ function macEstimate() {
   return docH; // (as the Mac's own: the page as drawn so far, so the handle starts big and gets smaller as more posts are drawn)
 }
 function placeMacBar() {
-  const on = view === "threads" && !phone() && typeof browsePanel !== "undefined" && !browsePanel.hidden;
+  const on = MAC_VIEWS.includes(view) && !phone();
+  document.documentElement.classList.toggle("mac-own-bar", on); // (the browser's own bar hidden meanwhile)
   macBar.hidden = !on;
   if (!on) { macGeom = null; return; }
-  const pl = browsePanel.getBoundingClientRect(), W = document.documentElement.clientWidth, w = 11;
-  const top = headerBottom() + 11, d = $("#dock"), bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4;
+  const W = document.documentElement.clientWidth, w = 11, vh0 = $("#viewHead");
+  const vr = vh0.getBoundingClientRect(), sticky = !vh0.hidden && vh0.offsetHeight && vh0.offsetHeight < innerHeight / 3 && vr.bottom > headerBottom(); // (a page's sticky line under the header; not Genres' whole page)
+  const top = sticky ? Math.min(vr.bottom, headerBottom() + vh0.offsetHeight) + 4 : headerBottom() + 11, d = $("#dock"), bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4;
   const H = Math.max(40, bottom - top), vh = innerHeight, total = Math.max(vh + 1, macEstimate()), y = pageY();
   const max = total - vh;
   let th = Math.max(24, H * vh / total), pos = Math.max(0, Math.min(1, y / max)) * (H - th);
   if (y < 0) { th = Math.max(8, th + y); pos = 0; } // (pulled past the top: squeezed)
   const realMax = document.documentElement.scrollHeight - vh;
-  if (y > realMax && rendered >= shown.length) { const o = y - realMax; th = Math.max(8, th - o); pos = H - th; } // (past the bottom)
-  macBar.style.left = (pl.right + W) / 2 - w / 2 + "px"; // (the same gap on both sides)
+  if (y > realMax && (rendered >= shown.length || !(view === "threads" || view === "tagged"))) { const o = y - realMax; th = Math.max(8, th - o); pos = H - th; } // (past the bottom)
+  macBar.style.left = W - 8 - w / 2 + "px"; // (centred 8px from the edge: the same gap to the side panels, 16px from the edge, on both sides)
   macBar.style.top = top - layerTop() + "px"; macBar.style.height = H + "px";
   const thumb = macBar.firstChild;
   thumb.style.height = th + "px"; thumb.style.transform = `translateY(${pos}px)`;
@@ -4111,7 +4115,7 @@ function macShow() {
 function macGo(frac) { // (0–1 of the whole archive)
   if (!macGeom) return;
   const target = Math.max(0, Math.min(1, frac)) * macGeom.max;
-  while (rendered < shown.length && document.documentElement.scrollHeight - innerHeight < target) renderMore(); // (draw the posts on the way first)
+  while ((view === "threads" || view === "tagged") && rendered < shown.length && document.documentElement.scrollHeight - innerHeight < target) renderMore(); // (draw the posts on the way first)
   pageScrollTo(target);
 }
 macBar.addEventListener("pointerdown", (e) => {
@@ -4126,7 +4130,7 @@ macBar.addEventListener("pointerdown", (e) => {
   const up = () => { macBar.classList.remove("drag"); macBar.removeEventListener("pointermove", move); macBar.removeEventListener("pointerup", up); macBar.removeEventListener("pointercancel", up); macShow(); };
   macBar.addEventListener("pointermove", move); macBar.addEventListener("pointerup", up); macBar.addEventListener("pointercancel", up);
 });
-addEventListener("scroll", () => { if (view !== "threads") return; placeMacBar(); if (!macBar.hidden) macShow(); }, { passive: true });
+addEventListener("scroll", () => { if (!MAC_VIEWS.includes(view)) return; placeMacBar(); if (!macBar.hidden) macShow(); }, { passive: true });
 addEventListener("resize", placeMacBar);
 function fmtTs(ts) { const d = new Date(ts * 1000); return d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); }
 addEventListener("scroll", () => placeTagPanel(), { passive: true });
@@ -4960,6 +4964,7 @@ document.addEventListener("click", (e) => {
   document.body.dataset.view = view;
   if (!phone()) idleDock(); // the empty player bar is there from the start on a computer
   runSearch();
+  requestAnimationFrame(placeMacBar);
   if (deepT) { goToThread(deepT); markThread(deepT.id); }
   watchHistory(); watchIndex();
   checkSetupHash();

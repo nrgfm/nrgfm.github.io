@@ -1351,8 +1351,8 @@ body:not(.key) .owner-only, body:not(.key) .key-only { display: none !important;
 .tp-p-list { overflow-y: auto; margin: 0 -6px; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; min-height: 60px; }
 .tp-y { margin-left: auto; color: var(--muted); font-size: 12px; flex: none; }
 /* the page's own scroll bar, drawn between the list and the panel (computer, Tags page) */
-html.tp-own-bar { scrollbar-width: none; }
-html.tp-own-bar::-webkit-scrollbar { display: none; }
+html.tp-own-bar, html.mac-own-bar { scrollbar-width: none; }
+html.tp-own-bar::-webkit-scrollbar, html.mac-own-bar::-webkit-scrollbar { display: none; }
 .tp-bar { position: fixed; z-index: 3; width: 8px; border-radius: 4px; }
 .tp-bar[hidden] { display: none; }
 .tp-bar-thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: var(--line); cursor: default; } /* (the normal arrow, also while dragging) */
