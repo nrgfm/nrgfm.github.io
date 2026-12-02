@@ -4103,7 +4103,7 @@ function placeMacBar() {
   const top = sticky ? Math.min(vr.bottom, headerBottom() + vh0.offsetHeight) + 4 : headerBottom() + 11, d = $("#dock"), bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4;
   const H = Math.max(40, bottom - top), vh = innerHeight, total = Math.max(vh + 1, macEstimate()), y = pageY();
   const max = total - vh;
-  let th = Math.max(24, H * vh / total), pos = Math.max(0, Math.min(1, y / max)) * (H - th);
+  let th = view === "genres" ? Math.min(H, tpBarPx) : Math.max(24, H * vh / total), pos = Math.max(0, Math.min(1, y / max)) * (H - th);
   if (y < 0) { th = Math.max(8, th + y); pos = 0; } // (pulled past the top: squeezed)
   const realMax = document.documentElement.scrollHeight - vh;
   if (y > realMax && (rendered >= shown.length || !(view === "threads" || view === "tagged"))) { const o = y - realMax; th = Math.max(8, th - o); pos = H - th; } // (past the bottom)
