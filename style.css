@@ -1948,3 +1948,6 @@ input.yg-on { caret-color: transparent; }
 /* Threads: the handle as wide as the side list's own one, in its colour while it shows */
 .tp-bar.clear .tp-bar-thumb { left: .5px; right: .5px; border-radius: 4px; }
 .tp-bar.clear.live .tp-bar-thumb, .tp-bar.clear.drag .tp-bar-thumb { background: var(--muted); }
+
+/* Threads (with the side list): no scroll bar at all for the page (the browser's own one stays hidden too) */
+.tp-bar.clear { display: none !important; }
