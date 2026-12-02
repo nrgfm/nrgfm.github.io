@@ -4024,6 +4024,7 @@ const tpBar = el("div", { class: "tp-bar", hidden: true }, el("div", { class: "t
 let tpBarPx = 71; // the handle's length on the Tags page (as measured there; this until then)
 floatLayer.append(tpBar);
 function placeTpBar() {
+  if (typeof placeMacBar === "function") placeMacBar();
   const onTags = tagsView() && !phone() && !tagPanel.box.hidden && !$("#q").value.trim();
   const onThreads = !onTags && view === "threads" && !phone() && typeof browsePanel !== "undefined" && !browsePanel.hidden;
   const on = onTags || onThreads, panel = onTags ? tagPanel.box : onThreads ? browsePanel : null;
@@ -4066,6 +4067,63 @@ addEventListener("scroll", () => {
   tpBar.classList.add("live"); clearTimeout(tpBar._t); tpBar._t = setTimeout(() => tpBar.classList.remove("live"), 600); // lit while scrolling
 }, { passive: true });
 addEventListener("resize", placeTpBar);
+/* Threads (with the side list): a scroll bar like the Mac's own, at the window's right edge, centred in the gap right
+   of the side list. Its handle stands for the whole archive (the posts not drawn yet counted at the average height
+   of those drawn), so it doesn't shrink as more are drawn. Shows while scrolling and fades out a second later;
+   under the pointer while showing it gets wider with a faint track; at the top and bottom it squeezes when the page
+   is pulled past the end (where the browser says so). Drag it or click beside it: the page goes there (the posts on
+   the way are drawn first). */
+const macBar = el("div", { class: "mac-bar", hidden: true }, el("div", { class: "mac-bar-thumb" }));
+floatLayer.append(macBar);
+let macGeom = null;
+function macEstimate() {
+  const list = $("#threads"), drawn = Math.max(1, rendered), left = Math.max(0, shown.length - rendered);
+  const listTop = list.getBoundingClientRect().top + pageY(), listH = list.offsetHeight;
+  const docH = document.documentElement.scrollHeight;
+  return docH + left * (listH / drawn); // the whole page, as if every post were drawn
+}
+function placeMacBar() {
+  const on = view === "threads" && !phone() && typeof browsePanel !== "undefined" && !browsePanel.hidden;
+  macBar.hidden = !on;
+  if (!on) { macGeom = null; return; }
+  const pl = browsePanel.getBoundingClientRect(), W = document.documentElement.clientWidth, w = 11;
+  const top = headerBottom() + 11, d = $("#dock"), bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4;
+  const H = Math.max(40, bottom - top), vh = innerHeight, total = Math.max(vh + 1, macEstimate()), y = pageY();
+  const max = total - vh;
+  let th = Math.max(24, H * vh / total), pos = Math.max(0, Math.min(1, y / max)) * (H - th);
+  if (y < 0) { th = Math.max(8, th + y); pos = 0; } // (pulled past the top: squeezed)
+  const realMax = document.documentElement.scrollHeight - vh;
+  if (y > realMax && rendered >= shown.length) { const o = y - realMax; th = Math.max(8, th - o); pos = H - th; } // (past the bottom)
+  macBar.style.left = (pl.right + W) / 2 - w / 2 + "px"; // (the same gap on both sides)
+  macBar.style.top = top - layerTop() + "px"; macBar.style.height = H + "px";
+  const thumb = macBar.firstChild;
+  thumb.style.height = th + "px"; thumb.style.transform = `translateY(${pos}px)`;
+  macGeom = { H, th, max, top };
+}
+function macShow() {
+  macBar.classList.add("live"); clearTimeout(macBar._t);
+  macBar._t = setTimeout(function fade() { if (macBar.matches(":hover") || macBar.classList.contains("drag")) { macBar._t = setTimeout(fade, 400); return; } macBar.classList.remove("live"); }, 1000);
+}
+function macGo(frac) { // (0–1 of the whole archive)
+  if (!macGeom) return;
+  const target = Math.max(0, Math.min(1, frac)) * macGeom.max;
+  while (rendered < shown.length && document.documentElement.scrollHeight - innerHeight < target) renderMore(); // (draw the posts on the way first)
+  pageScrollTo(target);
+}
+macBar.addEventListener("pointerdown", (e) => {
+  if (!macGeom || !macBar.classList.contains("live")) return; // (not while it isn't showing)
+  e.preventDefault();
+  const thumb = macBar.firstChild, r = macBar.getBoundingClientRect(), tr = thumb.getBoundingClientRect();
+  let grab = e.clientY - tr.top;
+  if (e.target !== thumb) { grab = macGeom.th / 2; macGo((e.clientY - r.top - grab) / Math.max(1, macGeom.H - macGeom.th)); }
+  macBar.setPointerCapture(e.pointerId); macBar.classList.add("drag"); macShow();
+  let raf = 0, lastY = e.clientY;
+  const move = (ev) => { lastY = ev.clientY; if (!raf) raf = requestAnimationFrame(() => { raf = 0; macGo((lastY - r.top - grab) / Math.max(1, macGeom.H - macGeom.th)); }); };
+  const up = () => { macBar.classList.remove("drag"); macBar.removeEventListener("pointermove", move); macBar.removeEventListener("pointerup", up); macBar.removeEventListener("pointercancel", up); macShow(); };
+  macBar.addEventListener("pointermove", move); macBar.addEventListener("pointerup", up); macBar.addEventListener("pointercancel", up);
+});
+addEventListener("scroll", () => { if (view !== "threads") return; placeMacBar(); if (!macBar.hidden) macShow(); }, { passive: true });
+addEventListener("resize", placeMacBar);
 function fmtTs(ts) { const d = new Date(ts * 1000); return d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); }
 addEventListener("scroll", () => placeTagPanel(), { passive: true });
 

@@ -1951,3 +1951,14 @@ input.yg-on { caret-color: transparent; }
 
 /* Threads (with the side list): no scroll bar at all for the page (the browser's own one stays hidden too) */
 .tp-bar.clear { display: none !important; }
+
+/* Threads: the Mac-like scroll bar at the window's right edge (see placeMacBar) */
+.mac-bar { position: absolute; z-index: 4; width: 11px; }
+.mac-bar[hidden] { display: none; }
+.mac-bar::before { content: ""; position: absolute; inset: 0 1px; border-radius: 6px; background: color-mix(in srgb, var(--text) 6%, transparent); opacity: 0; transition: opacity .2s; }
+.mac-bar-thumb { position: absolute; top: 0; right: 2px; width: 7px; border-radius: 4px; background: var(--muted); opacity: 0; cursor: default;
+  transition: opacity .5s ease, width .15s ease, right .15s ease; }
+.mac-bar.live .mac-bar-thumb { opacity: 1; transition: opacity .1s ease, width .15s ease, right .15s ease; }
+.mac-bar.live:hover .mac-bar-thumb, .mac-bar.drag .mac-bar-thumb { width: 9px; right: 1px; }
+.mac-bar.live:hover::before, .mac-bar.drag::before { opacity: 1; }
+.mac-bar:not(.live) { pointer-events: none; }
