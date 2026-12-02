@@ -4034,7 +4034,12 @@ function placeTpBar() {
   tpBar.hidden = !on;
   if (!on) return;
   const list = $("#threads").getBoundingClientRect(), pl = panel.getBoundingClientRect();
-  const vh0 = $("#viewHead"), top = (vh0.hidden ? headerBottom() : vh0.getBoundingClientRect().bottom) + (onThreads ? 11 : 4), d = $("#dock"), bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4; // (down to the player bar, also with the video window open: that sits right of the bar; on Threads it starts just under the list's first dotted line, as it is at the top of the page)
+  const vh0 = $("#viewHead"), top = (vh0.hidden ? headerBottom() : vh0.getBoundingClientRect().bottom) + (onThreads ? 11 : 4), d = $("#dock");
+  let bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4;
+  if (onTags) { // (no lower than the last box's bottom when the page is scrolled to the end)
+    const boxes = $("#threads").querySelectorAll(".tg-card, .tp-row"), last = boxes[boxes.length - 1];
+    if (last) bottom = Math.min(bottom, last.getBoundingClientRect().bottom + (document.documentElement.scrollHeight - innerHeight - scrollY));
+  } // (down to the player bar, also with the video window open: that sits right of the bar; on Threads it starts just under the list's first dotted line, as it is at the top of the page)
   const H = Math.max(40, bottom - top), docH = document.documentElement.scrollHeight, vh = innerHeight;
   tpBar.style.left = (list.right + pl.left) / 2 - 5.5 + "px";
   tpBar.style.top = top - layerTop() + "px"; tpBar.style.height = H + "px";
