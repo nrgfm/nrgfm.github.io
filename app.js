@@ -774,7 +774,7 @@ const BOOKMARK_SVG = (on) => { const svg = document.createElementNS("http://www.
 function drawBrowse() {
   const byId = (id) => threads.find((t) => t.id === id && t.kind !== "tag" && isBase(t));
   const marks = browse.marks.map(byId).filter(Boolean), rest = browse.seen.filter((id) => !browse.marks.includes(id)).map(byId).filter(Boolean);
-  if (level() !== 1 || !browseOn() || phone() || innerWidth < 966 || view !== "threads" || (!marks.length && !rest.length)) { browsePanel.hidden = true; return; }
+  if (level() !== 1 || !browseOn() || phone() || innerWidth < 966 || view !== "threads" || (!marks.length && !rest.length)) { browsePanel.hidden = true; if (typeof placeTpBar === "function") placeTpBar(); return; }
   const cur = (location.hash.match(/^#t\/(.+)$/) || [])[1];
   const row = (t) => { const x = info(t.tracks[0]), on = browse.marks.includes(t.id);
     return el("div", { "data-id": t.id, class: "side-row browse-row" + (cur && decodeURIComponent(cur) === t.id ? " here" : "") + (x.dead ? " dead" : ""), role: "button", tabindex: "0",
@@ -792,6 +792,7 @@ function drawBrowse() {
   browsePanel.hidden = false;
   placeSidePanel(browsePanel);
   fadeEnd(list);
+  placeTpBar();
   if (!before.size || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const r of list.children) {
     const was = before.get(r.dataset.id), now = r.getBoundingClientRect().top;
@@ -4011,15 +4012,20 @@ function drawTagPanel(show, page) {
   document.body.classList.toggle("tag-panel-open", phone());
   placeTagPanel(); placeTpBar();
 }
-/* the page's scroll bar between the list and the panel (the browser's own one is hidden on this page) */
+/* the page's scroll bar between the list and the panel (the browser's own one is hidden meanwhile): on the Tags page,
+   and on Threads while the side list is there (there it's see-through until the page scrolls or the pointer is on it).
+   It runs from below the header (and the sticky line) to above the player bar, never over them. */
 const tpBar = el("div", { class: "tp-bar", hidden: true }, el("div", { class: "tp-bar-thumb" }));
 document.body.append(tpBar);
 function placeTpBar() {
-  const on = tagsView() && !phone() && !tagPanel.box.hidden && !$("#q").value.trim();
+  const onTags = tagsView() && !phone() && !tagPanel.box.hidden && !$("#q").value.trim();
+  const onThreads = !onTags && view === "threads" && !phone() && typeof browsePanel !== "undefined" && !browsePanel.hidden;
+  const on = onTags || onThreads, panel = onTags ? tagPanel.box : onThreads ? browsePanel : null;
   document.documentElement.classList.toggle("tp-own-bar", on);
+  tpBar.classList.toggle("clear", onThreads);
   tpBar.hidden = !on;
   if (!on) return;
-  const list = $("#threads").getBoundingClientRect(), pl = tagPanel.box.getBoundingClientRect();
+  const list = $("#threads").getBoundingClientRect(), pl = panel.getBoundingClientRect();
   const vh0 = $("#viewHead"), top = (vh0.hidden ? headerBottom() : vh0.getBoundingClientRect().bottom) + 4, d = $("#dock"), bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4; // (down to the player bar, also with the video window open: that sits right of the bar)
   const H = Math.max(40, bottom - top), docH = document.documentElement.scrollHeight, vh = innerHeight;
   tpBar.style.left = Math.round((list.right + pl.left) / 2 - 4) + "px";
@@ -4044,7 +4050,7 @@ tpBar.addEventListener("pointerdown", (e) => {
   thumb.addEventListener("pointermove", move); thumb.addEventListener("pointerup", up);
 });
 addEventListener("scroll", () => {
-  if (tpBar.hidden && !tagsView()) return;
+  if (tpBar.hidden && !tagsView() && view !== "threads") return;
   placeTpBar();
   tpBar.classList.add("live"); clearTimeout(tpBar._t); tpBar._t = setTimeout(() => tpBar.classList.remove("live"), 600); // lit while scrolling
 }, { passive: true });

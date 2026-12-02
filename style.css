@@ -1357,6 +1357,7 @@ html.tp-own-bar::-webkit-scrollbar { display: none; }
 .tp-bar[hidden] { display: none; }
 .tp-bar-thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: var(--line); cursor: grab; }
 .tp-bar-thumb { transition: background .25s; }
+.tp-bar.clear .tp-bar-thumb { background: transparent; transition: background .6s; } /* (Threads: see-through when still) */
 .tp-bar:hover .tp-bar-thumb, .tp-bar.drag .tp-bar-thumb, .tp-bar.live .tp-bar-thumb { background: var(--muted); transition: none; }
 @media (max-width: 640px) {
   .view-tags { padding: 10px 0 8px; }
