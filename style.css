@@ -1944,3 +1944,7 @@ input.yg-on { caret-color: transparent; }
 
 /* Threads: the pointer on the bar's line or handle doesn't show it; only scrolling (or dragging it) does */
 .tp-bar.clear:hover:not(.live):not(.drag) .tp-bar-thumb { background: transparent; transition: background .6s; }
+
+/* Threads: the handle as wide as the side list's own one, in its colour while it shows */
+.tp-bar.clear .tp-bar-thumb { left: .5px; right: .5px; border-radius: 4px; }
+.tp-bar.clear.live .tp-bar-thumb, .tp-bar.clear.drag .tp-bar-thumb { background: var(--muted); }

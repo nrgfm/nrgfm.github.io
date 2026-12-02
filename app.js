@@ -4038,7 +4038,9 @@ function placeTpBar() {
   tpBar.style.top = top - layerTop() + "px"; tpBar.style.height = H + "px";
   // (on Threads the handle has the Tags page's size: the list there keeps growing as more posts are drawn, so its own
   // size would mean nothing)
-  const thumb = tpBar.firstChild, th = onThreads ? Math.min(H, tpBarPx) : Math.max(30, H * Math.min(1, vh / docH));
+  // (Threads: as long as the side list's own handle, when that list scrolls; otherwise the Tags page's)
+  const bl = onThreads && browsePanel.querySelector(".tp-p-list"), sideTh = bl && bl.scrollHeight > bl.clientHeight + 1 ? Math.max(18, bl.clientHeight * bl.clientHeight / bl.scrollHeight) : 0;
+  const thumb = tpBar.firstChild, th = onThreads ? Math.min(H, sideTh || tpBarPx) : Math.max(30, H * Math.min(1, vh / docH));
   if (onTags && docH > vh) tpBarPx = th;
   tpBar.hidden = docH <= vh + 2;
   thumb.style.height = th + "px";
