@@ -1962,3 +1962,13 @@ input.yg-on { caret-color: transparent; }
 .mac-bar.live:hover .mac-bar-thumb, .mac-bar.drag .mac-bar-thumb { width: 9px; right: 1px; }
 .mac-bar.live:hover::before, .mac-bar.drag::before { opacity: 1; }
 .mac-bar:not(.live) { pointer-events: none; }
+
+/* Tags page: its bar looks and behaves like the Threads one (only its size stays its own): unseen until the page
+   scrolls, fading out a second after; under the pointer while showing it gets wider with a faint track */
+.tp-bar { width: 11px; }
+.tp-bar::before { content: ""; position: absolute; inset: 0 1px; border-radius: 6px; background: color-mix(in srgb, var(--text) 6%, transparent); opacity: 0; transition: opacity .2s; }
+.tp-bar .tp-bar-thumb, .tp-bar:hover .tp-bar-thumb { left: 2px; right: 2px; border-radius: 4px; background: var(--muted); opacity: 0; transition: opacity .5s ease, left .15s ease, right .15s ease; }
+.tp-bar.live .tp-bar-thumb { opacity: 1; transition: opacity .1s ease, left .15s ease, right .15s ease; }
+.tp-bar.live:hover .tp-bar-thumb, .tp-bar.drag .tp-bar-thumb { left: 1px; right: 1px; opacity: 1; }
+.tp-bar.live:hover::before, .tp-bar.drag::before { opacity: 1; }
+.tp-bar:not(.live):not(.drag) { pointer-events: none; }

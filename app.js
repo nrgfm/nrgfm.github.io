@@ -4035,7 +4035,7 @@ function placeTpBar() {
   const list = $("#threads").getBoundingClientRect(), pl = panel.getBoundingClientRect();
   const vh0 = $("#viewHead"), top = (vh0.hidden ? headerBottom() : vh0.getBoundingClientRect().bottom) + (onThreads ? 11 : 4), d = $("#dock"), bottom = (d.hidden ? innerHeight : d.querySelector(".bar").getBoundingClientRect().top) - 4; // (down to the player bar, also with the video window open: that sits right of the bar; on Threads it starts just under the list's first dotted line, as it is at the top of the page)
   const H = Math.max(40, bottom - top), docH = document.documentElement.scrollHeight, vh = innerHeight;
-  tpBar.style.left = Math.round((list.right + pl.left) / 2 - 4) + "px";
+  tpBar.style.left = (list.right + pl.left) / 2 - 5.5 + "px";
   tpBar.style.top = top - layerTop() + "px"; tpBar.style.height = H + "px";
   // (on Threads the handle has the Tags page's size: the list there keeps growing as more posts are drawn, so its own
   // size would mean nothing)
@@ -4048,6 +4048,10 @@ function placeTpBar() {
   thumb.style.top = (docH > vh ? Math.max(0, Math.min(1, scrollY / (docH - vh))) * (H - th) : 0) + "px"; // (no overshoot past the ends)
   tpBar._k = (docH - vh) / Math.max(1, H - th); // page pixels per pixel of the bar
 }
+function tpBarShow() { // (fades out a second after the scrolling stops; not while the pointer is on it or it's dragged)
+  tpBar.classList.add("live"); clearTimeout(tpBar._t);
+  tpBar._t = setTimeout(function fade() { if (tpBar.matches(":hover") || tpBar.classList.contains("drag")) { tpBar._t = setTimeout(fade, 400); return; } tpBar.classList.remove("live"); }, 1000);
+}
 tpBar.addEventListener("pointerdown", (e) => {
   const thumb = tpBar.firstChild;
   if (e.target !== thumb) { // a click beside the handle: the page goes there
@@ -4058,13 +4062,13 @@ tpBar.addEventListener("pointerdown", (e) => {
   e.preventDefault(); thumb.setPointerCapture(e.pointerId); tpBar.classList.add("drag");
   const y0 = e.clientY, s0 = scrollY;
   const move = (ev) => scrollTo({ top: s0 + (ev.clientY - y0) * tpBar._k });
-  const up = () => { tpBar.classList.remove("drag"); thumb.removeEventListener("pointermove", move); thumb.removeEventListener("pointerup", up); };
+  const up = () => { tpBar.classList.remove("drag"); tpBarShow(); thumb.removeEventListener("pointermove", move); thumb.removeEventListener("pointerup", up); };
   thumb.addEventListener("pointermove", move); thumb.addEventListener("pointerup", up);
 });
 addEventListener("scroll", () => {
   if (tpBar.hidden && !tagsView() && view !== "threads") return;
   placeTpBar();
-  tpBar.classList.add("live"); clearTimeout(tpBar._t); tpBar._t = setTimeout(() => tpBar.classList.remove("live"), 600); // lit while scrolling
+  tpBarShow(); // shown while scrolling
 }, { passive: true });
 addEventListener("resize", placeTpBar);
 /* Threads (with the side list): a scroll bar like the Mac's own, at the window's right edge, centred in the gap right
