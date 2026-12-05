@@ -2896,3 +2896,5 @@
 {"action": "tag", "ids": ["t27657722193817809_0"], "add": ["shoegaze", "ethereal"], "remove": [], "ts": 1796457389}
 {"action": "tag", "ids": ["t27657722193817809_0"], "add": ["dream pop"], "remove": ["ambient hits"], "ts": 1796457398}
 {"action": "edit", "thread": "xt390268810989849_0", "id": "t390268594323204_0", "title": "Neo - Clear and Clean [Lo-Tech Man, Hi-Tech World] (2002)", "url": "https://www.youtube.com/watch?v=aWsMKehbfWs", "tags": ["deus ex"], "ts": 1796458294}
+{"action": "edit", "thread": "xt390269230989807_0", "id": "t390269230989807_0", "title": "Slugabed - Moonbeam Rider (2011)", "url": "https://www.youtube.com/watch?v=js9EY7iHNfs", "tags": [], "ts": 1796458313}
+{"action": "edit", "thread": "p390269230989807", "id": "t390269347656462_0", "title": "SLUGABED - QUANTUM LEAP (2010)", "url": "https://www.youtube.com/watch?v=7YdH18U2OLM", "tags": [], "ts": 1796458329}
