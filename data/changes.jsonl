@@ -2890,3 +2890,6 @@
 {"action": "edit", "thread": "xt390268810989849_0", "id": "t390268594323204_0", "title": "Neo - Clear and Clean (2002)", "url": "https://www.youtube.com/watch?v=aWsMKehbfWs", "tags": ["deus ex"], "ts": 1796456470}
 {"action": "tag", "ids": ["t28666645716258780_0"], "add": ["prog pop"], "remove": ["prog"], "ts": 1796457108}
 {"action": "edit", "thread": "p27441196272137070", "id": "t27621441867445842_0", "title": "Slowdive - Sugar for the Pill (2017)", "url": "https://www.youtube.com/watch?v=BxwAPBxc0lU", "tags": ["soft"], "ts": 1796457292}
+{"action": "edit", "thread": "p27441196272137070", "id": "t27621441867445842_0", "title": "Slowdive - Sugar for the Pill (2017)", "url": "https://www.youtube.com/watch?v=BxwAPBxc0lU", "tags": ["soft", "dream pop"], "ts": 1796457311}
+{"action": "tag", "ids": ["t27621441867445842_0"], "add": ["ethereal"], "remove": [], "ts": 1796457323}
+{"action": "tag", "ids": ["t27621441867445842_0"], "add": ["ethereal"], "remove": [], "ts": 1796457323}
