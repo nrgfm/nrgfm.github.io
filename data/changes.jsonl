@@ -2881,3 +2881,5 @@
 {"url": "https://www.youtube.com/watch?v=PabKCDtJvSI", "title": "Aaliyah - More Than A Woman (2005)", "thread": "p29809900671933273", "tags": ["rnb"], "ts": 1796412433}
 {"action": "tag", "ids": ["t447564585260271_0"], "add": ["nu-disco"], "remove": [], "ts": 1796455970}
 {"action": "edit", "thread": "xt433229590027104_0", "id": "t479635692053160_0", "title": "Mosca - Murderous (Dub) (2012)", "url": "https://www.youtube.com/watch?v=viUzPOTxNBI", "tags": [], "ts": 1796456046}
+{"action": "tag", "ids": ["t479635692053160_0"], "add": ["mainzerstr"], "remove": [], "ts": 1796456075}
+{"action": "tag", "ids": ["t447564675260262_0"], "add": ["mainzerstr"], "remove": [], "ts": 1796456083}
