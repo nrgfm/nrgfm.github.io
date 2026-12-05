@@ -2765,12 +2765,25 @@ function yearGhost(input) {
     if ((e.inputType === "insertText" || e.inputType === "insertFromPaste") && e.data != null && atEnd() && e.data.trim()) { e.preventDefault(); fill(e.data); }
     else off();
   });
+  // (typing inside the year's brackets at the end of a long title: the field kept scrolled to its end, so the ")" shows)
+  const toEnd = () => { if (input.selectionStart >= input.value.length - 1 && /\)$/.test(input.value)) input.scrollLeft = input.scrollWidth; };
+  input.addEventListener("input", () => requestAnimationFrame(toEnd));
   input.addEventListener("keydown", (e) => {
     if (e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || !atEnd()) return;
     // ← while it shows: it goes away and the cursor stays right after the title's last letter
     if (e.key === "ArrowLeft" && on && !ghost.hidden) { e.preventDefault(); off(); }
     // → at the very end: it comes (back)
-    else if (e.key === "ArrowRight" && !on && input.value.trim()) { e.preventDefault(); on = true; place(); }
+    else if (e.key === "ArrowRight" && !on && input.value.trim()) {
+      e.preventDefault(); on = true; place();
+      if (ghost.hidden) { // (a title too long for the ( ) to show after it: real brackets instead, the field scrolled to the end
+        // so the cursor between them and what's typed show; left empty, they're not saved)
+        on = false; place();
+        const v = input.value.replace(/\s+$/, "") + " ()";
+        input.value = v; input.setSelectionRange(v.length - 1, v.length - 1);
+        input.scrollLeft = input.scrollWidth;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
   });
   input.addEventListener("paste", (e) => { // (some browsers give a paste no data in beforeinput)
     if (!on || !atEnd()) return;
@@ -3037,7 +3050,7 @@ async function saveEdit(form, { t, i }) {
   const typed = form.url.value.trim();
   let url = (typed && timeInLink(typed) !== null ? linkWithoutTime(typed) : typed) || tr.url;
   if (tr.yt && LINK_RE.test(url) && parseLocal(url).yt === tr.yt) url = tr.url; // the same video (with a time, or as youtu.be): not a new link
-  const title = form.title.value.trim();
+  const title = form.title.value.trim().replace(/\s*\(\s*\)$/, ""); // (empty year brackets left from → aren't saved)
   const sec = form.section.get();
   if (sec === false) return;
   if (url && !LINK_RE.test(url)) {
@@ -5075,9 +5088,9 @@ function lkItemNode(x) {
     final.addEventListener("input", () => { clearTimeout(t); t = setTimeout(saveFinal, 700); });
     final.addEventListener("blur", saveFinal);
     // (Esc: the image small again, see below)
-    const copyIn = (text) => { // after what's there, with a space between
-      const v = final.value.replace(/\s+$/, "");
-      final.value = (v ? v + " " : "") + text.trim();
+    const copyIn = (text) => { // after what's there, followed by a space (ready for the next)
+      const v = final.value;
+      final.value = v + (v && !/\s$/.test(v) ? " " : "") + text.trim() + " ";
       saveFinal(); final.focus(); final.setSelectionRange(final.value.length, final.value.length);
     };
     const lineRow = (ln, k) => {
@@ -5159,7 +5172,10 @@ async function lkRead(x, again) {
 async function lkReadAll() {
   if (lk.readingAll) return;
   lk.readingAll = true;
-  try { for (const x of lk.items.filter((y) => !y.read_ts)) { if (view !== "lookup") break; await lkRead(x); } } finally { lk.readingAll = false; }
+  // (what came from the phone in the last 2 minutes the server is reading already: looked at again in 20 seconds)
+  const fresh = (y) => y.from === "phone" && Date.now() / 1000 - (y.ts || 0) < 120;
+  if (lk.items.some((y) => !y.read_ts && fresh(y))) { clearTimeout(lk.poll); lk.poll = setTimeout(() => { if (view === "lookup") renderLookup(); }, 20000); }
+  try { for (const x of lk.items.filter((y) => !y.read_ts && !fresh(y))) { if (view !== "lookup") break; await lkRead(x); } } finally { lk.readingAll = false; }
 }
 function drawLookupList() {
   const list = $("#threads");

@@ -6,7 +6,7 @@ compatibility_date = "2026-06-01"
 workers_dev = true
 
 [triggers]
-crons = ["17 3 * * *"]   # once a day: plays older than a year are deleted
+crons = ["17 3 * * *", "*/10 * * * *"]   # once a day: plays older than a year are deleted; every 10 minutes: unread Lookup items from the phone are read
 
 [[d1_databases]]
 binding = "DB"

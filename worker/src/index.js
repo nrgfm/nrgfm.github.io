@@ -337,6 +337,9 @@ export default {
         } else if (!(await isOwner(req))) return json(req, { error: "key needed" }, 401);
         if (!env.SHOTS) return json(req, { error: "no image storage on the server yet" }, 503);
         const r = await saveImages(req, env, ctx, src);
+        // (from the phone: read right away, not only once the Lookup page is opened; what this doesn't finish, the
+        // check every 10 minutes reads. An upload on the page itself is read by the page, as before.)
+        if (!r.error && src === "phone" && env.GEMINI_KEY && r.ids && r.ids.length) ctx.waitUntil((async () => { for (const id of r.ids) await readImage(env, id); })());
         return r.error ? json(req, { error: r.error }, r.status) : json(req, { ok: true, ids: r.ids });
       }
       if (path === "/lookup/img" && env.SHOTS) { // (by link: see GET /lookup)
@@ -473,7 +476,14 @@ export default {
       return json(req, { error: String(e && e.message || e).slice(0, 200) }, 500);
     }
   },
-  async scheduled(event, env) { // keep one year
+  async scheduled(event, env) {
+    if (event.cron !== "17 3 * * *") { // every 10 minutes: Lookup items from the phone not read yet (a few at a time)
+      if (!env.SHOTS || !env.GEMINI_KEY) return;
+      const { results } = await env.DB.prepare("SELECT id FROM lookup WHERE read_ts IS NULL AND src = 'phone' AND ts < ?1 ORDER BY ts LIMIT 3").bind(Math.floor(Date.now() / 1000) - 120).all();
+      for (const r of results) await readImage(env, r.id);
+      return;
+    }
+    // once a day: keep one year
     const cut = Math.floor(Date.now() / 1000) - YEAR;
     await env.DB.prepare("DELETE FROM plays WHERE ts < ?1").bind(cut).run();
     await env.DB.prepare("DELETE FROM devices WHERE last < ?1").bind(cut).run();
