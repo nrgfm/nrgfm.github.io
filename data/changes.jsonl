@@ -2893,3 +2893,4 @@
 {"action": "edit", "thread": "p27441196272137070", "id": "t27621441867445842_0", "title": "Slowdive - Sugar for the Pill (2017)", "url": "https://www.youtube.com/watch?v=BxwAPBxc0lU", "tags": ["soft", "dream pop"], "ts": 1796457311}
 {"action": "tag", "ids": ["t27621441867445842_0"], "add": ["ethereal"], "remove": [], "ts": 1796457323}
 {"action": "tag", "ids": ["t27621441867445842_0"], "add": ["ethereal"], "remove": [], "ts": 1796457323}
+{"action": "tag", "ids": ["t27657722193817809_0"], "add": ["shoegaze", "ethereal"], "remove": [], "ts": 1796457389}
