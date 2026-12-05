@@ -2742,19 +2742,25 @@ function yearGhost(input) {
   const atEnd = () => input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
   const place = () => {
     if (!input.isConnected) return;
-    if (!on) { ghost.hidden = true; input.classList.remove("yg-on"); return; }
+    if (!on) { ghost.hidden = true; input.classList.remove("yg-on", "yg-long"); return; }
     const cs = getComputedStyle(input);
     for (const k of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "letterSpacing", "wordSpacing", "fontKerning", "fontFeatureSettings", "fontVariationSettings", "textTransform", "webkitFontSmoothing"]) ghost.style[k] = cs[k];
     const bl = parseFloat(cs.borderLeftWidth), bt = parseFloat(cs.borderTopWidth), pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight);
     const h = input.clientHeight, w = input.clientWidth - pl - pr;
     Object.assign(ghost.style, { left: input.offsetLeft + bl + pl + "px", top: input.offsetTop + bt + "px", height: h + "px", lineHeight: h + "px", width: w + "px" });
     pad.textContent = input.value.replace(/\s+$/, "");
-    inner.style.marginLeft = -input.scrollLeft + "px";
-    ghost.hidden = false;
-    const show = document.activeElement === input && atEnd() && pad.offsetWidth - input.scrollLeft + tail.offsetWidth <= w + 1;
-    ghost.hidden = !show; input.classList.toggle("yg-on", show);
+    ghost.hidden = false; ghost.classList.remove("long"); ghost.style.background = ""; pad.style.color = "";
+    // (a title too long for the ( ) after it: the end of the title is shown here instead, moved left to make room,
+    // over the field's own text, which is hidden meanwhile)
+    const long = pad.offsetWidth + tail.offsetWidth > w + 1 && pad.offsetWidth - input.scrollLeft + tail.offsetWidth > w + 1;
+    inner.style.marginLeft = (long ? w - pad.offsetWidth - tail.offsetWidth : -input.scrollLeft) + "px";
+    if (!input.classList.contains("yg-long")) textColor = cs.color; // (the field's own colour, before it's hidden)
+    if (long) { ghost.classList.add("long"); ghost.style.background = cs.backgroundColor; pad.style.color = textColor; }
+    const show = document.activeElement === input && atEnd();
+    ghost.hidden = !show; input.classList.toggle("yg-on", show); input.classList.toggle("yg-long", show && long);
   };
-  const off = () => { if (!on) return; on = false; place(); };
+  let textColor = "";
+  const off = () => { if (!on) return; on = false; place(); input.classList.remove("yg-long"); };
   const fill = (text) => { // the brackets made real around what was typed or pasted
     const v = input.value.replace(/\s+$/, "") + " (" + text + ")";
     input.value = v; input.setSelectionRange(v.length - 1, v.length - 1);
@@ -2775,14 +2781,6 @@ function yearGhost(input) {
     // → at the very end: it comes (back)
     else if (e.key === "ArrowRight" && !on && input.value.trim()) {
       e.preventDefault(); on = true; place();
-      if (ghost.hidden) { // (a title too long for the ( ) to show after it: real brackets instead, the field scrolled to the end
-        // so the cursor between them and what's typed show; left empty, they're not saved)
-        on = false; place();
-        const v = input.value.replace(/\s+$/, "") + " ()";
-        input.value = v; input.setSelectionRange(v.length - 1, v.length - 1);
-        input.scrollLeft = input.scrollWidth;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      }
     }
   });
   input.addEventListener("paste", (e) => { // (some browsers give a paste no data in beforeinput)

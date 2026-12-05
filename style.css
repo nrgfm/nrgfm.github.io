@@ -1976,3 +1976,7 @@ input.yg-on { caret-color: transparent; }
 /* Tags page: no track and no widening under the pointer after all */
 .tp-bar.live:hover .tp-bar-thumb, .tp-bar.drag .tp-bar-thumb { left: 2px; right: 2px; }
 .tp-bar::before { display: none; }
+
+/* Edit, a long title: the field's own text hidden while the ( ) shows (its end is drawn with them, see yearGhost) */
+input.yg-long { color: transparent !important; }
+.year-ghost.long .yg-pad { visibility: visible; }
