@@ -3068,3 +3068,4 @@
 {"action": "tag", "ids": ["t1042616795755044_0"], "add": ["indie"], "remove": [], "ts": 1796736704}
 {"action": "tag", "ids": ["t1042616795755044_0"], "add": ["psychedelic rock"], "remove": [], "ts": 1796736923}
 {"action": "edit", "thread": "p1042616795755044", "id": "t1042620155754708_0", "title": "Richard Twice - If I Knew You Were the One (1970)", "url": "https://www.youtube.com/watch?v=V4eCUSdg5b0", "tags": ["psychedelic folk", "folk-pop", "chamber pop"], "ts": 1796736998}
+{"action": "tag", "ids": ["t3119834988033204_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1796737171, "auto": "player"}
