@@ -1980,3 +1980,8 @@ input.yg-on { caret-color: transparent; }
 /* Edit, a long title: the field's own text hidden while the ( ) shows (its end is drawn with them, see yearGhost) */
 input.yg-long { color: transparent !important; }
 .year-ghost.long .yg-pad { visibility: visible; }
+
+/* Threads / Archive: the playing track's tags can be pressed; white under the pointer and while pressed */
+body[data-view="threads"] #threads .playing .tag:not(.tag-pl), body[data-view="tagged"] #threads .playing .tag:not(.tag-pl) { cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+body[data-view="threads"] #threads .playing .tag:not(.tag-pl):hover, body[data-view="tagged"] #threads .playing .tag:not(.tag-pl):hover,
+body[data-view="threads"] #threads .playing .tag:not(.tag-pl):active, body[data-view="tagged"] #threads .playing .tag:not(.tag-pl):active { color: var(--text); border-color: var(--text); }

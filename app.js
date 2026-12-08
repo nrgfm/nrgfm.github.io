@@ -1041,6 +1041,19 @@ document.addEventListener("click", (e) => {
   dupFilter = group.size > 1 ? { q: fold(q), ids: group } : null;
   searchFor(q);
 }, true);
+/* Threads / Archive: the tags under the track that's playing (and only that one) can be pressed: its tag's page opens,
+   and ‹ there comes back here */
+document.addEventListener("click", (e) => {
+  const tag = e.target.closest && e.target.closest(".tag");
+  if (!tag || e.metaKey || e.ctrlKey || tag.classList.contains("tag-pl") || tag.classList.contains("tag-dup")) return;
+  if (view !== "threads" && view !== "tagged") return;
+  const row = tag.closest("#threads .playing[data-k]");
+  if (!row || (row.nextElementSibling && row.nextElementSibling.classList.contains("edit-wrap"))) return;
+  const name = tag.textContent.trim();
+  if (!name || !viewAllowed("tag")) return;
+  e.preventDefault(); e.stopPropagation();
+  openTagPage(name);
+}, true);
 /* the tracks the automatic "duplicate" tag counts as copies of this one: the same link (same YouTube video), or the same
    title once "(Official Video)", years and punctuation are left out */
 const DUP_NOISE = /[\(\[][^\)\]]*\b(official|lyric|lyrics|audio|video|hd|hq|4k|remaster(ed)?|visuali[sz]er|explicit|clip|music video|mv|full album|out now|premiere)\b[^\)\]]*[\)\]]/gi;
@@ -3721,7 +3734,9 @@ let tagPageName = null;
 function openTagPage(name, e) {
   const href = location.pathname + "#/tag/" + encodeURIComponent(name);
   if (e && (e.metaKey || e.ctrlKey)) { open(href, "_blank"); return; }
-  tp.returnTo = view === "tags" ? { terms: tp.terms.slice(), q: tp.q, y: scroller() === window ? scrollY : document.body.scrollTop } : null;
+  const y = scroller() === window ? scrollY : document.body.scrollTop;
+  tp.returnTo = view === "tags" ? { terms: tp.terms.slice(), q: tp.q, y }
+    : view === "threads" || view === "tagged" ? { view, y, search: $("#q").value } : null; // (from a playing track's tag: back to that spot)
   tagPageName = name;
   history.pushState(null, "", href); // (Back returns to where you were)
   setView("tag", true);
@@ -4004,11 +4019,20 @@ function drawTagPanel(show, page) {
   if (page) { // a tag's page: the name and how many tracks, the years on the right; the order and Add description / Rename under
     const n = t.tracks.length;
     head.append(el("span", { class: "tp-page-n" }, `${n} ${n === 1 ? "track" : "tracks"}` + (ys.length ? " · " + yearsText(ys) : "")));
-    if (tp.returnTo) { // opened from Tags: ‹ before the name; the arrow and the name both go back there
-      const title = head.querySelector(".tp-page-title");
-      title.classList.add("tp-back-title"); title.setAttribute("role", "link"); title.setAttribute("aria-label", "Back to Tags");
+    if (tp.returnTo) { // opened from Tags, or from a playing track on Threads / Archive: ‹ before the name; the arrow and the name both go back there
+      const title = head.querySelector(".tp-page-title"), back = tp.returnTo;
+      title.classList.add("tp-back-title"); title.setAttribute("role", "link"); title.setAttribute("aria-label", "Back to " + (back.view ? VIEW_NAMES[back.view] || "Threads" : "Tags"));
       title.prepend(el("span", { class: "tp-back-arrow", "aria-hidden": "true" }, "‹"));
-      title.addEventListener("click", () => { if (viewAllowed("tags")) setView("tags"); }); // (logged out meanwhile: nothing to go back to)
+      title.addEventListener("click", () => {
+        if (!back.view) { if (viewAllowed("tags")) setView("tags"); return; } // (logged out meanwhile: nothing to go back to)
+        tp.returnTo = null;
+        setView(viewAllowed(back.view) ? back.view : "threads");
+        if (back.search) { $("#q").value = back.search; syncClear(); runSearch(); }
+        requestAnimationFrame(() => { // (the posts down to that spot drawn first)
+          while ((view === "threads" || view === "tagged") && rendered < shown.length && document.documentElement.scrollHeight - innerHeight < back.y) renderMore();
+          pageScrollTo(back.y);
+        });
+      });
     }
     const parts = [el("div", { class: "tpg-row1" }, head, slider ? el("div", { class: "tpg-years" }, slider) : null), descBox,
       el("div", { class: "tp-btns tpg-row2" }, orderBtn("newest", "Newest added"), orderBtn("oldest", "Oldest added"), orderBtn("shuffle", "Shuffle"),
