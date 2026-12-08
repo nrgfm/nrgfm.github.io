@@ -3091,3 +3091,4 @@
 {"action": "edit", "thread": "p3412728762077157", "id": "t3548588428491189_0", "title": "Modern English - Silent World (1979)", "url": "https://www.youtube.com/watch?v=IEFLKQW_gKQ", "tags": ["darkwave", "post punk"], "ts": 1796741593}
 {"action": "tag", "ids": ["t2114324995250880_0"], "add": ["italo"], "remove": [], "ts": 1796742088}
 {"action": "edit", "thread": "p2556194947730547", "id": "t2609544345728940_0", "title": "YMO - Light in Darkness (1981)", "url": "https://www.youtube.com/watch?v=__2IJ1UsCDY", "tags": ["eclectic 80s"], "ts": 1796742133}
+{"action": "tag", "ids": ["t2609544345728940_0"], "add": ["post punk"], "remove": [], "ts": 1796742154}
