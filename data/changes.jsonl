@@ -2900,3 +2900,4 @@
 {"action": "edit", "thread": "p390269230989807", "id": "t390269347656462_0", "title": "SLUGABED - QUANTUM LEAP (2010)", "url": "https://www.youtube.com/watch?v=7YdH18U2OLM", "tags": [], "ts": 1796458329}
 {"action": "recheck", "ts": 1796659797, "meta_set": {"https://www.youtube.com/watch?v=11dGxhtK-pA": {"dead": true, "status": 404}}, "meta_clear": [], "tag": [{"ids": ["t1733988993284484_0"], "add": ["broken link"]}, {"ids": [], "add": ["plays on youtube only"]}, {"ids": [], "remove": ["broken link", "plays on youtube only"]}]}
 {"url": "https://www.youtube.com/watch?v=fMSwP_OvnkA", "title": "The Island Groove - Let Me Taste (Island Dub) (1996)", "thread": "p1796411804", "tags": ["nu-disco"], "ts": 1796717668}
+{"url": "https://www.youtube.com/watch?v=AoJ4ogiZ314", "title": "After - 300 dreams (2025)", "thread": "p1792771349", "tags": [], "ts": 1796717999}
