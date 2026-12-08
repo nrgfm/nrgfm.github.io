@@ -4809,7 +4809,7 @@ function openQuick(row, at, touch) {
   const drawDrop = () => {
     const q = fold(input.value.trim());
     opts = q ? [...tagCount.keys()].filter((g) => !isAutoTag(g) && !draft.includes(g) && fold(g).includes(q)) // (no automatic tags)
-      .sort((a, b) => fold(b).startsWith(q) - fold(a).startsWith(q) || tagCount.get(b) - tagCount.get(a)).slice(0, 8) : [];
+      .sort(byTagFit(q, (g) => tagCount.get(g) || 0)).slice(0, 8) : []; // (the best match first: the exact name, then the shortest that starts with it; the most used only among equals)
     drop.replaceChildren(...opts.map((g, j) => el("li", { onmouseenter: () => highlight(j),
       onmousedown: (e) => { e.preventDefault(); pick(g); } }, showTag(g), el("span", { class: "gi-n" }, tagCount.get(g)))));
     drop.hidden = !opts.length;
