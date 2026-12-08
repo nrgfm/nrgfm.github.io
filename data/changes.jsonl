@@ -2995,3 +2995,4 @@
 {"url": "https://www.youtube.com/watch?v=Yydpf6nK8Hw", "title": "Dev Lemons - another word you say (2026)", "thread": "p1792771349", "tags": [], "ts": 1796726313}
 {"action": "tagrename", "from": "fake 2000s", "to": "y2k", "ts": 1796727905}
 {"action": "tag", "ids": ["t1796240594_0"], "add": ["soundtrack", "instrumental"], "remove": [], "ts": 1796728101}
+{"action": "tag", "ids": ["t1796726313_0"], "add": ["emo"], "remove": [], "ts": 1796728174}
