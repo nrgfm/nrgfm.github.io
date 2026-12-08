@@ -3054,3 +3054,4 @@
 {"action": "edit", "thread": "p4557643147585707", "id": "t4758229834193703_0", "title": "Jetone - Huntington (2000)", "url": "https://www.youtube.com/watch?v=AWahOjQ7Pos", "tags": ["ambient techno", "sparkly", "atmospheric"], "ts": 1796731531}
 {"action": "tag", "ids": ["t4758229834193703_0"], "add": ["idm"], "remove": ["ambient techno"], "ts": 1796731548}
 {"action": "tag", "ids": ["t4758229834193703_0"], "add": ["melancholic"], "remove": [], "ts": 1796731561}
+{"action": "tag", "ids": ["t4758229834193703_0"], "add": [], "remove": ["sparkly"], "ts": 1796731577}
