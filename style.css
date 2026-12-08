@@ -1985,3 +1985,6 @@ input.yg-long { color: transparent !important; }
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl), body[data-view="tagged"] #threads .playing .tag:not(.tag-pl) { cursor: pointer; transition: color .15s ease, border-color .15s ease; }
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl):hover, body[data-view="tagged"] #threads .playing .tag:not(.tag-pl):hover,
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl):active, body[data-view="tagged"] #threads .playing .tag:not(.tag-pl):active { color: var(--text); border-color: var(--text); }
+
+/* the tag fields of the cards: the tag marked with ← / → (as in the quick tag field) */
+button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }

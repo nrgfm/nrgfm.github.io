@@ -2428,13 +2428,19 @@ function tagEditor(initial, suggested = []) {
   const chips = el("span", { class: "tag-chips-in" });
   const field = el("span", { class: "tag-field", onmousedown: (e) => { if (e.target === field || e.target === chips) { e.preventDefault(); input.focus(); } } }, chips, input);
   const drop = el("div", { class: "tag-drop", hidden: true });
-  let opts = [], active = 0;
-  const remove = (g) => { chosen.splice(chosen.indexOf(g), 1); drawChips(); drawDrop(); input.focus(); };
+  let opts = [], active = 0, mark = -1; // mark: the tag in the field selected with ← / → (as in the quick tag field)
+  const remove = (g) => { chosen.splice(chosen.indexOf(g), 1); mark = -1; drawChips(); drawDrop(); input.focus(); };
+  const markAt = (k) => {
+    mark = k; drawChips();
+    const c = chips.children[k];
+    if (c) c.scrollIntoView({ block: "nearest", inline: "nearest" }); else field.scrollLeft = field.scrollWidth;
+    showTagSide(k > -1 ? chosen[k] : null);
+  };
   const drawChips = () => {
-    chips.replaceChildren(...chosen.map((g) => el("button", { type: "button", class: "tag-chip in", title: "Remove tag",
+    chips.replaceChildren(...chosen.map((g, k) => el("button", { type: "button", class: "tag-chip in" + (k === mark ? " marked" : ""), title: "Remove tag",
       onmousedown: (e) => e.preventDefault(), onclick: () => remove(g) }, showTag(g), el("span", { class: "x", "aria-hidden": "true" }, " ×"))));
     input.placeholder = chosen.length ? "" : "Add tag";
-    field.scrollLeft = field.scrollWidth;
+    if (mark < 0) field.scrollLeft = field.scrollWidth;
   };
   const drawDrop = () => {
     const q = fold(input.value);
@@ -2456,12 +2462,18 @@ function tagEditor(initial, suggested = []) {
     showTagSide(!drop.hidden && opts.length ? opts[active] : null); // the highlighted tag's tracks, in the side space
   };
   const add = (g) => { g = normTag(g); if (g && !chosen.includes(g)) chosen.push(g); input.value = ""; drawChips(); drawDrop(); input.focus(); };
-  input.addEventListener("input", drawDrop);
+  input.addEventListener("input", () => { if (mark > -1) { mark = -1; drawChips(); } drawDrop(); });
   input.addEventListener("focus", drawDrop);
-  input.addEventListener("blur", () => setTimeout(() => { drop.hidden = true; if (!quick) side.hide(); }, 100));
+  input.addEventListener("blur", () => setTimeout(() => { drop.hidden = true; if (mark > -1) { mark = -1; drawChips(); } if (!quick) side.hide(); }, 100));
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.shiftKey) return; // Shift+Enter saves the card (handled by the form)
     const items = [...drop.querySelectorAll(".drop-list li")];
+    const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
+    // ← / → go between the tags in the field (from the start of what's typed, or an empty field); Backspace takes out the one marked
+    if (e.key === "ArrowLeft" && !e.shiftKey && (atStart || !input.value) && chosen.length) { e.preventDefault(); markAt(mark < 0 ? chosen.length - 1 : Math.max(0, mark - 1)); return; }
+    if (e.key === "ArrowRight" && !e.shiftKey && mark > -1) { e.preventDefault(); markAt(mark + 1 < chosen.length ? mark + 1 : -1); return; }
+    if ((e.key === "Backspace" || e.key === "Delete") && mark > -1) { e.preventDefault(); chosen.splice(mark, 1); markAt(-1); drawDrop(); return; }
+    if (e.key === "Escape" && mark > -1) { e.preventDefault(); e.stopPropagation(); markAt(-1); return; }
     if (e.key === "Enter" || (e.key === "," && input.value.trim())) {
       e.preventDefault();
       if (!drop.hidden && opts[active] && input.value.trim()) add(opts[active]); else if (input.value.trim()) add(input.value);
