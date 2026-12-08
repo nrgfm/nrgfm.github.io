@@ -2629,7 +2629,7 @@ function moreInfo(tr, edit, tags) {
       stepBtn(true, step), stepBtn(false, step), note));
   }
   if (tr) {
-    const sug = el("div", { class: "af-sug" }, el("span", { class: "af-label" }, "Suggested genres"), genreEditor(tr, x, box));
+    const sug = el("div", { class: "af-sug" }, el("span", { class: "af-label" }, "Suggested genres"), genreEditor(tr, x, box, tags));
     box.append(sug,
       el("div", { class: "af-sug rel-line" }, el("span", { class: "af-label" }, "Suggested release"), releaseEditor(tr, x, box)),
       el("div", { class: "af-sug" }, el("span", { class: "af-label" }, "Suggested year"),
@@ -3209,8 +3209,9 @@ function releaseEditor(tr, x, box) {
   box.releaseChanged = () => (JSON.stringify(rel) !== JSON.stringify(start) ? [...rel] : undefined);
   return wrap;
 }
-/* the suggested genres, each clicked to change or delete it; "+ add" for one more. Saved as the track's genres. */
-function genreEditor(tr, x, box) {
+/* the suggested genres: clicking one puts it in the card's tag field (as a tag of the track; saved with the card);
+   "+ add" for one more genre. Saved as the track's genres. */
+function genreEditor(tr, x, box, tags) {
   const start = [...new Set(x.gm || (x.g || []).map(sameGenre))], gs = [...start]; // written as the site writes them
   const wrap = el("span", { class: "rel-list rel-releases" });
   const editAt = (k) => {
@@ -3229,7 +3230,7 @@ function genreEditor(tr, x, box) {
     input.focus(); input.select();
   };
   const draw = () => wrap.replaceChildren(
-    ...gs.map((g, k) => el("span", { class: "rel-item" }, el("button", { type: "button", class: "rel-name", onclick: () => editAt(k) }, g))),
+    ...gs.map((g, k) => el("span", { class: "rel-item" }, el("button", { type: "button", class: "rel-name", onclick: () => { if (tags) { tags.use(g); tags.input.focus(); } else editAt(k); } }, g))),
     el("span", { class: "rel-item" }, el("button", { type: "button", class: "rel-name rel-none", onclick: () => { gs.push(undefined); gs.pop(); editAt(gs.length); } },
       gs.length ? "+ add" : start.length || tr.genres ? "none" : x.chk ? "none found" : "not looked up yet")));
   draw();
