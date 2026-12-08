@@ -2974,3 +2974,4 @@
 {"action": "edit", "thread": "p7741986332484690", "id": "t8150676708282315_0", "title": "DJ Hal - Aphrodisiac (Original Mix) (2004)", "url": "https://www.youtube.com/watch?v=mQgsCf3HU8g", "tags": ["breaks", "atmospheric"], "ts": 1796725333}
 {"action": "edit", "thread": "p7741986332484690", "id": "t7885264831490172_0", "title": "Wild Planet - Genetic (Human Code Remix) (1999)", "url": "https://www.youtube.com/watch?v=zX_DPpL4C_Y", "tags": [], "ts": 1796725401}
 {"action": "tag", "ids": ["t7885264831490172_0"], "add": ["leftfield"], "remove": [], "ts": 1796725408}
+{"action": "tag", "ids": ["t7885264831490172_0"], "add": ["electro"], "remove": [], "ts": 1796725416}
