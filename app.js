@@ -977,6 +977,8 @@ addEventListener("hashchange", () => { // back/forward and links between pages
   if (tg) { tagPageName = decodeURIComponent(tg[1]); setView("tag", true); return; }
   const page = location.hash.match(/^#\/(\w+)/), pv = page && (VIEW_OF[page[1]] || page[1]);
   if (page && HASH_OF[page[1]]) history.replaceState(null, "", location.hash.replace("#/" + page[1], "#/" + HASH_OF[page[1]])); // (an old #/tagged link: shown as #/archive)
+  const to = page && VIEW_NAMES[pv] ? pv : !location.hash ? "threads" : null;
+  if (view === "tag" && tp.returnTo && tp.returnTo.view && to === tp.returnTo.view) { backFromTag(tp.returnTo, true); return; } // (the browser's Back from a tag opened on a playing track)
   if (page && VIEW_NAMES[pv] && pv !== view) setView(pv, true);
   else if (!location.hash && view !== "threads") setView("threads", true);
 });
@@ -3741,6 +3743,17 @@ function openTagPage(name, e) {
   history.pushState(null, "", href); // (Back returns to where you were)
   setView("tag", true);
 }
+/* back from a tag's page opened from a playing track on Threads / Archive (‹, or the browser's Back): that page, its
+   search if there was one, and the same spot */
+function backFromTag(back, keepHash) {
+  tp.returnTo = null;
+  setView(viewAllowed(back.view) ? back.view : "threads", keepHash);
+  if (back.search) { $("#q").value = back.search; syncClear(); runSearch(); }
+  requestAnimationFrame(() => { // (the posts down to that spot drawn first)
+    while ((view === "threads" || view === "tagged") && rendered < shown.length && document.documentElement.scrollHeight - innerHeight < back.y) renderMore();
+    pageScrollTo(back.y);
+  });
+}
 function tagsView() { return view === "tags" || view === "tagsrows"; } // (#/tagsrows: this Tags page, kept as a backup of Nov 2026)
 /* computer: zoom − / 0 / + : 3 rows of 3 small titles, 2 rows of 2 (default), thumbnails with titles under them;
    every row scrolls sideways through all of the tag's tracks */
@@ -4025,13 +4038,7 @@ function drawTagPanel(show, page) {
       title.prepend(el("span", { class: "tp-back-arrow", "aria-hidden": "true" }, "‹"));
       title.addEventListener("click", () => {
         if (!back.view) { if (viewAllowed("tags")) setView("tags"); return; } // (logged out meanwhile: nothing to go back to)
-        tp.returnTo = null;
-        setView(viewAllowed(back.view) ? back.view : "threads");
-        if (back.search) { $("#q").value = back.search; syncClear(); runSearch(); }
-        requestAnimationFrame(() => { // (the posts down to that spot drawn first)
-          while ((view === "threads" || view === "tagged") && rendered < shown.length && document.documentElement.scrollHeight - innerHeight < back.y) renderMore();
-          pageScrollTo(back.y);
-        });
+        backFromTag(back);
       });
     }
     const parts = [el("div", { class: "tpg-row1" }, head, slider ? el("div", { class: "tpg-years" }, slider) : null), descBox,
