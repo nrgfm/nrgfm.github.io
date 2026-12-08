@@ -288,6 +288,7 @@ function runSearch() {
     $("#resultInfo").hidden = false;
     $("#resultInfo").replaceChildren(
       n ? el("button", { class: "result-n" + (resultList ? " on" : ""), "aria-pressed": String(resultList), onclick: () => { resultList = !resultList; runSearch(); } }, `${n} ${n === 1 ? "result" : "results"}`)
+        : searchOff.size && threads.some((t) => t.tracks && t.tracks.some((tr) => matches(tr, terms, new Set()))) ? el("span", { class: "result-n" }, "0 results") // (there are matches, only hidden by filters switched off)
         : el("span", { class: "result-n" }, `Nothing matches “${$("#q").value.trim()}”.`),
       el("button", { class: "sf sf-order", "aria-pressed": String(byNewest), onclick: () => { byNewest = !byNewest; runSearch(); } },
         el("span", { class: "sort-label" }, "Sort: "), el("span", { class: "sort-val" }, byNewest ? "Newest first" : "Best match"), " ▾"),
