@@ -2988,3 +2988,4 @@
 {"action": "edit", "thread": "p7730559336960723", "id": "t8140426255974027_0", "title": "George Clinton – Pot Sharing Tots (1982)", "url": "https://www.youtube.com/watch?v=q0dAO-IGj1Q", "tags": ["free funk"], "ts": 1796725848}
 {"action": "edit", "thread": "p7730559336960723", "id": "t8201028006580518_0", "title": "Suede - Pantomime Horse (1993)", "url": "https://www.youtube.com/watch?v=xOAMHGb7hPE", "tags": ["glam rock", "britpop"], "ts": 1796725943}
 {"action": "tag", "ids": ["t8201028006580518_0"], "add": ["alt rock"], "remove": [], "ts": 1796725966}
+{"action": "edit", "thread": "p7730559336960723", "id": "t8201028006580518_0", "title": "Suede - Pantomime Horse (1993)", "url": "https://www.youtube.com/watch?v=xOAMHGb7hPE", "tags": ["glam rock", "britpop", "alt rock", "dramatic"], "ts": 1796725986}
