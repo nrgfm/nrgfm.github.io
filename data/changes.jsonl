@@ -3045,3 +3045,5 @@
 {"action": "tag", "ids": ["t4718084531541567_0"], "add": ["ambient hits"], "remove": [], "ts": 1796731287}
 {"action": "edit", "thread": "p4557643147585707", "id": "t4718084531541567_0", "title": "Grid - Rollercoaster (The Global Communication Yellow Submarine Re-Take)", "url": "https://www.youtube.com/watch?v=a4Dzkvy11PI", "tags": ["ambient hits"], "ts": 1796731339}
 {"action": "edit", "thread": "p4557643147585707", "id": "t4718084531541567_0", "title": "Grid - Rollercoaster (The Global Communication Yellow Submarine Re-Take) (1994)", "url": "https://www.youtube.com/watch?v=a4Dzkvy11PI", "tags": ["ambient hits"], "ts": 1796731344}
+{"action": "tag", "ids": ["t4718084531541567_0"], "add": ["ambient chillout"], "remove": [], "ts": 1796731366}
+{"action": "tag", "ids": ["t4718084531541567_0"], "add": ["dmt"], "remove": [], "ts": 1796731386}
