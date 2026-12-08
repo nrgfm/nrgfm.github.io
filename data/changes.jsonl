@@ -2969,3 +2969,5 @@
 {"action": "edit", "thread": "p7750067321676591", "id": "t7850275348322454_0", "title": "16120world/life_adversity - </3 (2023)", "url": "https://soundcloud.com/user-528522523/3a-1", "tags": ["slowcore", "ambient hits", "soundcloud ambient"], "ts": 1796725111, "notes": "Alice In Chains - Nutshell"}
 {"action": "edit", "thread": "p7750067321676591", "id": "t7850467024969953_0", "title": "Alice In Chains – Nutshell (1994)", "url": "https://www.youtube.com/watch?v=_siJRgDlddY", "tags": ["alt rock"], "ts": 1796725153}
 {"action": "edit", "thread": "p7750067321676591", "id": "t7952586858091302_0", "title": "Oneohtrix Point Never - Mutant Standard (2015)", "url": "https://www.youtube.com/watch?v=Be67Sb4S-ec", "tags": ["experimental", "idm"], "ts": 1796725232}
+{"action": "edit", "thread": "p7750067321676591", "id": "t8182160371800615_0", "title": "Private Productions - Ghost Track (1996)", "url": "https://www.youtube.com/watch?v=SpIty1D324s", "tags": [], "ts": 1796725253}
+{"action": "tag", "ids": ["t8182160371800615_0"], "add": ["old school techno"], "remove": [], "ts": 1796725264}
