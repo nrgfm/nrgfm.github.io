@@ -3339,12 +3339,24 @@ function movePanel(formOf, edit) {
   const panel = el("div", { class: "move-panel" }, el("span", { class: "af-label-line" }, "Move to the thread of…"),
     el("div", { class: "move-row" }, input, promote));
   document.body.append(list);
+  // ↓ / ↑ go through the suggestions (the list scrolls along), Enter takes the one highlighted (or the first)
+  let mvOn = -1;
+  const mvMark = (k) => {
+    const bs = [...list.querySelectorAll("button.move-hit")];
+    if (!bs.length) return;
+    mvOn = (k + bs.length) % bs.length;
+    bs.forEach((b, j) => b.classList.toggle("on", j === mvOn));
+    bs[mvOn].scrollIntoView({ block: "nearest" });
+  };
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector("button"); if (first) first.click(); }
+    if (e.key === "Enter") { e.preventDefault(); const bs = list.querySelectorAll("button.move-hit"), b = bs[mvOn] || bs[0]; if (b && !list.hidden) b.click(); }
+    else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !list.hidden) { e.preventDefault(); mvMark(mvOn < 0 && e.key === "ArrowUp" ? -1 : mvOn + (e.key === "ArrowDown" ? 1 : -1)); }
     else if (e.key === "Escape" && !list.hidden) { e.preventDefault(); e.stopPropagation(); hide(); }
   });
+  list.addEventListener("mouseover", (e) => { const b = e.target.closest("button.move-hit"); if (b) { mvOn = [...list.querySelectorAll("button.move-hit")].indexOf(b); list.querySelectorAll("button.move-hit").forEach((x) => x.classList.toggle("on", x === b)); } });
   input.addEventListener("input", () => {
     const terms = fold(input.value).split(" ").filter(Boolean);
+    mvOn = -1;
     list.replaceChildren();
     if (!terms.length) { hide(); return; }
     list.hidden = false;
