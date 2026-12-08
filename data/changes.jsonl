@@ -2949,3 +2949,5 @@
 {"action": "edit", "thread": "p7791480214201968", "id": "t7791480214201968_0", "title": "Loathe - I Let It In And It Took Everything (2020)", "url": "https://www.youtube.com/watch?v=CB02OI9W6Yk", "tags": ["screamo", "emo", "metal"], "ts": 1796723745}
 {"action": "edit", "thread": "p7791480214201968", "id": "t7891963944153594_0", "title": "Cap'n Jazz – Oh Messy Life (1995)", "url": "https://www.youtube.com/watch?v=aOjWEae_eRU", "tags": [], "ts": 1796723836}
 {"action": "tag", "ids": ["t7891963944153594_0"], "add": ["emo", "pop-punk"], "remove": [], "ts": 1796723866}
+{"action": "tag", "ids": ["t7891963944153594_0"], "add": ["midwest emo"], "remove": [], "ts": 1796723880}
+{"action": "tag", "ids": ["t7891963944153594_0"], "add": ["diy"], "remove": [], "ts": 1796723892}
