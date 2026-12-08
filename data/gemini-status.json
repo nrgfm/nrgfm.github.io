@@ -1,10 +1,11 @@
 {
- "date": "2026-12-08 08:50",
- "asked": 0,
- "done": 4158,
+ "date": "2026-12-08 08:53",
+ "asked": 1,
+ "done": 4159,
  "month": {
   "searches": 131,
-  "cost": 0.091
+  "cost": 0.092
  },
- "state": "ok"
+ "state": "ok",
+ "model": "gemini-3.5-flash-lite"
 }
