@@ -3061,3 +3061,4 @@
 {"action": "tag", "ids": ["t4666868336663187_0"], "add": ["epic"], "remove": [], "ts": 1796732019}
 {"action": "tag", "ids": ["t4722291494454204_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1796732090, "auto": "player"}
 {"action": "edit", "thread": "p4718799324803421", "id": "t4718799324803421_0", "title": "Saint Etienne – You're in a Bad Way (1993)", "url": "https://www.youtube.com/watch?v=6YgLqzv4Fb0", "tags": ["art pop"], "ts": 1796732118}
+{"action": "edit", "thread": "p4718799324803421", "id": "t4722291494454204_0", "title": "Curve - Horror Head (1992)", "url": "https://www.youtube.com/watch?v=J_UxWMOFQ1A", "tags": [], "ts": 1796732171}
