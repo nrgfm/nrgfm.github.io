@@ -3082,3 +3082,4 @@
 {"action": "edit", "thread": "p7730559336960723", "id": "t8201043829912269_0", "title": "Spacemen 3 – Come Down Softly To My Soul (1989)", "url": "https://www.youtube.com/watch?v=zWlTXIM38I0", "tags": ["neo-psychedelia"], "ts": 1796737763}
 {"action": "tag", "ids": ["t8201043829912269_0"], "add": ["psychedelic folk"], "remove": [], "ts": 1796737784}
 {"action": "edit", "thread": "p7730559336960723", "id": "t8208102899206362_0", "title": "Siouxsie & The Banshees - Dear Prudence feat Robert Smith (1983)", "url": "https://www.youtube.com/watch?v=Tpo6yfJlUBM", "tags": [], "ts": 1796737808}
+{"action": "tag", "ids": ["t8208102899206362_0"], "add": ["psychedelic rock"], "remove": [], "ts": 1796737845}
