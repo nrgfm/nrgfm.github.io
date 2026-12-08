@@ -2922,3 +2922,5 @@
 {"action": "edit", "thread": "p8551884678161514", "id": "t8551884678161514_0", "title": "Jazmine Sullivan - Bust Your Windows (Attacca Pesante Remix) (2009)", "url": "https://www.youtube.com/watch?v=UyOi0vQjkV4", "tags": ["london", "uk funky", "banger"], "ts": 1796721881}
 {"action": "tag", "ids": ["t8552651421418173_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1796721918, "auto": "player"}
 {"action": "tag", "ids": ["t8552651421418173_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1796721924, "auto": "player"}
+{"action": "tag", "ids": ["t4557643147585707_0"], "add": ["2010", "progressive breaks"], "remove": [], "ts": 1796721978}
+{"action": "tag", "ids": ["t4557643147585707_0"], "add": ["2010", "progressive breaks"], "remove": [], "ts": 1796721978}
