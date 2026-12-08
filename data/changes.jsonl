@@ -3019,3 +3019,5 @@
 {"action": "tag", "ids": ["t4507706055912750_0"], "add": ["atmospheric", "breaks", "deconstructed"], "remove": [], "ts": 1796729905}
 {"action": "tag", "ids": ["t2249095168440528_0"], "add": ["atmospheric jungle"], "remove": [], "ts": 1796729976}
 {"action": "delete", "thread": "p7597194366963888", "id": "t7628573527159305_0", "ts": 1796730032, "url": "https://www.youtube.com/watch?v=LWUqQQxZG9E", "title": "Omni Trio - Higher Ground"}
+{"action": "tag", "ids": ["t3445323522151014_0"], "add": ["emotional", "intelligent dnb", "deus ex"], "remove": [], "ts": 1796730066}
+{"action": "tag", "ids": ["t3445323522151014_0"], "add": [], "remove": ["duplicate"], "ts": 1796730070}
