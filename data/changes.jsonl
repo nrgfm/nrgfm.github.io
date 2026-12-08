@@ -2993,3 +2993,4 @@
 {"url": "https://www.youtube.com/watch?v=leoegWCnJrQ", "title": "Dev Lemons - let you (2026)", "thread": "p1792771349", "tags": ["art pop"], "ts": 1796726269}
 {"action": "tag", "ids": ["t1796726269_0"], "add": ["fake 2000s"], "remove": [], "ts": 1796726278}
 {"url": "https://www.youtube.com/watch?v=Yydpf6nK8Hw", "title": "Dev Lemons - another word you say (2026)", "thread": "p1792771349", "tags": [], "ts": 1796726313}
+{"action": "tagrename", "from": "fake 2000s", "to": "y2k", "ts": 1796727905}
