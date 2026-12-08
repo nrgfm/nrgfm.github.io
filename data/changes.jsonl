@@ -3059,3 +3059,4 @@
 {"action": "edit", "thread": "xt4718084531541567_0", "id": "t4666868336663187_0", "title": "Breeder - Tyrantanic (Slacker's Magic Kingdom Mix) [New York FM/Tyrantanic Rhythm Syndicate] (2001)", "url": "https://www.youtube.com/watch?v=G8XCI3D7B2w", "tags": [], "ts": 1796731986}
 {"action": "tag", "ids": ["t4666868336663187_0"], "add": ["ambient trance"], "remove": [], "ts": 1796732011}
 {"action": "tag", "ids": ["t4666868336663187_0"], "add": ["epic"], "remove": [], "ts": 1796732019}
+{"action": "tag", "ids": ["t4722291494454204_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1796732090, "auto": "player"}
