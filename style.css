@@ -1985,3 +1985,7 @@ input.yg-long { color: transparent !important; }
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl), body[data-view="tagged"] #threads .playing .tag:not(.tag-pl) { cursor: pointer; transition: color .15s ease, border-color .15s ease; }
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl):hover, body[data-view="tagged"] #threads .playing .tag:not(.tag-pl):hover,
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl):active, body[data-view="tagged"] #threads .playing .tag:not(.tag-pl):active { color: var(--text); border-color: var(--text); }
+
+/* search: a found track's length on the blue highlight, dark like its title but fainter: as far between the title's
+   colour and the highlight as a normal length is between a normal title and the page (about halfway) */
+.head-row.hit .t-title .tr-len, .track.hit .tr-title .tr-len { color: color-mix(in srgb, var(--jade-ink) 49%, var(--seek, var(--jade))); opacity: 1; }
