@@ -3422,21 +3422,58 @@ async function moveTrack(form, { t, i }, dest) {
   try { await writeInbox({ action: "move", thread: t.id, id: tr.id, to: dest.id, ts: Math.floor(Date.now() / 1000) }, "move"); }
   catch (e) { msg.textContent = netMsg(e); btns.forEach((b) => (b.disabled = false)); return; }
   if (playing && playing.thread === t) playing = null;
+  const old = document.getElementById("th-" + t.id), oldNext = old && old.nextSibling, oldParent = old && old.parentNode;
+  const shownAt = shown.findIndex((x) => x.t === t), threadsAt = threads.indexOf(t), wasMain = !!tr.main;
+  const snap = {}; for (const [k, v] of Object.entries(t)) if (k !== "tracks" && !k.startsWith("_")) snap[k] = v; // (to bring the post back if it goes)
   t.tracks.splice(i, 1);
   t.tracks.forEach((x, k) => { if (k === 0) x.main = true; else delete x.main; });
   delete tr.main;
   dest.tracks.push(tr); // the newest reply of its new thread, like "Add a track here"
   dest.tracks.forEach((x, k) => { if (k === 0) x.main = true; else delete x.main; });
-  if (!t.tracks.length) { threads.splice(threads.indexOf(t), 1); shown = shown.filter((x) => x.t !== t); }
+  const gone = !t.tracks.length;
+  if (gone) { threads.splice(threads.indexOf(t), 1); shown = shown.filter((x) => x.t !== t); }
   rerenderThread(t, null);
   rerenderThread(dest, dest.tracks.indexOf(tr));
   refreshTags();
-  // say where it went, on the spot where the track was
-  const src = document.getElementById("th-" + t.id);
-  if (src) {
-    const note = el("p", { class: "moved-note" }, "Moved to: ", el("a", { href: "#th-" + dest.id, onclick: (e) => { e.preventDefault(); const n = document.getElementById("th-" + dest.id); if (n) n.scrollIntoView({ behavior: "smooth", block: "center" }); else { history.replaceState(null, "", `#t/${dest.id}`); threads.unshift(threads.splice(threads.indexOf(dest), 1)[0]); runSearch(); pageScrollTo(0); } } }, threadLabel(dest)));
-    src.querySelector(".thread-foot").before(note);
-    setTimeout(() => note.remove(), 8000);
+  // where the track was: its thumbnail greyed out with a dotted outline, "Moved to: <post>" in blue (a link there), and Undo
+  const x = info(tr);
+  const goThere = (e) => { e.preventDefault(); const n = document.getElementById("th-" + dest.id); if (n) n.scrollIntoView({ behavior: "smooth", block: "center" }); else { history.replaceState(null, "", `#t/${dest.id}`); threads.unshift(threads.splice(threads.indexOf(dest), 1)[0]); runSearch(); pageScrollTo(0); } };
+  const ghost = el("li", { class: "track moved-ghost" },
+    img(x.thumb, "chip"),
+    el("span", { class: "play" }, el("span", { class: "tr-title moved-to" }, "Moved to: ", el("a", { href: "#th-" + dest.id, onclick: goThere }, threadLabel(dest)))),
+    el("span", { class: "row-links" }, el("button", { class: "linkbtn edit-btn", onclick: () => undoMove() }, "Undo")));
+  let holder = null; // (the post had only this track: a box for the note where the post was)
+  if (gone) {
+    if (oldParent) { holder = el("li", { class: "thread moved-thread" }, el("ol", { class: "tracks" }, ghost)); oldParent.insertBefore(holder, oldNext && oldNext.parentNode === oldParent ? oldNext : null); }
+  } else {
+    const node = document.getElementById("th-" + t.id);
+    if (node) {
+      const next = node.querySelector(`[data-k="${t.id}:${Math.max(1, i)}"]`), list = node.querySelector("ol");
+      if (next && next.matches("li.track")) next.before(ghost);
+      else if (list) list.append(ghost);
+      else { const foot = node.querySelector(".thread-foot"); const ol = el("ol", { class: "tracks" }, ghost); if (foot) foot.before(ol); else node.append(ol); }
+    }
+  }
+  let undone = false;
+  async function undoMove() {
+    if (undone) return;
+    const b = ghost.querySelector(".edit-btn"); b.disabled = true; b.textContent = "Undoing…";
+    try { await writeInbox({ action: "unmove", thread: dest.id, id: tr.id, to: t.id, index: i, src: snap, ts: Math.floor(Date.now() / 1000) }, "move"); }
+    catch (e) { b.disabled = false; b.textContent = "Undo"; return; }
+    undone = true;
+    if (playing && playing.thread === dest) playing = null;
+    dest.tracks.splice(dest.tracks.indexOf(tr), 1);
+    dest.tracks.forEach((y, k) => { if (k === 0) y.main = true; else delete y.main; });
+    t.tracks.splice(Math.min(i, t.tracks.length), 0, tr);
+    t.tracks.forEach((y, k) => { if (k === 0) y.main = true; else delete y.main; });
+    if (wasMain && t.tracks[0] === tr) tr.main = true;
+    rerenderThread(dest, null);
+    if (gone) { // the post comes back where it was
+      threads.splice(Math.min(threadsAt, threads.length), 0, t);
+      if (shownAt > -1) shown.splice(Math.min(shownAt, shown.length), 0, { t, hits: null });
+      if (holder) { holder.replaceWith(threadNode({ t, hits: null })); rendered++; markPlaying(); }
+    } else rerenderThread(t, t.tracks.indexOf(tr));
+    refreshTags(); refreshHistory();
   }
 }
 

@@ -1988,3 +1988,11 @@ body[data-view="threads"] #threads .playing .tag:not(.tag-pl):active, body[data-
 
 /* the tag fields of the cards: the tag marked with ← / → (as in the quick tag field) */
 button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
+
+/* a track moved to another post: on its old spot, its thumbnail greyed out in a dotted outline, "Moved to: …" in
+   blue, and Undo where Edit would be */
+.track.moved-ghost .chip { filter: grayscale(1); opacity: .45; outline: 1px dotted var(--muted); outline-offset: 1px; }
+.track.moved-ghost .moved-to { color: var(--jade); }
+.track.moved-ghost .moved-to a { color: inherit; }
+.track.moved-ghost .play { cursor: default; }
+.thread.moved-thread { list-style: none; }

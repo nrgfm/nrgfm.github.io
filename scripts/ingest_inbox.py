@@ -323,6 +323,37 @@ def apply_move(data, by_id, item):
     return "moved"
 
 
+def apply_unmove(data, by_id, item):
+    """{"action": "unmove", "thread": the thread it was moved to, "id": track id, "to": the thread it came from,
+    "index": its place there, "src": that thread without its tracks} -> a move undone: the track back in its place
+    (the thread it came from made again if it had gone)."""
+    th, i = find(data, item.get("thread"), item.get("id"))
+    if th is None:
+        return "unmove: track not found"
+    tr = th["tracks"].pop(i)
+    if not th["tracks"]:
+        data["threads"].remove(th)
+        by_id.pop(th["id"], None)
+    back = by_id.get(item.get("to") or "")
+    if back is None:
+        src = item.get("src") or {}
+        if not src.get("id"):
+            return "unmove: no thread to go back to"
+        back = {k: v for k, v in src.items() if k != "tracks"}
+        back["tracks"] = []
+        data["threads"].append(back)
+        by_id[back["id"]] = back
+    k = item.get("index")
+    k = len(back["tracks"]) if not isinstance(k, int) else max(0, min(k, len(back["tracks"])))
+    back["tracks"].insert(k, tr)
+    for t in (th, back):
+        for n, x in enumerate(t["tracks"]):
+            x.pop("main", None)
+            if n == 0:
+                x["main"] = True
+    return "unmoved"
+
+
 def apply_split(data, by_id, item):
     """{"action": "split", "thread": id, "groups": [[track ids], ...]} -> break an over-long thread into the threads
     the tracks probably came from. Each group becomes its own thread, dated by its first track."""
@@ -477,6 +508,8 @@ def main():
             res = apply_delete(data, by_id, item)
         elif action == "move":
             res = apply_move(data, by_id, item)
+        elif action == "unmove":
+            res = apply_unmove(data, by_id, item)
         elif action == "split":
             res = apply_split(data, by_id, item)
         elif action == "regroup":
