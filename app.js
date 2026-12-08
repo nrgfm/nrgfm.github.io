@@ -1757,7 +1757,7 @@ function trySeek(cur, dur, now) {
 }
 function showSeek(cur, dur) {
   $("#tCur").textContent = fmtTime(cur);
-  if (dur > 0) $("#tDur").textContent = fmtTime(dur);
+  if (dur > 0) $("#tDur").textContent = "-" + fmtTime(Math.ceil(Math.max(0, dur - cur) - 0.01)); // (right: the time left, counting down from the full length)
   seekEl.max = dur > 0 ? dur : 1;
   seekEl.value = Math.min(cur, seekEl.max);
   seekEl.style.setProperty("--p", (dur > 0 ? (cur / dur) * 100 : 0) + "%");
@@ -2062,6 +2062,7 @@ const seekEl = $("#seek");
 seekEl.addEventListener("input", () => {
   seeking = true;
   $("#tCur").textContent = fmtTime(+seekEl.value);
+  if (+seekEl.max > 1) $("#tDur").textContent = "-" + fmtTime(Math.ceil(Math.max(0, seekEl.max - seekEl.value) - 0.01));
   seekEl.style.setProperty("--p", (seekEl.value / seekEl.max) * 100 + "%");
 });
 seekEl.addEventListener("change", () => { seeking = false; requestSeek(+seekEl.value); seekEl.blur(); });
