@@ -247,12 +247,12 @@ main { max-width: 860px; padding: 8px 24px calc(var(--dock-h, 0px) + 40px); }
 }
 .head-row:hover, .head-row.kb-on { background: var(--surface); }
 .head-row.playing { background: var(--surface-2); }
-.head-row.hit .t-title, .track.hit .tr-title {
+.head-row.hit .t-title > .tt, .track.hit .tr-title > .tt { /* (the title only: its length after it stays as on other tracks) */
   display: inline; background: var(--seek, var(--jade)); color: var(--jade-ink); padding: 2px 7px; /* the Add track fill, square like a highlighter (earlier colours: see the theme file) */ margin: 0 -3px; border-radius: 0; line-height: 1.55;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .head-row.dead .t-title { text-decoration: line-through; }
-.head-row.dead.hit .t-title, .track.dead.hit .tr-title { color: var(--jade-ink); }
+.head-row.dead.hit .t-title > .tt, .track.dead.hit .tr-title > .tt { color: var(--jade-ink); }
 .thread-head {
   display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: start;
   width: 100%; padding: 0; text-align: left; color: inherit;
@@ -1985,7 +1985,3 @@ input.yg-long { color: transparent !important; }
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl), body[data-view="tagged"] #threads .playing .tag:not(.tag-pl) { cursor: pointer; transition: color .15s ease, border-color .15s ease; }
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl):hover, body[data-view="tagged"] #threads .playing .tag:not(.tag-pl):hover,
 body[data-view="threads"] #threads .playing .tag:not(.tag-pl):active, body[data-view="tagged"] #threads .playing .tag:not(.tag-pl):active { color: var(--text); border-color: var(--text); }
-
-/* search: a found track's length on the blue highlight, dark like its title but fainter: as far between the title's
-   colour and the highlight as a normal length is between a normal title and the page (about halfway) */
-.head-row.hit .t-title .tr-len, .track.hit .tr-title .tr-len { color: color-mix(in srgb, var(--jade-ink) 49%, var(--seek, var(--jade))); opacity: 1; }
