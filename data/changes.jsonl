@@ -3161,3 +3161,5 @@
 {"action": "edit", "thread": "p8326892983994019", "id": "t8326894773993840_0", "title": "The Smiths - I Know It's Over (1986)", "url": "https://www.youtube.com/watch?v=M6o1SEj02t0", "tags": [], "ts": 1796819077}
 {"action": "edit", "thread": "p8326892983994019", "id": "t8326894773993840_0", "title": "The Smiths - I Know It's Over (1986)", "url": "https://www.youtube.com/watch?v=M6o1SEj02t0", "tags": ["jangle pop"], "ts": 1796819103}
 {"action": "tag", "ids": ["t8292016654148319_0"], "add": ["emotional", "floating", "steamy", "intelligent dnb"], "remove": [], "ts": 1796819163}
+{"action": "edit", "thread": "p8292010754148909", "id": "t8292039310812720_0", "title": "Smoke Screen - Nu - Breeze", "url": "https://www.youtube.com/watch?v=TE3VZZ5GMGQ", "tags": ["future jazz", "intelligent dnb"], "ts": 1796819204}
+{"action": "tag", "ids": ["t8292039310812720_0"], "add": [], "remove": ["future jazz"], "ts": 1796819211}
