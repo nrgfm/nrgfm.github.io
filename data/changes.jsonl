@@ -3174,3 +3174,5 @@
 {"action": "edit", "thread": "p8292010754148909", "id": "t8326883830661601_0", "title": "DJ Koze – XTC", "url": "https://www.youtube.com/watch?v=W-CXH92ve4U", "tags": [], "ts": 1796819445}
 {"action": "tag", "ids": ["t8292084247474893_0"], "add": ["london"], "remove": [], "ts": 1796819489}
 {"action": "tag", "ids": ["t8383000961716554_0"], "add": ["atmospheric jungle"], "remove": [], "ts": 1796819495}
+{"action": "edit", "thread": "p8322210567795594", "id": "t8326917400658244_0", "title": "Chick Corea – You're Everything (1973)", "url": "https://www.youtube.com/watch?v=07DGCYdRlXc", "tags": ["latin jazz", "jazz-fusion", "uplifting"], "ts": 1796819586}
+{"action": "tag", "ids": ["t8326917400658244_0"], "add": ["relaxing"], "remove": [], "ts": 1796819593}
