@@ -3168,3 +3168,5 @@
 {"action": "tag", "ids": ["t8292055397477778_0"], "add": ["steamy"], "remove": [], "ts": 1796819281}
 {"action": "tag", "ids": ["t8326904833992834_0"], "add": ["atmospheric", "atmospheric jungle"], "remove": [], "ts": 1796819337}
 {"action": "tag", "ids": ["t8292084247474893_0"], "add": ["dnb"], "remove": [], "ts": 1796819354}
+{"action": "tag", "ids": ["t8292084247474893_0"], "add": ["brutal"], "remove": [], "ts": 1796819386}
+{"action": "tag", "ids": ["t8292084247474893_0"], "add": ["precision"], "remove": ["brutal"], "ts": 1796819421}
