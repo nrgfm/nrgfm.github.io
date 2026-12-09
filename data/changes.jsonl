@@ -3172,3 +3172,5 @@
 {"action": "tag", "ids": ["t8292084247474893_0"], "add": ["precision"], "remove": ["brutal"], "ts": 1796819421}
 {"action": "tag", "ids": ["t8326883830661601_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1796819426, "auto": "player"}
 {"action": "edit", "thread": "p8292010754148909", "id": "t8326883830661601_0", "title": "DJ Koze – XTC", "url": "https://www.youtube.com/watch?v=W-CXH92ve4U", "tags": [], "ts": 1796819445}
+{"action": "tag", "ids": ["t8292084247474893_0"], "add": ["london"], "remove": [], "ts": 1796819489}
+{"action": "tag", "ids": ["t8383000961716554_0"], "add": ["atmospheric jungle"], "remove": [], "ts": 1796819495}
