@@ -3181,3 +3181,5 @@
 {"action": "edit", "thread": "p3198396143510421", "id": "t3198396143510421_0", "title": "Herbie Hancock – Textures (1980)", "url": "https://www.youtube.com/watch?v=l6CWtD4gfAQ", "tags": ["fusion", "relaxing", "elevator music"], "ts": 1796819779}
 {"action": "tag", "ids": ["t3198396143510421_0"], "add": ["easy listening"], "remove": ["relaxing", "elevator music"], "ts": 1796819785}
 {"action": "edit", "thread": "p3171407246209311", "id": "t3171407246209311_0", "title": "Malibu – Nana (Like A Star Made For Me) (2019)", "url": "https://www.youtube.com/watch?v=AyLg5Y10Ioo", "tags": ["ambient pop"], "ts": 1796819851}
+{"action": "tag", "ids": ["t3171407246209311_0"], "add": ["ambient hits"], "remove": [], "ts": 1796819893}
+{"action": "tag", "ids": ["t3171407246209311_0"], "add": [], "remove": ["ambient hits"], "ts": 1796819899}
