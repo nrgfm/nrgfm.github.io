@@ -3177,3 +3177,4 @@
 {"action": "edit", "thread": "p8322210567795594", "id": "t8326917400658244_0", "title": "Chick Corea – You're Everything (1973)", "url": "https://www.youtube.com/watch?v=07DGCYdRlXc", "tags": ["latin jazz", "jazz-fusion", "uplifting"], "ts": 1796819586}
 {"action": "tag", "ids": ["t8326917400658244_0"], "add": ["relaxing"], "remove": [], "ts": 1796819593}
 {"action": "promote", "thread": "p8322210567795594", "id": "t8326917400658244_0", "to": "original", "ts": 1796819609}
+{"action": "edit", "thread": "p8326892983994019", "id": "t8326903237326327_0", "title": "The Smiths - Girl Afraid (1984)", "url": "https://www.youtube.com/watch?v=XkEGiTH4xgU", "tags": ["jangle pop"], "ts": 1796819658}
