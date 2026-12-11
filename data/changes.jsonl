@@ -3235,3 +3235,5 @@
 {"action": "edit", "thread": "p1227416023941786", "id": "t1792949912_0", "title": "Severed Heads - Pilot in Hell (1991)", "url": "https://www.youtube.com/watch?v=RfVj_1BcvHU", "tags": ["post punk", "eclectic 80s"], "ts": 1796994812}
 {"action": "edit", "thread": "xt1227414060608649_0", "id": "t1793051006_0", "title": "New Order - Age of Consent (1983)", "url": "https://www.youtube.com/watch?v=ccW_Uf8GvYw", "tags": [], "ts": 1796994963}
 {"action": "edit", "thread": "xt1227414060608649_0", "id": "t1793051006_0", "title": "New Order - Age of Consent (1983)", "url": "https://www.youtube.com/watch?v=ccW_Uf8GvYw", "tags": ["jangle pop", "new wave", "post punk"], "ts": 1796995017}
+{"action": "tag", "ids": ["t1793051065_0"], "add": ["ebm"], "remove": [], "ts": 1796995245}
+{"action": "tag", "ids": ["t1792949912_0"], "add": ["ebm"], "remove": [], "ts": 1796995251}
