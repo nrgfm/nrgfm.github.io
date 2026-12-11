@@ -1999,7 +1999,7 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 
 /* phone: the titles, their tags (and so the lengths after the titles) smaller */
 @media (max-width: 640px) {
-  .t-title, body[data-view="threads"] .t-title { font-size: 14.5px; font-weight: 300; } /* (the main tracks: Light) */
+  .t-title, body[data-view="threads"] .t-title { font-size: 15px; font-weight: 200; } /* (the main tracks: Thin) */
   .tr-title, body[data-view="threads"] .tr-title { font-size: 14px; font-weight: 200; } /* (the tracks under them: Thin) */
   #threads .tag { font-size: 11px; }
 }
