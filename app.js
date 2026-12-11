@@ -1609,8 +1609,29 @@ function randomTagged(gap = 22) {
   if (row) holdAt(row, () => headerBottom() + gap);
 }
 function markPlaying() {
+  syncPlaying();
   document.querySelectorAll(".playing").forEach((n) => n.classList.remove("playing"));
   if (playing) document.querySelectorAll(`[data-k="${playing.thread.id}:${playing.index}"]`).forEach((n) => n.classList.add("playing"));
+}
+/* what's marked as playing follows the track in the player: when the list on the page is drawn again (a tag's page
+   after an edit, a post after a save, fresh data…), the playing track is looked up in the list as it is now (by its
+   id), so the right row is marked and Prev / Next, Esc Esc and Cmd+E go from there */
+function syncPlaying() {
+  if (!playing || !playing.thread) return;
+  const cur = playing.thread.tracks[playing.index];
+  if (!cur) return;
+  const same = (x) => x === cur || (x && cur.id && x.id === cur.id);
+  const now = shown.find((x) => x.t !== playing.thread && x.t.id === playing.thread.id && x.t.tracks && x.t.tracks.some(same));
+  const t = now ? now.t : playing.thread;
+  const i = t.tracks.findIndex(same);
+  if (i < 0) return;
+  if (t === playing.thread && i === playing.index) return;
+  if (playing.scope) { const k = playing.scope.indexOf(playing.index); if (t !== playing.thread || k < 0) return; playing.scope[k] = i; } // (Archive: its list of places follows)
+  playing.thread = t; playing.index = i;
+  const sc = playing.scope, pos = sc ? sc.indexOf(i) : i, len = sc ? sc.length : t.tracks.length; // (the player's "x of y" and Prev / Next too)
+  $("#threadBtn").textContent = `${pos + 1} of ${len}` + (phone() ? "" : t.shuffle ? " in shuffle" : t.kind === "tag" ? " in this tag" : " in this thread");
+  $("#prevBtn").disabled = pos === 0;
+  $("#nextBtn").disabled = pos === len - 1 && !sc;
 }
 
 function renderMore(count = PAGE) {
@@ -1758,7 +1779,7 @@ function trySeek(cur, dur, now) {
 }
 function showSeek(cur, dur) {
   $("#tCur").textContent = fmtTime(cur);
-  if (dur > 0) $("#tDur").textContent = "-" + fmtTime(Math.ceil(Math.max(0, dur - cur) - 0.01)); // (right: the time left, counting down from the full length)
+  if (dur > 0) $("#tDur").textContent = autoplay ? "-" + fmtTime(Math.ceil(Math.max(0, dur - cur) - 0.01)) : fmtTime(dur); // (right: with Autoplay on the time left, counting down; off, the track's length)
   seekEl.max = dur > 0 ? dur : 1;
   seekEl.value = Math.min(cur, seekEl.max);
   seekEl.style.setProperty("--p", (dur > 0 ? (cur / dur) * 100 : 0) + "%");
@@ -2063,7 +2084,7 @@ const seekEl = $("#seek");
 seekEl.addEventListener("input", () => {
   seeking = true;
   $("#tCur").textContent = fmtTime(+seekEl.value);
-  if (+seekEl.max > 1) $("#tDur").textContent = "-" + fmtTime(Math.ceil(Math.max(0, seekEl.max - seekEl.value) - 0.01));
+  if (+seekEl.max > 1) $("#tDur").textContent = autoplay ? "-" + fmtTime(Math.ceil(Math.max(0, seekEl.max - seekEl.value) - 0.01)) : fmtTime(+seekEl.max);
   seekEl.style.setProperty("--p", (seekEl.value / seekEl.max) * 100 + "%");
 });
 seekEl.addEventListener("change", () => { seeking = false; requestSeek(+seekEl.value); seekEl.blur(); });
@@ -2204,6 +2225,7 @@ $("#autoBtn").onclick = () => {
   autoplay = !autoplay;
   $("#autoBtn").setAttribute("aria-pressed", autoplay ? "true" : "false");
   $("#autoBtn").textContent = autoplay ? "Autoplay on" : "Autoplay off";
+  if (+seekEl.max > 1) $("#tDur").textContent = autoplay ? "-" + fmtTime(Math.ceil(Math.max(0, seekEl.max - seekEl.value) - 0.01)) : fmtTime(+seekEl.max); // (the right counter switches at once)
 };
 
 
@@ -3653,6 +3675,7 @@ addEventListener("keydown", (e) => {
 /* Esc twice quickly: bring the playing track to the middle of the screen (when it is on the page) */
 let lastEsc = 0;
 function showPlaying() {
+  syncPlaying(); // (the track in the player, as the list is now)
   if (!playing) return;
   const row = [...document.querySelectorAll(".playing")].find((r) => r.offsetParent);
   if (row) focusRow(row, true);
@@ -3722,7 +3745,7 @@ let tagInfo = { desc: {} };
 fetch("data/tags.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) { tagInfo = { desc: {}, ...d }; if (tagsView()) renderTagsPage(); } }).catch(() => {});
 const tagPref = (k, def) => { try { return localStorage.getItem("nrgfm-tags-" + k) || def; } catch { return def; } };
 const setTagPref = (k, v) => { try { localStorage.setItem("nrgfm-tags-" + k, v); } catch {} };
-const tp = { active: null, pinned: false, editing: false, order: {}, years: {}, lens: {}, open: new Set(), hoverT: 0, terms: [], q: "" };
+const tp = { active: null, pinned: false, editing: false, order: {}, shuf: {}, years: {}, lens: {}, open: new Set(), hoverT: 0, terms: [], q: "" };
 const yearOf = (tr) => (extra[tr.url] || {}).y || null;
 const lenOf = (tr) => { // seconds (a section of a long video: its own length)
   const d = (extra[tr.url] || {}).d || 0, s = tr.start || 0, e = tr.end && (!d || tr.end < d) ? tr.end : d;
@@ -3741,7 +3764,17 @@ function tagPlaylist(t) {
   if (off && off.size) list = list.filter((tr) => { const d = lenOf(tr); return !d || ![...off].some((k) => LONG[k](d)); });
   const order = tp.order[t.name] || "newest";
   if (order === "oldest") list.reverse();
-  if (order === "shuffle") { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } }
+  if (order === "shuffle") { // (shuffled once and kept, so drawing the page again doesn't shuffle it anew; Shuffle pressed again does)
+    let ord = tp.shuf[t.name];
+    if (!ord) {
+      ord = t.tracks.map((x) => x.id);
+      for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
+      tp.shuf[t.name] = ord;
+    }
+    const at = new Map(ord.map((id, k) => [id, k]));
+    for (const x of list) if (!at.has(x.id)) { const k = Math.floor(Math.random() * (ord.length + 1)); ord.splice(k, 0, x.id); ord.forEach((id, n) => at.set(id, n)); } // (a track tagged since: somewhere in it)
+    list.sort((a, b) => at.get(a.id) - at.get(b.id));
+  }
   return { id: t.id, name: t.name, kind: "tag", tracks: list, last: t.last };
 }
 function playTag(t, tr) {
@@ -4083,7 +4116,7 @@ function drawTagPanel(show, page) {
       onclick: () => { const o = tp.lens[g] || (tp.lens[g] = new Set()); o.has(k) ? o.delete(k) : o.add(k); runSearch(); } },
       k, el("span", { class: "gi-n" }, t.tracks.filter((tr) => { const d = lenOf(tr); return d && LONG[k](d); }).length))) : []; // (as the search's field filters)
   const order = tp.order[g] || "newest";
-  const orderBtn = (k, name) => el("button", { class: "when-link" + (order === k ? " on" : ""), onclick: () => { tp.order[g] = k; redraw(); } }, name);
+  const orderBtn = (k, name) => el("button", { class: "when-link" + (order === k ? " on" : ""), onclick: () => { if (k === "shuffle") delete tp.shuf[g]; tp.order[g] = k; redraw(); } }, name); // (Shuffle: a new shuffle each press)
   const list = el("div", { class: "tp-p-list" });
   const drawTagList = () => {
     const p = tagPlaylist(t);
@@ -4979,6 +5012,7 @@ document.addEventListener("click", (e) => {
 }
 /* Cmd+E (Ctrl+E), or Cmd+click on the player's title: the playing track */
 function quickPlaying() {
+  syncPlaying(); // (the track in the player, as the list is now)
   if (!playing) return;
   const tr = playing.thread.tracks[playing.index];
   const rows = [...document.querySelectorAll("#threads [data-k]")].filter((r) => { const a = trackAt(r.dataset.k); return a && a.tr === tr && r.offsetParent; });
