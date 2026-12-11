@@ -3283,3 +3283,5 @@
 {"action": "tag", "ids": ["t26155191967404180_0"], "add": ["art pop"], "remove": [], "ts": 1797001657}
 {"action": "tag", "ids": ["t26155191967404180_0"], "add": ["art pop"], "remove": [], "ts": 1797001657}
 {"action": "edit", "thread": "p25585378554385527", "id": "t25792244707032243_0", "title": "Gigi – Nice Time (1987)", "url": "https://www.youtube.com/watch?v=Qlk6_yR5vxI", "tags": ["experimental pop"], "ts": 1797001816}
+{"action": "tag", "ids": ["t25792244707032243_0"], "add": ["zoinked"], "remove": [], "ts": 1797001830}
+{"action": "delete", "thread": "xt1542692605747458_0", "id": "t1542692605747458_0", "ts": 1797001847, "url": "https://www.youtube.com/watch?v=Ml_sZOWY6yU", "title": "Weyes Blood - Do You Need My Love (Official Video)"}
