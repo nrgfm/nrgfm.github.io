@@ -3305,3 +3305,6 @@
 {"action": "edit", "thread": "p25269742952615757", "id": "t26154891500767560_0", "title": "Linkin Park - Somewhere I Belong (2003)", "url": "https://www.youtube.com/watch?v=szvcnQp8QaM", "tags": ["emo"], "ts": 1797014003}
 {"action": "edit", "thread": "p25269742952615757", "id": "t26154891500767560_0", "title": "Linkin Park - Somewhere I Belong (2003)", "url": "https://www.youtube.com/watch?v=szvcnQp8QaM", "tags": ["emo", "nu metal"], "ts": 1797014070}
 {"action": "edit", "thread": "p25269742952615757", "id": "t25523947137195336_0", "title": "Linkin Park – Faint (2003)", "url": "https://www.youtube.com/watch?v=NU61CbO9u6o", "tags": ["emo", "nu metal"], "ts": 1797014094}
+{"action": "edit", "thread": "p25201860356070684", "id": "t25201860356070684_0", "title": "Justin Bieber - ALL I CAN TAKE (2025)", "url": "https://www.youtube.com/watch?v=ogVL5Hdh8Po", "tags": ["soft pop", "rnb"], "ts": 1797014133}
+{"action": "tag", "ids": ["t25126978556892198_0"], "add": ["progressive trance"], "remove": [], "ts": 1797014153}
+{"action": "tag", "ids": ["t25127072010216186_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1797014157, "auto": "player"}
