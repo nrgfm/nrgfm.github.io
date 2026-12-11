@@ -3285,3 +3285,5 @@
 {"action": "edit", "thread": "p25585378554385527", "id": "t25792244707032243_0", "title": "Gigi – Nice Time (1987)", "url": "https://www.youtube.com/watch?v=Qlk6_yR5vxI", "tags": ["experimental pop"], "ts": 1797001816}
 {"action": "tag", "ids": ["t25792244707032243_0"], "add": ["zoinked"], "remove": [], "ts": 1797001830}
 {"action": "delete", "thread": "xt1542692605747458_0", "id": "t1542692605747458_0", "ts": 1797001847, "url": "https://www.youtube.com/watch?v=Ml_sZOWY6yU", "title": "Weyes Blood - Do You Need My Love (Official Video)"}
+{"action": "tag", "ids": ["t25524126680510715_0"], "add": ["synth theme"], "remove": [], "ts": 1797001901}
+{"action": "edit", "thread": "p25523830120540371", "id": "t25524126680510715_0", "title": "Daft Punk - Veridis Quo (2001)", "url": "https://www.youtube.com/watch?v=TCd6PfxOy0Y", "tags": ["synth theme"], "ts": 1797001910}
