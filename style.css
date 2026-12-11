@@ -1999,16 +1999,7 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 
 /* phone: the titles, their tags (and so the lengths after the titles) smaller */
 @media (max-width: 640px) {
-  .t-title, body[data-view="threads"] .t-title { font-size: 15px; font-weight: 200; } /* (the main tracks: Thin too) */
+  .t-title, body[data-view="threads"] .t-title { font-size: 14.5px; font-weight: 300; } /* (the main tracks: Light) */
   .tr-title, body[data-view="threads"] .tr-title { font-size: 14px; font-weight: 200; } /* (the tracks under them: Thin) */
-  #threads .tag { font-size: 12px; }
-}
-
-/* phone, trying slimmer tags (temporary, for comparing): in the system font like the titles,
-   ?tagw=1 Regular (400), ?tagw=2 Light (300), ?tagw=3 Thin (200) */
-@media (max-width: 640px) {
-  body:is(.tagw-1, .tagw-2, .tagw-3) .tag { font-family: "nrgfm hash", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
-  body.tagw-1 .tag { font-weight: 400; }
-  body.tagw-2 .tag { font-weight: 300; }
-  body.tagw-3 .tag { font-weight: 200; }
+  #threads .tag { font-size: 11px; }
 }

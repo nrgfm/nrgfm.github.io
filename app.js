@@ -5044,7 +5044,6 @@ document.addEventListener("click", (e) => {
   if (e.target.closest && e.target.closest(".tr-title, .t-title, #nowTitle")) { e.preventDefault(); e.stopPropagation(); }
 }, true);
 
-{ const w = new URLSearchParams(location.search).get("tagw"); if (/^[123]$/.test(w || "")) document.body.classList.add("tagw-" + w); } // (temporary: comparing slimmer tags on the phone)
 (async function boot() {
   try {
     const [d, m, x, ai] = await Promise.all([
