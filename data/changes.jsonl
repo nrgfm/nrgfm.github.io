@@ -3256,3 +3256,6 @@
 {"action": "tag", "ids": ["t26883187251271311_0"], "add": ["lap steel guitar"], "remove": [], "ts": 1796997310}
 {"action": "edit", "thread": "p26340736515516390", "id": "t26883187251271311_0", "title": "Brian Eno – Weightless (1983)", "url": "https://www.youtube.com/watch?v=ku0mbtyfuwY", "tags": ["lap steel guitar", "americana", "slowcore"], "ts": 1796997357}
 {"action": "tag", "ids": ["t26883187251271311_0"], "add": ["relaxing"], "remove": [], "ts": 1796997364}
+{"action": "edit", "thread": "p26043194158603962", "id": "t26860363403553696_0", "title": "Funkadelic – Hit It and Quit It (1971)", "url": "https://www.youtube.com/watch?v=8wQBffjTt8c", "tags": [], "ts": 1796997566}
+{"action": "tag", "ids": ["t26860363403553696_0"], "add": ["funk", "funk rock"], "remove": [], "ts": 1796997579}
+{"action": "tag", "ids": ["t26860363403553696_0"], "add": ["funk", "funk rock"], "remove": [], "ts": 1796997579}
