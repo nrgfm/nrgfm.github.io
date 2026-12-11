@@ -3300,3 +3300,4 @@
 {"action": "edit", "thread": "p9692525067430797", "id": "t10042212275795406_0", "title": "David Bowie – Fashion (1980)", "url": "https://www.youtube.com/watch?v=YWCAqD_jHq0", "tags": [], "ts": 1797010837}
 {"action": "edit", "thread": "p25383025894620795", "id": "t25397022626554455_0", "title": "Distance - Illusions (Original Mix)", "url": "https://www.youtube.com/watch?v=u46I_JpKhhE", "tags": ["progressive house"], "ts": 1797010879}
 {"action": "edit", "thread": "p25383025894620795", "id": "t25397022626554455_0", "title": "Distance - Illusions (Original Mix) (2001))", "url": "https://www.youtube.com/watch?v=u46I_JpKhhE", "tags": ["progressive house"], "ts": 1797010885}
+{"action": "tag", "ids": ["t25397022626554455_0"], "add": ["progressive trance"], "remove": ["progressive house"], "ts": 1797010938}
