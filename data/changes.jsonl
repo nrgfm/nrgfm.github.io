@@ -3250,3 +3250,5 @@
 {"action": "edit", "thread": "p26430612383195469", "id": "t26814701994786504_0", "title": "Gang Of Four – I Love a Man in a Uniform (1982)", "url": "https://www.youtube.com/watch?v=ey-e4hAQf9E", "tags": ["new wave", "mutant disco", "funk rock"], "ts": 1796996922}
 {"action": "edit", "thread": "p26430612383195469", "id": "t26814701994786504_0", "title": "Gang Of Four – I Love a Man in a Uniform (1982)", "url": "https://www.youtube.com/watch?v=ey-e4hAQf9E", "tags": ["new wave", "mutant disco", "funk rock"], "ts": 1796996922}
 {"action": "tag", "ids": ["t26883187251271311_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1796997087, "auto": "player"}
+{"action": "tag", "ids": ["t27318303667759665_0"], "add": ["choir", "soundtrack"], "remove": [], "ts": 1796997118}
+{"action": "edit", "thread": "p26340736515516390", "id": "t26883187251271311_0", "title": "Brian Eno – Weightless (1983)", "url": "https://www.youtube.com/watch?v=ku0mbtyfuwY", "tags": [], "ts": 1796997130}
