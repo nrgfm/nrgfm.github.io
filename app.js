@@ -1622,16 +1622,6 @@ function renderMore(count = PAGE) {
   markPlaying();
   requestAnimationFrame(fadeAll);
   if (phone() && (view === "tagged" || (resultList && query))) requestAnimationFrame(() => fitTitles(added));
-  if (phone() && view === "threads") requestAnimationFrame(() => fitHeads(added));
-}
-/* phone, Threads: a main track's title longer than two lines gets smaller until it fits on two (down to 11px) */
-function fitHeads(nodes) {
-  for (const n of nodes) for (const t of n.querySelectorAll(".head-row .t-title")) {
-    t.style.fontSize = "";
-    let fs = parseFloat(getComputedStyle(t).fontSize);
-    const lines = () => Math.round(t.getBoundingClientRect().height / (parseFloat(getComputedStyle(t).lineHeight) || fs * 1.3));
-    while (lines() > 2 && fs > 11) { fs -= 0.5; t.style.fontSize = fs + "px"; }
-  }
 }
 /* phone, Archive: a title longer than its two lines gets smaller until all of it fits (down to 10px);
    one that still doesn't fit gets a third line, and as big a size as fits there */
@@ -5054,7 +5044,6 @@ document.addEventListener("click", (e) => {
   if (e.target.closest && e.target.closest(".tr-title, .t-title, #nowTitle")) { e.preventDefault(); e.stopPropagation(); }
 }, true);
 
-{ const th = new URLSearchParams(location.search).get("thin"); if (/^[123]$/.test(th || "")) document.body.classList.add("thin-" + th); } // (temporary: comparing slimmer titles)
 (async function boot() {
   try {
     const [d, m, x, ai] = await Promise.all([

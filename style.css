@@ -1999,12 +1999,7 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 
 /* phone: the titles, their tags (and so the lengths after the titles) smaller */
 @media (max-width: 640px) {
-  .t-title, body[data-view="threads"] .t-title { font-size: 14px; } /* (the main tracks: two sizes smaller again; long ones smaller still, see fitHeads) */
-  .tr-title, body[data-view="threads"] .tr-title { font-size: 14px; }
+  .t-title, body[data-view="threads"] .t-title { font-size: 15px; font-weight: 300; } /* (the main tracks: Light) */
+  .tr-title, body[data-view="threads"] .tr-title { font-size: 14px; font-weight: 200; } /* (the tracks under them: Thin) */
   #threads .tag { font-size: 12px; }
 }
-
-/* phone, trying slimmer titles: ?thin=1 Light (300), ?thin=2 Thin (200), ?thin=3 Ultralight (100) (temporary, for comparing) */
-body.thin-1 :is(.t-title, .tr-title) { font-weight: 300 !important; }
-body.thin-2 :is(.t-title, .tr-title) { font-weight: 200 !important; }
-body.thin-3 :is(.t-title, .tr-title) { font-weight: 100 !important; }
