@@ -3253,3 +3253,4 @@
 {"action": "tag", "ids": ["t27318303667759665_0"], "add": ["choir", "soundtrack"], "remove": [], "ts": 1796997118}
 {"action": "edit", "thread": "p26340736515516390", "id": "t26883187251271311_0", "title": "Brian Eno – Weightless (1983)", "url": "https://www.youtube.com/watch?v=ku0mbtyfuwY", "tags": [], "ts": 1796997130}
 {"action": "tag", "ids": ["t27318303667759665_0"], "add": ["#troels"], "remove": [], "ts": 1796997224}
+{"action": "tag", "ids": ["t26883187251271311_0"], "add": ["lap steel guitar"], "remove": [], "ts": 1796997310}
