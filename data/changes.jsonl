@@ -3278,3 +3278,5 @@
 {"action": "tag", "ids": ["t25933339582922754_0"], "add": ["y2k", "art pop"], "remove": [], "ts": 1797001098}
 {"action": "edit", "thread": "p25932851289638250", "id": "t25933339582922754_0", "title": "Oklou - blade bird (2025)", "url": "https://www.youtube.com/watch?v=Tgw9cFdCPxU", "tags": ["y2k", "art pop"], "ts": 1797001107}
 {"action": "edit", "thread": "p25932851289638250", "id": "t25933349109588468_0", "title": "Oklou - choke enough (ETHERIN Dance Remix)", "url": "https://www.youtube.com/watch?v=l-bz2qtLpwg", "tags": ["y2k", "synth pop", "zoomer"], "ts": 1797001342}
+{"action": "tag", "ids": ["t26155191967404180_0"], "add": ["art pop"], "remove": [], "ts": 1797001617}
+{"action": "edit", "thread": "p25932851289638250", "id": "t26155191967404180_0", "title": "Oklou - ict (2025)", "url": "https://www.youtube.com/watch?v=Bd1i66YV5dk", "tags": [], "ts": 1797001622}
