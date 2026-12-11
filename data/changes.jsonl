@@ -3267,3 +3267,4 @@
 {"action": "edit", "thread": "p26043194158603962", "id": "t27208656575391042_0", "title": "Thundercat – Walkin' (2011)", "url": "https://www.youtube.com/watch?v=-70T4A2pLWg", "tags": ["electronic", "fusion"], "ts": 1796999339}
 {"action": "tag", "ids": ["t27208657058724327_0"], "add": ["jazz-fusion"], "remove": [], "ts": 1796999538}
 {"action": "tag", "ids": ["t27208657058724327_0"], "add": ["ballad"], "remove": [], "ts": 1796999541}
+{"action": "tag", "ids": ["t27208672288722804_0"], "add": ["jazz-fusion", "electronic"], "remove": [], "ts": 1796999830}
