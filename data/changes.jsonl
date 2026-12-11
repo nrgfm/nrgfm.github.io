@@ -3292,3 +3292,4 @@
 {"action": "tag", "ids": ["t9692525067430797_0"], "add": ["easy listening", "yatch rock", "soft rock"], "remove": ["funk"], "ts": 1797010094}
 {"action": "tag", "ids": ["t9692525067430797_0"], "add": [], "remove": ["easy listening"], "ts": 1797010104}
 {"action": "edit", "thread": "p9692525067430797", "id": "t9692525067430797_0", "title": "Fleetwood Mac – Family Man (1987)", "url": "https://www.youtube.com/watch?v=I0voH4cU4ck", "tags": ["yatch rock", "soft rock"], "ts": 1797010116}
+{"action": "tag", "ids": ["t9692525067430797_0"], "add": ["easy listening"], "remove": [], "ts": 1797010141}
