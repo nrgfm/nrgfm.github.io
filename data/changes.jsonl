@@ -3324,3 +3324,5 @@
 {"action": "tag", "ids": ["t25154929924097061_0"], "add": ["#xavi"], "remove": [], "ts": 1797014454}
 {"action": "edit", "thread": "p25096119533311434", "id": "t26430578213198886_0", "title": "Van Halen – Drop Dead Legs (1984)", "url": "https://www.youtube.com/watch?v=-EwJ9PkcZk4", "tags": ["glam rock"], "ts": 1797014527}
 {"action": "edit", "thread": "p24392980393625355", "id": "t24393262150263846_0", "title": "Hot Chip - Need You Now (2015)", "url": "https://www.youtube.com/watch?v=lfH5LmhvQQk", "tags": [], "ts": 1797014595}
+{"action": "tag", "ids": ["t24393262150263846_0"], "add": ["2010"], "remove": [], "ts": 1797014618}
+{"action": "tag", "ids": ["t24393262150263846_0"], "add": ["2010"], "remove": [], "ts": 1797014619}
