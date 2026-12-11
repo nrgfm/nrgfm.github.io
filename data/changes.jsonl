@@ -3314,3 +3314,11 @@
 {"action": "edit", "thread": "p25096122866644434", "id": "t25096122866644434_0", "title": "Jane Remover — Flash in the Pan (2024)", "url": "https://www.youtube.com/watch?v=79sU9UXD5eA", "tags": ["hyper"], "ts": 1797014264}
 {"action": "edit", "thread": "p25096119533311434", "id": "t25096119533311434_0", "title": "Black Sabbath – Changes (1972)", "url": "https://www.youtube.com/watch?v=_eBCxYVma1g", "tags": [], "ts": 1797014314}
 {"action": "tag", "ids": ["t25096119533311434_0"], "add": ["ballad"], "remove": [], "ts": 1797014340}
+{"action": "edit", "thread": "p25096119533311434", "id": "t25383055567951161_0", "title": "OZZY OSBOURNE - Dreamer (2001)", "url": "https://www.youtube.com/watch?v=uVK2te0J2gE", "tags": ["ballad"], "ts": 1797014364}
+{"action": "edit", "thread": "p25096119533311434", "id": "t25383055567951161_0", "title": "OZZY OSBOURNE - Dreamer (2001)", "url": "https://www.youtube.com/watch?v=uVK2te0J2gE", "tags": ["rock ballad"], "ts": 1797014374}
+{"action": "tag", "ids": ["t25096119533311434_0"], "add": ["rock ballad"], "remove": ["ballad"], "ts": 1797014389}
+{"action": "edit", "thread": "p25096119533311434", "id": "t25154929924097061_0", "title": "THE KINKS – The Village Green Preservation Society (1968)", "url": "https://www.youtube.com/watch?v=xLqv4ljO4Tg", "tags": ["folk"], "ts": 1797014407}
+{"action": "edit", "thread": "p25096119533311434", "id": "t25154929924097061_0", "title": "THE KINKS – The Village Green Preservation Society (1968)", "url": "https://www.youtube.com/watch?v=xLqv4ljO4Tg", "tags": ["folk", "psychedelic pop"], "ts": 1797014430}
+{"action": "edit", "thread": "p25096119533311434", "id": "t25154929924097061_0", "title": "THE KINKS – The Village Green Preservation Society (1968)", "url": "https://www.youtube.com/watch?v=xLqv4ljO4Tg", "tags": ["folk", "psychedelic pop"], "ts": 1797014430}
+{"action": "edit", "thread": "p25096119533311434", "id": "t25154929924097061_0", "title": "THE KINKS – The Village Green Preservation Society (1968)", "url": "https://www.youtube.com/watch?v=xLqv4ljO4Tg", "tags": ["folk", "psychedelic pop"], "ts": 1797014430}
+{"action": "tag", "ids": ["t25154929924097061_0"], "add": ["#xavi"], "remove": [], "ts": 1797014454}
