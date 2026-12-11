@@ -3249,3 +3249,4 @@
 {"action": "edit", "thread": "p26430612383195469", "id": "t26777690035154367_0", "title": "Simple Minds – Glittering Prize (1982)", "url": "https://www.youtube.com/watch?v=esGEVx7jeDI", "tags": ["new wave"], "ts": 1796996551}
 {"action": "edit", "thread": "p26430612383195469", "id": "t26814701994786504_0", "title": "Gang Of Four – I Love a Man in a Uniform (1982)", "url": "https://www.youtube.com/watch?v=ey-e4hAQf9E", "tags": ["new wave", "mutant disco", "funk rock"], "ts": 1796996922}
 {"action": "edit", "thread": "p26430612383195469", "id": "t26814701994786504_0", "title": "Gang Of Four – I Love a Man in a Uniform (1982)", "url": "https://www.youtube.com/watch?v=ey-e4hAQf9E", "tags": ["new wave", "mutant disco", "funk rock"], "ts": 1796996922}
+{"action": "tag", "ids": ["t26883187251271311_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1796997087, "auto": "player"}
