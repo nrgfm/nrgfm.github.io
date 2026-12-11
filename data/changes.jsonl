@@ -3237,3 +3237,4 @@
 {"action": "edit", "thread": "xt1227414060608649_0", "id": "t1793051006_0", "title": "New Order - Age of Consent (1983)", "url": "https://www.youtube.com/watch?v=ccW_Uf8GvYw", "tags": ["jangle pop", "new wave", "post punk"], "ts": 1796995017}
 {"action": "tag", "ids": ["t1793051065_0"], "add": ["ebm"], "remove": [], "ts": 1796995245}
 {"action": "tag", "ids": ["t1792949912_0"], "add": ["ebm"], "remove": [], "ts": 1796995251}
+{"action": "tag", "ids": ["t1793051065_0"], "add": ["new wave"], "remove": [], "ts": 1796995277}
