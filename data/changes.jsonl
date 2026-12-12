@@ -3368,3 +3368,6 @@
 {"action": "edit", "thread": "p10041975149152452", "id": "t10041976819152285_0", "title": "Paul Simon - American Tune (1973)", "url": "https://www.youtube.com/watch?v=0OEWBq_jzuA", "tags": ["folk-pop"], "ts": 1797093699}
 {"action": "edit", "thread": "p2834650523218320", "id": "t2834650523218320_1", "title": "Youtube track", "url": "https://www.youtube.com/watch?v=Eo2ZsAOlvEM", "tags": [], "ts": 1797093762}
 {"action": "edit", "thread": "p2834650523218320", "id": "t2834650523218320_1", "title": "Simon & Garfunkel - America (Audio)", "url": "https://www.youtube.com/watch?v=Eo2ZsAOlvEM", "tags": [], "ts": 1797093781}
+{"action": "delete", "thread": "p2834650523218320", "id": "t2834650523218320_1", "ts": 1797093797, "url": "https://www.youtube.com/watch?v=Eo2ZsAOlvEM", "title": "Simon & Garfunkel - America (Audio)"}
+{"action": "tag", "ids": ["t10041977515818882_0"], "add": ["folk-pop"], "remove": [], "ts": 1797093807}
+{"action": "edit", "thread": "p10041975149152452", "id": "t10041977515818882_0", "title": "Simon & Garfunkel - America (1968)", "url": "https://www.youtube.com/watch?v=Eo2ZsAOlvEM", "tags": ["duplicate", "folk-pop"], "ts": 1797093821}
