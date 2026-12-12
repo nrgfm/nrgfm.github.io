@@ -3341,3 +3341,4 @@
 {"url": "https://www.youtube.com/watch?v=rWonYwd5oL8", "title": "CAKE - Frank Sinatra (1996)", "thread": "p29810728958517111", "tags": [], "ts": 1797084519}
 {"action": "edit", "thread": "p1792852297", "id": "t1792852297_0", "title": "Fracture x Kid Drama - Tell Me How ft. Lucie La Mode (2015)", "url": "https://www.youtube.com/watch?v=ZHVoYpJbas8", "tags": ["zoinked", "london", "dnb hits", "#ipod", "halftime"], "ts": 1797091433}
 {"action": "tag", "ids": ["t1792834405_0"], "add": [], "remove": ["dnb hits"], "ts": 1797091741}
+{"action": "tag", "ids": ["t1792940520_0"], "add": [], "remove": ["london"], "ts": 1797091773}
