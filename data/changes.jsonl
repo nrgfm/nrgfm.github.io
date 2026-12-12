@@ -3344,3 +3344,4 @@
 {"action": "tag", "ids": ["t1792940520_0"], "add": [], "remove": ["london"], "ts": 1797091773}
 {"action": "tag", "ids": ["t1796726313_0"], "add": [], "remove": ["anime"], "ts": 1797092008}
 {"action": "edit", "thread": "p1792771349", "id": "t1796726313_0", "title": "Dev Lemons - another word you say (2026)", "url": "https://www.youtube.com/watch?v=Yydpf6nK8Hw", "tags": ["emo", "post-hardcore"], "ts": 1797092030}
+{"action": "tag", "ids": ["t1796717999_0"], "add": ["y2k", "2000s pop"], "remove": [], "ts": 1797092187}
