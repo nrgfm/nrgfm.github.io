@@ -3374,3 +3374,4 @@
 {"action": "delete", "thread": "p2834650523218320", "id": "t2834650523218320_0", "ts": 1797093854, "url": "https://www.youtube.com/watch?v=Eo2ZsAOlvEM", "title": "Simon & Garfunkel - America (Audio)"}
 {"action": "delete", "thread": "p2834650523218320", "id": "t2842195882463784_0", "ts": 1797093859, "url": "https://www.youtube.com/watch?v=Zo1naJEacE8", "title": "Paul Simon -Still Crazy After All These Years"}
 {"action": "edit", "thread": "p2834650523218320", "id": "t2861570830526289_0", "title": "Johan Lindell - On the roof (1985)", "url": "https://www.youtube.com/watch?v=pn6PQq5sNBU", "tags": ["new wave"], "ts": 1797094160, "alt": "https://www.youtube.com/watch?v=mvKBJILcjwY"}
+{"action": "tag", "ids": ["t2861570830526289_0"], "add": ["soft rock"], "remove": ["new wave"], "ts": 1797094176}
