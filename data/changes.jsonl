@@ -3358,3 +3358,6 @@
 {"action": "edit", "thread": "p10041975149152452", "id": "t10041975149152452_0", "title": "Paul Simon - Still Crazy After All These Years (1975)", "url": "https://www.youtube.com/watch?v=Q5Eoax6I-O4", "tags": ["duplicate"], "ts": 1797093347}
 {"action": "tag", "ids": ["t10041975149152452_0"], "add": ["soft rock", "ballad"], "remove": [], "ts": 1797093355}
 {"action": "tag", "ids": ["t10041975149152452_0"], "add": ["rhodes"], "remove": [], "ts": 1797093376}
+{"action": "tag", "ids": ["t2693565417326832_0"], "add": ["soundcloud"], "remove": [], "ts": 1797093443}
+{"action": "tag", "ids": ["t2693565417326832_0"], "add": ["ambient pop"], "remove": [], "ts": 1797093449}
+{"action": "tag", "ids": ["t2693565417326832_0"], "add": ["ambient pop"], "remove": [], "ts": 1797093449}
