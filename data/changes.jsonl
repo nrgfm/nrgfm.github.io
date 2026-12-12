@@ -3362,3 +3362,6 @@
 {"action": "tag", "ids": ["t2693565417326832_0"], "add": ["ambient pop"], "remove": [], "ts": 1797093449}
 {"action": "tag", "ids": ["t2693565417326832_0"], "add": ["ambient pop"], "remove": [], "ts": 1797093449}
 {"url": "https://www.youtube.com/watch?v=vaYKANFE86w", "title": "Kaizers Orchestra - Mr. Kaizer, hans Constanse og meg (2001)", "thread": "p2307791999237511", "tags": [], "ts": 1797093555}
+{"action": "tag", "ids": ["t10041976819152285_0"], "add": ["folk"], "remove": [], "ts": 1797093571}
+{"action": "edit", "thread": "p10041975149152452", "id": "t10041976819152285_0", "title": "Paul Simon - American Tune (1973)", "url": "https://www.youtube.com/watch?v=0OEWBq_jzuA", "tags": [], "ts": 1797093586}
+{"action": "tag", "ids": ["t10041976819152285_0"], "add": ["folk"], "remove": [], "ts": 1797093592}
