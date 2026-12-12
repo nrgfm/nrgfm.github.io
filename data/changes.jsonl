@@ -3335,3 +3335,4 @@
 {"action": "tag", "ids": ["t7449122491771077_0"], "add": ["disco", "house party"], "remove": [], "ts": 1797074992}
 {"action": "tag", "ids": ["t7449122491771077_0"], "add": ["nu-disco"], "remove": ["disco"], "ts": 1797074998}
 {"action": "edit", "thread": "p7129240737092589", "id": "t7449122491771077_0", "title": "George Michael – Flawless (Go to the City)", "url": "https://www.youtube.com/watch?v=6z6Y2JIKUNA", "tags": ["house party", "nu-disco", "french house"], "ts": 1797075024}
+{"action": "edit", "thread": "p7129240737092589", "id": "t7449122491771077_0", "title": "George Michael – Flawless (Go to the City) (2004)", "url": "https://www.youtube.com/watch?v=6z6Y2JIKUNA", "tags": ["house party", "nu-disco", "french house"], "ts": 1797077042}
