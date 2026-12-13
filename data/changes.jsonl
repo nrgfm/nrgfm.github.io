@@ -3393,3 +3393,4 @@
 {"action": "edit", "thread": "p10041975149152452", "id": "t10042248442458456_0", "title": "Norah Jones - Don't Know Why (2002)", "url": "https://www.youtube.com/watch?v=1LH4vnrM-Vs", "tags": ["soft pop", "jazz pop"], "ts": 1797148299}
 {"action": "edit", "thread": "p10041975149152452", "id": "t10042251965791437_0", "title": "Roberta Flack – I Can See the Sun in Late December (1975)", "url": "https://www.youtube.com/watch?v=NcDBwb296ik", "tags": ["smooth soul"], "ts": 1797148541}
 {"action": "tag", "ids": ["t10042251965791437_0"], "add": ["relaxing"], "remove": [], "ts": 1797148548}
+{"action": "tag", "ids": ["t10042251965791437_0"], "add": ["jazz pop"], "remove": [], "ts": 1797148566}
