@@ -3405,3 +3405,4 @@
 {"action": "edit", "thread": "p10041975149152452", "id": "t10042370909112876_0", "title": "Nina Simone – Wild Is The Wind (1966)", "url": "https://www.youtube.com/watch?v=t_KqfCCDWe0", "tags": ["soul jazz"], "ts": 1797151014}
 {"action": "tag", "ids": ["t10042370909112876_0"], "add": ["jazz pop"], "remove": [], "ts": 1797151038}
 {"action": "tag", "ids": ["t10042370909112876_0"], "add": ["jazz pop"], "remove": [], "ts": 1797151039}
+{"action": "tag", "ids": ["t10042370909112876_0"], "add": [], "remove": ["jazz pop"], "ts": 1797151273}
