@@ -3397,3 +3397,5 @@
 {"action": "tag", "ids": ["t10042251965791437_0"], "add": ["soft pop"], "remove": [], "ts": 1797148598}
 {"action": "edit", "thread": "p10041975149152452", "id": "t10042254802457820_0", "title": "Buffalo Springfield – Expecting to Fly (1967)", "url": "https://www.youtube.com/watch?v=6_fefHBpo40", "tags": [], "ts": 1797149395}
 {"action": "tag", "ids": ["t10042254802457820_0"], "add": ["psychedelic folk", "chamber folk"], "remove": [], "ts": 1797149417}
+{"action": "edit", "thread": "p10041975149152452", "id": "t10042272159122751_0", "title": "ABBA – Slipping Through My Fingers", "url": "https://www.youtube.com/watch?v=hRr7qRb-7k4", "tags": ["pop ballad"], "ts": 1797149517}
+{"action": "edit", "thread": "p10041975149152452", "id": "t10042272159122751_0", "title": "ABBA – Slipping Through My Fingers (1981)", "url": "https://www.youtube.com/watch?v=hRr7qRb-7k4", "tags": ["pop ballad"], "ts": 1797149526}
