@@ -3389,3 +3389,5 @@
 {"action": "tag", "ids": ["t10042217509128216_0"], "add": ["psychedelic rock", "blues rock"], "remove": [], "ts": 1797147749}
 {"action": "tag", "ids": ["t10042217509128216_0"], "add": ["psychedelic pop"], "remove": ["psychedelic rock"], "ts": 1797147861}
 {"action": "edit", "thread": "p10041975149152452", "id": "t10042219559128011_0", "title": "Led Zeppelin - Going To California (1971)", "url": "https://www.youtube.com/watch?v=NrUIJY_Xu2s", "tags": ["folk", "evergreens", "acoustic"], "ts": 1797148197}
+{"action": "edit", "thread": "p10041975149152452", "id": "t10042248442458456_0", "title": "Norah Jones - Don't Know Why", "url": "https://www.youtube.com/watch?v=1LH4vnrM-Vs", "tags": ["soft pop", "jazz pop"], "ts": 1797148292}
+{"action": "edit", "thread": "p10041975149152452", "id": "t10042248442458456_0", "title": "Norah Jones - Don't Know Why (2002)", "url": "https://www.youtube.com/watch?v=1LH4vnrM-Vs", "tags": ["soft pop", "jazz pop"], "ts": 1797148299}
