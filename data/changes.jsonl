@@ -3379,3 +3379,4 @@
 {"action": "edit", "thread": "p10041975149152452", "id": "t10042092602474040_0", "title": "The Beach Boys – Feel Flows (1971)", "url": "https://www.youtube.com/watch?v=OzFQV5rhrb0", "tags": ["psychedelic folk"], "ts": 1797103416}
 {"action": "tag", "ids": ["t29265101346413211_0"], "add": ["folk-pop"], "remove": ["folk"], "ts": 1797119465}
 {"action": "tag", "ids": ["t1796410762_0"], "add": [], "remove": ["relaxing"], "ts": 1797144255}
+{"action": "tag", "ids": ["t8326917400658244_0"], "add": [], "remove": ["relaxing"], "ts": 1797145513}
