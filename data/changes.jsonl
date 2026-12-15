@@ -3410,3 +3410,4 @@
 {"action": "tag", "ids": ["t10042385035778130_0"], "add": ["medieval", "folk"], "remove": [], "ts": 1797151410}
 {"action": "recheck", "ts": 1797283890, "meta_set": {"https://www.youtube.com/watch?v=l_qlgv_OtD0": {"dead": true, "status": 404}}, "meta_clear": [], "tag": [{"ids": ["t2309769599039751_0"], "add": ["broken link"]}, {"ids": [], "add": ["plays on youtube only"]}, {"ids": [], "remove": ["broken link", "plays on youtube only"]}]}
 {"action": "tag", "ids": ["t10042251965791437_0"], "add": ["abba"], "remove": [], "ts": 1797341517}
+{"action": "delete", "thread": "p9453947434621896", "id": "t9454108634605776_0", "ts": 1797368702, "url": "https://www.youtube.com/watch?v=-1sONeYe4nU", "title": "Cevin Fisher - (I'll Make You) Come"}
