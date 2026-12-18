@@ -3412,3 +3412,4 @@
 {"action": "tag", "ids": ["t10042251965791437_0"], "add": ["abba"], "remove": [], "ts": 1797341517}
 {"action": "delete", "thread": "p9453947434621896", "id": "t9454108634605776_0", "ts": 1797368702, "url": "https://www.youtube.com/watch?v=-1sONeYe4nU", "title": "Cevin Fisher - (I'll Make You) Come"}
 {"action": "tag", "ids": ["t5890845257598816_0"], "add": ["euphoric", "hyper"], "remove": [], "ts": 1797575985}
+{"action": "tag", "ids": ["t6874381809245151_0"], "add": ["uk garage"], "remove": ["breakbeat"], "ts": 1797576347}
