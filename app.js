@@ -2576,7 +2576,7 @@ function addForm(thread, edit, row) {
     new ResizeObserver(() => { if (save.offsetWidth) form.style.setProperty("--save-w", save.offsetWidth + "px"); }).observe(save);
   }
   if (tr) { form.title.value = tr.title ? flipDotTitle(tr.title) : info(tr).title; form.url.value = tr.url; } // YouTube's "Title · Artist" shown as "Artist – Title", as on the page
-  if (edit) yearGhost(form.title);
+  yearGhost(form.title); // (also when adding a track: → at the end of the title brings the year brackets)
   form.url.addEventListener("input", () => {
     form.url.setCustomValidity("");
     const clean = withoutPlaylist(form.url.value);
@@ -3551,7 +3551,7 @@ async function saveTrack(form, thread) {
   const ts = Math.floor(Date.now() / 1000);
   const sec = form.section.get();
   if (sec === false) return;
-  const item = { url: url ? linkWithoutTime(url) : url, title: form.title.value.trim(), thread: thread ? thread.id : "", tags: mixTags(form), ts };
+  const item = { url: url ? linkWithoutTime(url) : url, title: form.title.value.trim().replace(/\s*\(\s*\)$/, ""), thread: thread ? thread.id : "", tags: mixTags(form), ts };
   if (sec && sec.start) item.start = sec.start;
   if (sec && sec.end) item.end = sec.end;
   if (form.notes.value.trim()) item.notes = form.notes.value.trim();
