@@ -3423,3 +3423,4 @@
 {"action": "edit", "thread": "p1797706297", "id": "t1797706297_0", "title": "Kelly Clarkson - The Trouble With Love Is (2003)", "url": "https://www.youtube.com/watch?v=012siV97QJA", "tags": ["pop", "ballad", "pop soul"], "ts": 1797706408}
 {"action": "tag", "ids": ["t1797706297_0"], "add": ["gospel"], "remove": [], "ts": 1797706472}
 {"url": "https://www.youtube.com/watch?v=E5o7q9X5YV8", "title": "Kelly Clarkson - The Trouble With Love Is On Air with Ryan Seacrest 2004", "thread": "p1797706297", "tags": [], "ts": 1797706962}
+{"action": "tag", "ids": ["t1797706297_0"], "add": ["#bass guitar"], "remove": [], "ts": 1797707218}
