@@ -3421,3 +3421,4 @@
 {"url": "https://www.youtube.com/watch?v=012siV97QJA", "title": "Kelly Clarkson - The Trouble With Love Is (2003)", "thread": "", "tags": ["pop", "ballad"], "ts": 1797706297, "notes": "love actually"}
 {"action": "edit", "thread": "p1797706297", "id": "t1797706297_0", "title": "Kelly Clarkson - The Trouble With Love Is (2003)", "url": "https://www.youtube.com/watch?v=012siV97QJA", "tags": ["pop", "ballad"], "ts": 1797706330}
 {"action": "edit", "thread": "p1797706297", "id": "t1797706297_0", "title": "Kelly Clarkson - The Trouble With Love Is (2003)", "url": "https://www.youtube.com/watch?v=012siV97QJA", "tags": ["pop", "ballad", "pop soul"], "ts": 1797706408}
+{"action": "tag", "ids": ["t1797706297_0"], "add": ["gospel"], "remove": [], "ts": 1797706472}
