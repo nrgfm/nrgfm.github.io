@@ -3457,3 +3457,4 @@
 {"action": "edit", "thread": "xt1089547241061999_0", "id": "t1092831337400256_0", "title": "Ministry - Over The Shoulder (1986)", "url": "https://www.youtube.com/watch?v=gQozjL_Xi88", "tags": [], "ts": 1797754529}
 {"action": "edit", "thread": "xt1089547241061999_0", "id": "t1092831337400256_0", "title": "Ministry - Over The Shoulder (Extended Version) (1986)", "url": "https://www.youtube.com/watch?v=iFuait9_3mI", "tags": ["ebm", "industrial"], "ts": 1797754671}
 {"action": "delete", "thread": "p1096532840363439", "id": "t1096532840363439_0", "ts": 1797754732, "url": "https://www.youtube.com/watch?v=0VK9txW8__U", "title": "electri c.johny-circle of life"}
+{"action": "tag", "ids": ["t1124475670902489_0"], "add": ["mainzerstr"], "remove": [], "ts": 1797754792}
