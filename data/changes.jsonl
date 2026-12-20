@@ -3446,3 +3446,5 @@
 {"action": "tag", "ids": ["t1042548289095228_0"], "add": ["disco", "soul"], "remove": [], "ts": 1797751303}
 {"action": "edit", "thread": "xt1026046584078732_0", "id": "t1042548289095228_0", "title": "Kathi Baker - Fa La La (Feel The Heat) ( Disco 1979 )", "url": "https://www.youtube.com/watch?v=ITGbDlkAAEA", "tags": ["disco"], "ts": 1797751317}
 {"action": "promote", "thread": "xt1026046584078732_0", "id": "t1042548289095228_0", "to": "original", "ts": 1797751331}
+{"action": "edit", "thread": "p1046477595368964", "id": "t1046477595368964_0", "title": "Moon B - Realms (2014)", "url": "https://www.youtube.com/watch?v=vVcKHa6J_5E", "tags": [], "ts": 1797751393}
+{"action": "tag", "ids": ["t1046477595368964_0"], "add": ["mainzerstr"], "remove": [], "ts": 1797751399}
