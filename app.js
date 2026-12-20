@@ -4246,7 +4246,7 @@ function placeMacBar() {
   if (y < 0) { th = Math.max(8, th + y); pos = 0; } // (pulled past the top: squeezed)
   const realMax = document.documentElement.scrollHeight - vh;
   if (y > realMax && (rendered >= shown.length || !(view === "threads" || view === "tagged"))) { const o = y - realMax; th = Math.max(8, th - o); pos = H - th; } // (past the bottom)
-  macBar.style.left = W - 8 - w / 2 + "px"; // (centred 8px from the edge: the same gap to the side panels, 16px from the edge, on both sides)
+  macBar.style.left = W - 9 - w / 2 + "px"; // (centred 9px from the edge: 1px nearer the side panels, 16px from the edge, than the middle of that gap)
   macBar.style.top = top - layerTop() + "px"; macBar.style.height = H + "px";
   const thumb = macBar.firstChild;
   thumb.style.height = th + "px"; thumb.style.transform = `translateY(${pos}px)`;
