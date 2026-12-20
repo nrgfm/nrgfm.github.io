@@ -3440,3 +3440,4 @@
 {"action": "edit", "thread": "xt990860000930724_0", "id": "t998713623478695_0", "title": "Ariel Pink - Picture Me Gone (2014)", "url": "https://www.youtube.com/watch?v=KxkYs3g28Kg", "tags": ["art pop", "ballad"], "ts": 1797751091}
 {"action": "tag", "ids": ["t1003333786350012_0"], "add": ["vaporwave", "instrumental"], "remove": [], "ts": 1797751133}
 {"action": "edit", "thread": "xt1003333786350012_0", "id": "t1003333879683336_0", "title": "Shigeo Sekito - the word II (1975)", "url": "https://www.youtube.com/watch?v=Q8oS_B6IaKE", "tags": [], "ts": 1797751148}
+{"action": "edit", "thread": "xt1003333786350012_0", "id": "t1003333879683336_0", "title": "Shigeo Sekito - the word II (1975)", "url": "https://www.youtube.com/watch?v=Q8oS_B6IaKE", "tags": ["instrumental", "easy listening", "balearic"], "ts": 1797751185, "notes": "mac demarco"}
