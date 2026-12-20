@@ -3464,3 +3464,5 @@
 {"action": "edit", "thread": "p1796411804", "id": "t1797759226_0", "title": "Danell Dixon - Dance Dance (Dj Pierre's Wild Pitch Mix)", "url": "https://www.youtube.com/watch?v=RL2Qn6fc6Xc", "tags": [], "ts": 1797759281}
 {"url": "https://www.youtube.com/watch?v=F_xCoS_yPo4", "title": "Utada Hikaru = 宇多田ヒカル -「traveling」(2001)", "thread": "", "tags": ["j-pop"], "ts": 1797784183}
 {"action": "tag", "ids": ["x1786073552_0"], "add": ["nu-disco", "jazzy house"], "remove": [], "ts": 1797795023}
+{"action": "tag", "ids": ["t5296535603696454_0"], "add": ["future bass"], "remove": [], "ts": 1797795682}
+{"action": "tag", "ids": ["t5296535603696454_0"], "add": ["abstract"], "remove": ["leftfield"], "ts": 1797795692}
