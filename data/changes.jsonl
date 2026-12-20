@@ -3443,3 +3443,5 @@
 {"action": "edit", "thread": "xt1003333786350012_0", "id": "t1003333879683336_0", "title": "Shigeo Sekito - the word II (1975)", "url": "https://www.youtube.com/watch?v=Q8oS_B6IaKE", "tags": ["instrumental", "easy listening", "balearic"], "ts": 1797751185, "notes": "mac demarco"}
 {"action": "delete", "thread": "p1006040712745986", "id": "t1006040712745986_0", "ts": 1797751236, "url": "https://www.youtube.com/watch?v=OvR4qK0B--w", "title": "The Secret History of the Vocoder"}
 {"action": "edit", "thread": "p1023470191003038", "id": "t1023496861000371_0", "title": "Erin Gray and The Space Vampire - Buck Rogers (1980)", "url": "https://www.youtube.com/watch?v=whlcp1BjjqU", "tags": [], "ts": 1797751276}
+{"action": "tag", "ids": ["t1042548289095228_0"], "add": ["disco", "soul"], "remove": [], "ts": 1797751303}
+{"action": "edit", "thread": "xt1026046584078732_0", "id": "t1042548289095228_0", "title": "Kathi Baker - Fa La La (Feel The Heat) ( Disco 1979 )", "url": "https://www.youtube.com/watch?v=ITGbDlkAAEA", "tags": ["disco"], "ts": 1797751317}
