@@ -3468,3 +3468,4 @@
 {"action": "tag", "ids": ["t5296535603696454_0"], "add": ["abstract"], "remove": ["leftfield"], "ts": 1797795692}
 {"action": "tag", "ids": ["t5296535603696454_0"], "add": ["experimental pop"], "remove": ["abstract"], "ts": 1797795706}
 {"action": "edit", "thread": "p5296416843708330", "id": "t5296535603696454_0", "title": "Oli XL – Go Oli Go!", "url": "https://www.youtube.com/watch?v=Hj-Wq63iBZU", "tags": ["experimental pop", "uk bass"], "ts": 1797795731}
+{"action": "recheck", "ts": 1797855432, "meta_set": {"https://soundcloud.com/aqnb/chams-100-francs-2021-courtesy-the-artist": {"dead": true, "status": 404}}, "meta_clear": [], "tag": [{"ids": ["t4507705225912833_0"], "add": ["broken link"]}, {"ids": [], "add": ["plays on youtube only"]}, {"ids": [], "remove": ["broken link", "plays on youtube only"]}]}
