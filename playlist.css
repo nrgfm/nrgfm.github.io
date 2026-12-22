@@ -115,3 +115,31 @@ body.pl-playlist .row-links { align-items: baseline; }
 .pl-panel.dragging .pl-row.now { background: var(--surface-2); }
 .pl-panel.dragging .pl-row:not(.drag) .pl-acts:not(.stay) { display: none; }
 .pl-row.drag { z-index: 2; background: var(--surface-2); box-shadow: 0 6px 16px rgba(0, 0, 0, .45); }
+
+/* G: D's sections, C's numbers, grip and square thumbnails, E's words; what shows under the pointer fades out shortly after it leaves */
+.pl-G .pl-row .side-thumb { width: 35px; height: 35px; }
+.pl-G .pl-row.small .side-thumb { width: 20px; height: 20px; }
+.pl-G .pl-row.big .side-thumb { width: 54px; height: 54px; }
+.pl-G .pl-row, .pl-G .pl-row .pl-len, .pl-G .pl-row .pl-words, .pl-G .pl-row .pl-acts, .pl-G .pl-row .pl-n, .pl-G .pl-row .pl-grip,
+.pl-G .pl-row.played .side-thumb, .pl-G .pl-row.played .browse-text { transition: background-color .18s ease, opacity .18s ease; }
+.pl-G .pl-row:hover, .pl-G .pl-row:hover :is(.pl-len, .pl-words, .pl-acts, .pl-n, .pl-grip, .side-thumb, .browse-text) { transition-duration: .05s; }
+.pl-G .pl-row:not(.gone) .pl-sub { display: grid; justify-items: start; }
+.pl-G .pl-sub > :is(.pl-len, .pl-words) { grid-area: 1 / 1; }
+.pl-G .pl-row .pl-words { display: inline-flex; opacity: 0; pointer-events: none; }
+.pl-G .pl-row .pl-len { display: inline; }
+.pl-G .pl-row:is(:hover, :focus-within) .pl-words { opacity: 1; pointer-events: auto; }
+.pl-G .pl-row:is(:hover, :focus-within) .pl-len { opacity: 0; }
+.pl-G .pl-row .pl-grip { visibility: visible; opacity: 0; }
+.pl-G .pl-row:hover .pl-grip { opacity: 1; }
+.pl-G .pl-row:hover .pl-no .pl-n:not(:last-child) { visibility: visible; opacity: 0; }
+/* (the played ones are one line: the words at its end, over the title) */
+.pl-G .pl-row.small .pl-acts { display: flex; gap: 12px; position: absolute; right: 6px; top: 0; bottom: 0; margin: 0; padding-left: 14px; opacity: 0; pointer-events: none; background: var(--surface); }
+.pl-G .pl-row.small:is(:hover, :focus-within) .pl-acts, .pl-G .pl-row.small .pl-acts.stay { opacity: 1; pointer-events: auto; }
+.pl-G .pl-row.small.gone .pl-acts { background: var(--bg); }
+/* (Undo: grey like Remove, with the seconds left) */
+.pl-G .pl-row.gone .pl-word, .pl-G .pl-toast .pl-word { color: var(--muted); }
+.pl-G .pl-row.gone .pl-word:hover, .pl-G .pl-toast .pl-word:hover { color: var(--text); }
+.pl-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 2.2em; }
+.pl-G .pl-sub { gap: 12px; }
+.pl-G .pl-sub .pl-count, .pl-G .pl-toast .pl-count { margin-left: -5px; }
+@media (prefers-reduced-motion: reduce) { .pl-G .pl-row, .pl-G .pl-row * { transition: none !important; } }

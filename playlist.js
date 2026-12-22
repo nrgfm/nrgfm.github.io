@@ -1,12 +1,12 @@
-/* The playlist in the side panel: six test versions, only loaded with ?pl=A … ?pl=F in the address.
-   Computer, every level. The list is kept in this browser (the same one for all six versions).
+/* The playlist in the side panel: the test versions, only loaded with ?pl=A … ?pl=G in the address (G: D's sections with C's numbers and square thumbnails and E's words).
+   Computer, every level. The list is kept in this browser (the same one for all of them).
 
    The order in the list: what has been played, the one playing, what comes up. `done` is how many have been played;
    list[done] is the one playing while the playlist is what the player plays (otherwise it's simply the first to come). */
 const PL = window.PL = (() => {
-  const V = (location.search.match(/[?&]pl=([A-F])\b/) || [])[1];
+  const V = (location.search.match(/[?&]pl=([A-G])\b/) || [])[1];
   const KEY = "nrgfm-pl-test", MODE = "nrgfm-pl-mode", UNDO_MS = 10000;
-  const numbered = V === "B" || V === "C", thumbGrip = V === "E" || V === "F";
+  const numbered = "BCG".includes(V), thumbGrip = "EF".includes(V), words = "EFG".includes(V), sections = "DG".includes(V), counts = V === "G";
   const Q = { id: "queue", kind: "queue", name: "Playlist", tracks: [] }; // (what the player sees as the "thread")
   let S = { list: [], done: 0 }; // list: {u: its own id here, id: the track's id, gone: when it was removed (can be undone)}
   let cur = null;     // the entry playing: {u, tr}
@@ -35,7 +35,7 @@ const PL = window.PL = (() => {
     let changed = false;
     S.list = S.list.filter((e, k) => {
       if (!e.gone) return true;
-      if (over.has(e.u)) { e.gone = now; return true; }
+      if (!counts && over.has(e.u)) { e.gone = now; return true; }
       if (now - e.gone < UNDO_MS) return true;
       if (k < S.done) e.drop = true;
       changed = true; return !!e.drop;
@@ -49,9 +49,12 @@ const PL = window.PL = (() => {
     if (drag) return;
     let again = false;
     if (S.list.some((e) => e.gone)) { load(); if (purge(Date.now())) again = true; save(); }
-    if (cleared) { if (panel.querySelector(".pl-cleared:hover")) cleared.ts = Date.now(); else if (Date.now() - cleared.ts > UNDO_MS) { cleared = null; again = true; } }
-    if (again) draw();
-  }, 500);
+    if (cleared) { if (!counts && panel.querySelector(".pl-cleared:hover")) cleared.ts = Date.now(); else if (Date.now() - cleared.ts > UNDO_MS) { cleared = null; again = true; } }
+    if (again) { draw(); dropped = Date.now(); } // (a click meant for an Undo that just went doesn't play the row that came in its place)
+    for (const n of panel.querySelectorAll(".pl-count")) n.textContent = left(+n.dataset.from);
+  }, 250);
+  const left = (from) => `${Math.max(1, Math.ceil((UNDO_MS - (Date.now() - from)) / 1000))} s`; // (G: the seconds left to undo)
+  const count = (from) => (counts ? el("span", { class: "pl-count", "data-from": from }, left(from)) : null);
   addEventListener("storage", (e) => { if (e.key === KEY) { load(); draw(); } });
 
   /* plays the entry u: it moves to the place right after what has been played; the ones jumped over stay to come */
@@ -104,7 +107,8 @@ const PL = window.PL = (() => {
     save(); reveal = u; draw();
   }
   function remove(u) { load(); const e = S.list[at(u)]; if (!e) return; e.gone = Date.now(); save(); draw(); }
-  function undo(u) { load(); const e = S.list[at(u)]; if (!e) return; delete e.gone; save(); draw(); }
+  function undo(u) { load(); const e = S.list[at(u)]; if (!e || Date.now() - e.gone < 350) return; // (not by a double click on Remove)
+    delete e.gone; save(); draw(); }
   function next(u) { // to the front of what comes
     load();
     const k = at(u); if (k < 0) return;
@@ -164,7 +168,7 @@ const PL = window.PL = (() => {
   const svg = (d, c = "") => { const s = el("span", { class: "pl-i " + c, "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; return s; };
   const IC = { grip: '<path d="M3 5h10M3 8h10M3 11h10"/>', top: '<path d="M3 3h10M8 13.5V6M4.5 9.5 8 6l3.5 3.5"/>', x: '<path d="m4 4 8 8M12 4l-8 8"/>',
     plus: '<path d="M8 3v10M3 8h10"/>', check: '<path d="m3.5 8.5 3 3 6-7"/>', oplus: '<circle cx="8" cy="8" r="6.3"/><path d="M8 5.2v5.6M5.2 8h5.6"/>', ocheck: '<circle cx="8" cy="8" r="6.3"/><path d="m5.3 8.3 2 2 3.5-4.2"/>' };
-  const NAMES = { A: ["+ Queue", "✓ Queue"], B: ["Queue", "Queued"], D: ["+ Playlist", "✓ Playlist"], E: ["Add to playlist", "In playlist"] };
+  const NAMES = { A: ["+ Queue", "✓ Queue"], B: ["Queue", "Queued"], D: ["+ Playlist", "✓ Playlist"], G: ["+ Playlist", "✓ Playlist"], E: ["Add to playlist", "In playlist"] };
   const face = (k) => (V === "C" ? svg(k ? IC.check : IC.plus) : V === "F" ? svg(k ? IC.ocheck : IC.oplus) : NAMES[V][k]);
   const label = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-label", on ? "In the playlist, add once more" : "Add to playlist"); };
   function addBtn(tr) {
@@ -190,17 +194,18 @@ const PL = window.PL = (() => {
   function row(e, st, no) {
     const tr = trOf(e), x = info(tr), u = e.u, len = lenOf(tr) ? fmtTime(lenOf(tr)) : "";
     if (e.gone && V === "D") return el("div", { class: "pl-gone-line", "data-u": u }, el("span", { class: "pl-gone-t" }, "Removed"), word("Undo", () => undo(u)));
-    const small = V === "D" && st === "played", big = V === "D" && st === "now";
+    const small = sections && st === "played", big = sections && st === "now";
     const thumb = img(x.thumb, "side-thumb");
     const acts = [];
-    if (e.gone) { if (!thumbGrip) acts.push(word("Undo", () => undo(u), "pl-undo")); }
-    else if (st !== "now" && !thumbGrip) {
+    if (words) { if (small) acts.push(...(e.gone ? [word("Undo", () => undo(u)), count(e.gone)] : [word("Play next", () => next(u)), word("Remove", () => remove(u))])); }
+    else if (e.gone) acts.push(word("Undo", () => undo(u), "pl-undo"));
+    else if (st !== "now") {
       if (!numbered && st === "next") acts.push(grip());
       acts.push(icon(IC.top, "Play next", () => next(u)), icon(IC.x, "Remove from the playlist", () => remove(u)));
     }
-    const sub = e.gone ? (thumbGrip ? [el("span", {}, "Removed"), word("Undo", () => undo(u))] : "Removed")
+    const sub = e.gone ? (words ? [el("span", {}, "Removed"), word("Undo", () => undo(u)), count(e.gone)] : "Removed")
       : big ? el("span", { class: "pl-time" }, len)
-      : thumbGrip && st !== "now" ? [el("span", { class: "pl-len" }, len), el("span", { class: "pl-words" }, word("Play next", () => next(u)), word("Remove", () => remove(u)))] : len;
+      : words && st !== "now" ? [el("span", { class: "pl-len" }, len), el("span", { class: "pl-words" }, word("Play next", () => next(u)), word("Remove", () => remove(u)))] : len;
     return el("div", { class: ["side-row pl-row", st, e.gone && "gone", small && "small", big && "big", x.dead && "dead"].filter(Boolean).join(" "), "data-u": u, role: "button", tabindex: "0",
         onclick: (ev) => { if (e.gone || ev.target.closest("button, .pl-grip") || (drag && drag.moved) || Date.now() - dropped < 250) return; start(u, true); },
         onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget && !e.gone) { ev.preventDefault(); start(u, true); } } },
@@ -228,15 +233,15 @@ const PL = window.PL = (() => {
     let no = 0;
     const make = (e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); };
     const kids = [];
-    const undoAll = cleared ? el("div", { class: "pl-toast pl-cleared" }, el("span", { class: "pl-toast-t" }, "Playlist cleared"), word("Undo", unclear)) : null;
-    if (V === "D") {
+    const undoAll = cleared ? el("div", { class: "pl-toast pl-cleared" }, el("span", { class: "pl-toast-t" }, "Playlist cleared"), word("Undo", unclear), count(cleared.ts)) : null;
+    if (sections) {
       const done = rows.filter((e) => st(e) === "played"), now = rows.find((e) => st(e) === "now"), few = done.filter((e) => !e.gone).length > 2;
       if (done.length) kids.push(few
           ? el("button", { type: "button", class: "pl-sec pl-sec-btn", "aria-expanded": String(showAll), onclick: () => { showAll = !showAll; draw(true); } }, `Played · ${done.filter((e) => !e.gone).length}`, el("span", { "aria-hidden": "true" }, showAll ? " ▾" : " ▸"))
           : el("div", { class: "pl-sec" }, "Played"),
         el("div", { class: "pl-done" + (showAll && few ? " all" : "") }, (showAll ? done : done.slice(-2)).map(make)));
       if (now) kids.push(el("div", { class: "pl-sec" }, "Now playing"), make(now));
-      kids.push(el("div", { class: "pl-sec pl-sec-next" }, el("span", {}, "Up next"), coming.length ? el("span", { class: "pl-sum" }, `${coming.length} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · `, clearBtn()) : null),
+      kids.push(el("div", { class: "pl-sec pl-sec-next" }, el("span", {}, "Up next"), coming.length ? el("span", { class: "pl-sum" }, V === "G" ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ` : `${coming.length} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · `, clearBtn()) : null),
         el("div", { class: "pl-list" }, rows.filter((e) => st(e) === "next").map(make)));
     } else {
       if (!thumbGrip) kids.push(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" }, V === "A" ? summary(coming) + " · " : "", clearBtn())));
@@ -250,13 +255,13 @@ const PL = window.PL = (() => {
     placeSidePanel(panel);
     const list = panel.querySelector(".pl-list");
     if (V === "F" && list.children.length) fadeEnd(list); // (exactly 9 rows)
-    if (V === "D") { const d = panel.querySelector(".pl-done.all"); if (d) d.scrollTop = d.scrollHeight; }
+    if (sections) { const d = panel.querySelector(".pl-done.all"); if (d) d.scrollTop = d.scrollHeight; }
     list.scrollTop = y;
     swap();
     time(lastTime, expectDur);
     if (reveal) {
       const r = reveal; reveal = null;
-      if (r === "now") { const n = list.querySelector(".pl-row.now"); if (n) { const p = n.previousElementSibling; list.scrollTop += (p || n).getBoundingClientRect().top - list.getBoundingClientRect().top - 1; } else if (V === "D") list.scrollTop = 0; } // (the one before it still shows)
+      if (r === "now") { const n = list.querySelector(".pl-row.now"); if (n) { const p = n.previousElementSibling; list.scrollTop += (p || n).getBoundingClientRect().top - list.getBoundingClientRect().top - 1; } else if (sections) list.scrollTop = 0; } // (the one before it still shows)
       else { const n = list.querySelector(`[data-u="${r}"]`); if (n) { const d = n.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom; if (d > 0) list.scrollTop += d; n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); } }
     } else if (was.size && !matchMedia("(prefers-reduced-motion: reduce)").matches) for (const n of panel.querySelectorAll("[data-u]")) { // the rows slide to their new places
       const a = was.get(n.dataset.u), b = n.getBoundingClientRect().top;
@@ -264,7 +269,7 @@ const PL = window.PL = (() => {
     }
   }
   function time(t, dur) { // (D: how far the one playing is)
-    if (V !== "D" || !active()) return;
+    if (!sections || !active()) return;
     const n = panel.querySelector(".pl-row.big"); if (!n) return;
     n.querySelector(".pl-time").textContent = dur > 0 ? `${fmtTime(t || 0)} / ${fmtTime(dur)}` : "";
     n.querySelector(".pl-prog i").style.width = (dur > 0 ? Math.min(100, (t / dur) * 100) : 0) + "%";
