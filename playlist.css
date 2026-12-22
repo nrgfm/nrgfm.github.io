@@ -70,7 +70,7 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-flash::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 72%, transparent); }
 .pl-flash svg { grid-area: 1 / 1; position: relative; color: var(--jade); }
 .pl-ghosts { position: absolute; overflow: hidden; pointer-events: none; z-index: 4; } /* the one before it, on its way out */
-.pl-ghosts .pl-row { position: absolute; margin: 0; }
+.pl-ghosts .pl-row { position: absolute; bottom: auto; margin: 0; }
 
 /* removed, for ten seconds: greyed out where it was */
 .pl-row.gone, .pl-row.gone:hover { background: none; }
