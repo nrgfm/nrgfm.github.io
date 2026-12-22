@@ -199,7 +199,7 @@ const PL = window.PL = (() => {
       el("span", { class: "browse-text" }, el("span", { class: "side-name" }, x.title), el("span", { class: "browse-date pl-sub" }, sub), now ? el("span", { class: "pl-prog" }, el("i", {})) : null));
   }
   // where a row is in the list by itself (the one playing may be held at the top or bottom, so: from the row before it)
-  const topOf = (n) => { const l = n.parentNode, p = n.previousElementSibling; return p ? p.getBoundingClientRect().bottom + 2 : l.getBoundingClientRect().top - l.scrollTop; };
+  const topOf = (n) => { const l = n.parentNode, p = n.previousElementSibling; return p && p.offsetHeight ? p.getBoundingClientRect().bottom + 2 : l.getBoundingClientRect().top - l.scrollTop; };
   function toNow() {
     const l = panel.querySelector(".pl-list"), n = l && l.querySelector(".pl-row.now"); if (!n) return;
     l.scrollTo({ top: l.scrollTop + topOf(n) - l.getBoundingClientRect().top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -216,8 +216,47 @@ const PL = window.PL = (() => {
     f.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none", offset: .15 }, { opacity: 1, transform: "none", offset: .5 }, { opacity: 0, transform: "scale(1.15)" }], { duration: 800, easing: "ease-out" }).onfinish = () => f.remove();
   }
 
+  /* While a track plays and the list is at it or further down, what has been played is folded away: the list really starts
+     at the one playing, so scrolling up stops there like at any top. A new scroll up from there opens it again. */
+  const listOf = () => panel.querySelector(".pl-list"), folded = (l) => l.classList.contains("folded");
+  const setTop = (l, y) => { if (Math.abs(l.scrollTop - y) > .5) l.scrollTop = y; };
+  function fold() {
+    const l = listOf(), n = l && l.querySelector(".pl-row.now");
+    if (!n || panel.hidden || drag || folded(l) || !n.previousElementSibling || !matchMedia("(hover: hover)").matches) return; // (a touch screen: as before)
+    const y = l.scrollTop - (topOf(n) - l.getBoundingClientRect().top + l.scrollTop);
+    if (y < -1) return; // (looking at what has been played)
+    l.classList.add("folded"); setTop(l, Math.max(0, y));
+  }
+  function unfold() {
+    const l = listOf(); if (!l || !folded(l)) return;
+    const y = l.scrollTop;
+    l.classList.remove("folded");
+    setTop(l, y + topOf(l.querySelector(".pl-row.now")) - l.getBoundingClientRect().top + l.scrollTop);
+  }
+  let settle = null;
+  const wheel = { at: 0, last: 0, peak: 0, late: false, top: false, drive: false }; // (the scroll going on: when its last event came, how strong it was, whether it began at the top, and whether it's moved from here)
+  const later = () => { clearTimeout(settle); settle = setTimeout(fold, 160); }; // (once the list lies still)
+  panel.addEventListener("scroll", later, true);
+  panel.addEventListener("wheel", (e) => {
+    const l = e.target.closest(".pl-list"); if (!l || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    later();
+    const w = wheel, t = performance.now(), dy = e.deltaY * (e.deltaMode ? 16 : 1), d = Math.abs(dy), up = dy < 0, top = l.scrollTop < 1;
+    // a new scroll: after a pause, or a new push while the last one is running out (there the browser lets it be stopped again, if it tells)
+    if (t - w.at > 160 || (w.last < w.peak * .4 && d > w.last * 2 + 4 && (e.cancelable || !w.late))) { w.peak = 0; w.top = top; w.drive = false; }
+    else if (!top && !w.drive) w.top = false;
+    w.at = t; w.last = d; w.peak = Math.max(w.peak, d); w.late = !e.cancelable;
+    if (up && w.top && folded(l)) { unfold(); w.drive = e.cancelable; } // (this scroll began at a top that has just moved: it's moved from here)
+    if (!w.drive) return;
+    if (!e.cancelable) { w.drive = false; return; }
+    e.preventDefault(); l.scrollTop += dy;
+  }, { passive: false });
+  panel.addEventListener("keydown", (e) => { const l = listOf(); if (["ArrowUp", "PageUp", "Home"].includes(e.key) && l && folded(l) && l.scrollTop < 1) unfold(); });
+
   function draw(still) {
     if (drag) return;
+    unfold(); paint(still); fold();
+  }
+  function paint(still) {
     if (ended && !active()) { load(); const k = at(ended); ended = null; if (k === S.done) { S.done++; save(); } } // (the last one played to its end, and the player went on to something else or was closed)
     rebuild();
     const wait = waiting();

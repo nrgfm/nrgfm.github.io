@@ -24,6 +24,8 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-head b { font-weight: 600; color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
 .pl-sum { font-size: 12px; color: var(--muted); }
 .pl-list { display: flex; flex-direction: column; gap: 2px; margin: 0 -6px; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.pl-list { overflow-anchor: none; overscroll-behavior: contain; }
+.pl-list.folded .pl-row.played { display: none; } /* (while the list is at the one playing, or further down: it's the top) */
 .pl-room { flex: none; } /* (so the one playing can be at the top) */
 .pl-word { all: unset; cursor: pointer; color: var(--muted); font-size: 12px; text-decoration: underline dotted; text-underline-offset: 3px; }
 .pl-word:hover { color: var(--text); }
