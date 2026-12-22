@@ -1,20 +1,20 @@
-/* The playlist in the side panel: the test versions, only loaded with ?pl=A … ?pl=N in the address (G: D's sections with C's numbers and square thumbnails and E's words; H to N: G with the numbers in other places, without them, and with tabs).
+/* The playlist in the side panel: the test versions, only loaded with ?pl=A … ?pl=O in the address (G: D's sections with C's numbers and square thumbnails and E's words; H to N: G with the numbers in other places, without them, and with tabs; O: C's one list with J's numbers, and Move as a word).
    Computer, every level. The list is kept in this browser (the same one for all of them).
 
    The order in the list: what has been played, the one playing, what comes up. `done` is how many have been played;
    list[done] is the one playing while the playlist is what the player plays (otherwise it's simply the first to come). */
 const PL = window.PL = (() => {
-  const V = (location.search.match(/[?&]pl=([A-N])\b/) || [])[1];
+  const V = (location.search.match(/[?&]pl=([A-O])\b/) || [])[1];
   const KEY = "nrgfm-pl-test", MODE = "nrgfm-pl-mode", UNDO_MS = 10000;
   const like = V >= "G"; // (G and its variations)
-  const numbered = "BCG".includes(V), numAt = { H: "right", I: "sub", J: "thumb", K: "title" }[V] || "", tabs = V === "M" || V === "N";
-  const thumbGrip = "EF".includes(V), rightGrip = "HIKLMN".includes(V), gripOnThumb = thumbGrip || V === "J", words = thumbGrip || like, sections = V === "D" || like, counts = like;
+  const numbered = "BCG".includes(V), numAt = { H: "right", I: "sub", J: "thumb", O: "thumb", K: "title" }[V] || "", tabs = V === "M" || V === "N";
+  const thumbGrip = "EF".includes(V), rightGrip = "HIKLMN".includes(V), gripOnThumb = thumbGrip || V === "J", words = thumbGrip || like, one = V === "O", sections = V === "D" || (like && !one), counts = like;
   let tab = "next"; // (M, N: the tab open)
   const Q = { id: "queue", kind: "queue", name: "Playlist", tracks: [] }; // (what the player sees as the "thread")
   let S = { list: [], done: 0 }; // list: {u: its own id here, id: the track's id, gone: when it was removed (can be undone)}
   let cur = null;     // the entry playing: {u, tr}
   let live = [];      // the entries as on screen (resolved, not removed), in step with Q.tracks
-  let byId = new Map(), busy = false, drag = null, reveal = null, showAll = false, cleared = null, lastAdd = 0, ended = null;
+  let byId = new Map(), busy = false, drag = null, reveal = "first", showAll = false, cleared = null, lastAdd = 0, ended = null;
   document.body.classList.add("pl", "pl-" + V, ...(like ? ["pl-G"] : []), ...(tabs ? ["pl-tabbed"] : []));
   const panel = el("aside", { class: "tag-panel pl-panel", hidden: true, "aria-label": "Playlist" });
   floatLayer.append(panel);
@@ -199,7 +199,7 @@ const PL = window.PL = (() => {
   function row(e, st, no) {
     const tr = trOf(e), x = info(tr), u = e.u, len = lenOf(tr) ? fmtTime(lenOf(tr)) : "";
     if (e.gone && V === "D") return el("div", { class: "pl-gone-line", "data-u": u }, el("span", { class: "pl-gone-t" }, "Removed"), word("Undo", () => undo(u)));
-    const small = sections && !tabs && st === "played", big = sections && st === "now";
+    const small = sections && !tabs && st === "played", big = (sections || one) && st === "now";
     const thumb = img(x.thumb, "side-thumb");
     const acts = [];
     if (words) { if (small) acts.push(...(e.gone ? [word("Undo", () => undo(u)), count(e.gone)] : [word("Play next", () => next(u))])); } // (G: a played one can only be played again)
@@ -210,12 +210,14 @@ const PL = window.PL = (() => {
     }
     const sub = e.gone ? (words ? [el("span", {}, "Removed"), word("Undo", () => undo(u)), count(e.gone)] : "Removed")
       : big ? el("span", { class: "pl-time" }, len)
-      : words && st !== "now" ? [el("span", { class: "pl-len" }, numAt === "sub" && no ? el("span", { class: "pl-nsub" }, no + " · ") : null, len), el("span", { class: "pl-words" }, word("Play next", () => next(u)), like && st === "played" ? null : word("Remove", () => remove(u)))] : len;
+      : words && st !== "now" ? [el("span", { class: "pl-len" }, numAt === "sub" && no ? el("span", { class: "pl-nsub" }, no + " · ") : null, len), el("span", { class: "pl-words" }, word("Play next", () => next(u)), like && st === "played" ? null : word("Remove", () => remove(u)), one && st === "next" ? el("span", { class: "pl-word pl-move", "data-grip": "" }, "Move") : null)] : len;
     return el("div", { class: ["side-row pl-row", st, e.gone && "gone", small && "small", big && "big", x.dead && "dead"].filter(Boolean).join(" "), "data-u": u, role: "button", tabindex: "0",
-        onclick: (ev) => { if (e.gone || ev.target.closest("button, .pl-grip, .pl-words") || (drag && drag.moved) || Date.now() - dropped < 250) return; start(u, true); },
+        onclick: (ev) => { if (e.gone || ev.target.closest("button, .pl-grip, .pl-words") || (drag && drag.moved) || Date.now() - dropped < 250) return;
+          if (one && st === "now") { if (ev.target.closest(".pl-th") && !$("#playBtn").disabled) $("#playBtn").click(); return; } // (O: the picture of the one playing pauses it, and plays on)
+          start(u, true); },
         onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget && !e.gone) { ev.preventDefault(); start(u, true); } } },
       numbered && !big ? el("span", { class: "pl-no" }, st === "now" ? eq() : st === "played" ? (e.gone ? "–" : svg(IC.check)) : el("span", { class: "pl-n" }, e.gone ? "–" : String(no)), st === "next" && !e.gone ? grip() : null) : null,
-      el("span", { class: "pl-th", ...(gripOnThumb && st === "next" && !e.gone ? { "data-grip": "" } : {}) }, thumb, numAt === "thumb" && no ? el("span", { class: "pl-nth" }, String(no)) : null, gripOnThumb && st === "next" && !e.gone ? el("span", { class: "pl-ov" }, svg(IC.grip)) : null),
+      el("span", { class: "pl-th", ...(gripOnThumb && st === "next" && !e.gone ? { "data-grip": "" } : {}) }, thumb, numAt === "thumb" && no ? el("span", { class: "pl-nth" }, String(no)) : one && st === "played" && !e.gone ? el("span", { class: "pl-nth" }, svg(IC.check)) : null, gripOnThumb && st === "next" && !e.gone ? el("span", { class: "pl-ov" }, svg(IC.grip)) : null),
       el("span", { class: "browse-text" }, el("span", { class: "side-name" }, numAt === "title" && no ? el("span", { class: "pl-nt" }, String(no)) : null, x.title), small ? null : el("span", { class: "browse-date pl-sub" }, sub), big ? el("span", { class: "pl-prog" }, el("i", {})) : null),
       numAt === "right" && !big ? el("span", { class: "pl-nr" }, st === "played" ? (e.gone ? "" : svg(IC.check)) : e.gone ? "–" : String(no)) : null,
       rightGrip && st === "next" && !e.gone ? grip() : null,
@@ -259,7 +261,7 @@ const PL = window.PL = (() => {
       kids.push(el("div", { class: "pl-sec pl-sec-next" }, el("span", {}, "Up next"), coming.length ? el("span", { class: "pl-sum" }, `${coming.length}${like ? (coming.length === 1 ? " track" : " tracks") : ""} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · `, clearBtn()) : null),
         el("div", { class: "pl-list" }, rows.filter((e) => st(e) === "next").map(make)));
     } else {
-      if (!thumbGrip) kids.push(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" }, V === "A" ? summary(coming) + " · " : "", clearBtn())));
+      if (!thumbGrip) kids.push(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" }, V === "A" ? summary(coming) + " · " : one && coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · ` : "", clearBtn())));
       kids.push(el("div", { class: "pl-list" }, rows.filter((e) => !(V === "C" && e.gone)).map(make)));
       const last = V === "C" && rows.filter((e) => e.gone).sort((a, b) => b.gone - a.gone)[0];
       if (last && !undoAll) kids.push(el("div", { class: "pl-toast", "data-u": last.u }, el("span", { class: "pl-toast-t" }, "Removed: " + info(trOf(last)).title), word("Undo", () => undo(last.u))));
@@ -271,12 +273,19 @@ const PL = window.PL = (() => {
     const list = panel.querySelector(".pl-list");
     if (V === "F" && list.children.length) fadeEnd(list); // (exactly 9 rows)
     if (sections) { const d = panel.querySelector(".pl-done.all"); if (d) d.scrollTop = d.scrollHeight; }
+    if (one && list.scrollHeight > list.clientHeight + 1) { // (room below, so the first one to come, or the one playing with the one before it, can be at the top)
+      const now = list.querySelector(".pl-row.now"), top = now ? now.previousElementSibling || now : list.querySelector(".pl-row.next:not(.gone)");
+      const more = top ? list.clientHeight - (list.lastElementChild.getBoundingClientRect().bottom - top.getBoundingClientRect().top) - 2 : 0;
+      if (more > 0) list.append(el("div", { class: "pl-room", style: `height:${more}px` }));
+    }
     list.scrollTop = y;
     swap();
     time(lastTime, expectDur);
     if (reveal) {
       const r = reveal; reveal = null;
-      if (r === "now") { const n = list.querySelector(".pl-row.now"); if (n) { const p = n.previousElementSibling; list.scrollTop += (p || n).getBoundingClientRect().top - list.getBoundingClientRect().top - 1; } else if (sections) list.scrollTop = 0; } // (the one before it still shows)
+      if (r === "first") { // (the page just opened: past what has been played)
+        const n = one && list.querySelector(".pl-row.next:not(.gone)"); if (n) list.scrollTop += n.getBoundingClientRect().top - list.getBoundingClientRect().top; else if (one) list.scrollTop = list.scrollHeight;
+      } else if (r === "now") { const n = list.querySelector(".pl-row.now"); if (n) { const p = n.previousElementSibling; list.scrollTop += (p || n).getBoundingClientRect().top - list.getBoundingClientRect().top - 1; } else if (sections) list.scrollTop = 0; } // (the one before it still shows)
       else { const n = list.querySelector(`[data-u="${r}"]`); if (n) { const d = n.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom; if (d > 0) list.scrollTop += d; n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); } }
     } else if (was.size && !matchMedia("(prefers-reduced-motion: reduce)").matches) for (const n of panel.querySelectorAll("[data-u]")) { // the rows slide to their new places
       const a = was.get(n.dataset.u), b = n.getBoundingClientRect().top;
@@ -284,7 +293,7 @@ const PL = window.PL = (() => {
     }
   }
   function time(t, dur) { // (D: how far the one playing is)
-    if (!sections || !active()) return;
+    if (!(sections || one) || !active()) return;
     const n = panel.querySelector(".pl-row.big"); if (!n) return;
     n.querySelector(".pl-time").textContent = dur > 0 ? `${fmtTime(t || 0)} / ${fmtTime(dur)}` : "";
     n.querySelector(".pl-prog i").style.width = (dur > 0 ? Math.min(100, (t / dur) * 100) : 0) + "%";

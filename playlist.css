@@ -182,3 +182,15 @@ body.pl-playlist .row-links { align-items: baseline; }
 .pl-M .pl-row.big { margin-bottom: 4px; flex: none; }
 .pl-tabbed .pl-row.played :is(.side-thumb, .browse-text) { opacity: 1; }
 .pl-none { margin: 6px; font-size: 13px; color: var(--muted); }
+
+/* O: C's one list; the numbers and check marks on the thumbnails, the playing one big, Move as a word */
+.pl-O .pl-row.big { margin: 0; width: auto; }
+.pl-O .pl-row.big .pl-th { cursor: pointer; }
+.pl-O .pl-row.big { cursor: default; }
+.pl-O .pl-nth svg { width: 11px; height: 15px; display: block; }
+.pl-O .pl-row.played .pl-nth { opacity: .75; }
+.pl-O .pl-move { cursor: grab; }
+.pl-O .pl-row.drag :is(.pl-words) { opacity: 1; }
+.pl-O .pl-row.drag .pl-len { opacity: 0; }
+.pl-O .pl-row.drag .pl-move { color: var(--text); }
+.pl-room { flex: none; }
