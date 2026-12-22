@@ -143,3 +143,13 @@ body.pl-playlist .row-links { align-items: baseline; }
 .pl-G .pl-sub { gap: 12px; }
 .pl-G .pl-sub .pl-count, .pl-G .pl-toast .pl-count { margin-left: -5px; }
 @media (prefers-reduced-motion: reduce) { .pl-G .pl-row, .pl-G .pl-row * { transition: none !important; } }
+/* (what's faded out lies over what shows in its place: it must not take the presses. The grip: the whole space left of
+   the thumbnail; the words: a bigger area around them, and between them nothing plays) */
+.pl-G .pl-row :is(.pl-n, .pl-len) { pointer-events: none; }
+.pl-G .pl-row.next .pl-no { position: relative; align-self: stretch; }
+.pl-G .pl-no .pl-grip { position: absolute; inset: -5px -10px -5px -6px; width: auto; height: auto; border-radius: 0; z-index: 1; }
+.pl-G .pl-no .pl-grip:hover { background: none; }
+.pl-G .pl-row .pl-words { position: relative; z-index: 1; gap: 0; margin: -5px -8px -8px; padding: 0; }
+.pl-G .pl-row .pl-words .pl-word { padding: 5px 8px 8px; }
+.pl-G .pl-row .pl-acts { z-index: 1; }
+.pl-G .pl-row.small .pl-acts .pl-word { padding: 5px 0; }

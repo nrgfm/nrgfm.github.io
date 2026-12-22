@@ -197,7 +197,7 @@ const PL = window.PL = (() => {
     const small = sections && st === "played", big = sections && st === "now";
     const thumb = img(x.thumb, "side-thumb");
     const acts = [];
-    if (words) { if (small) acts.push(...(e.gone ? [word("Undo", () => undo(u)), count(e.gone)] : [word("Play next", () => next(u)), word("Remove", () => remove(u))])); }
+    if (words) { if (small) acts.push(...(e.gone ? [word("Undo", () => undo(u)), count(e.gone)] : [word("Play next", () => next(u))])); } // (G: a played one can only be played again)
     else if (e.gone) acts.push(word("Undo", () => undo(u), "pl-undo"));
     else if (st !== "now") {
       if (!numbered && st === "next") acts.push(grip());
@@ -207,9 +207,9 @@ const PL = window.PL = (() => {
       : big ? el("span", { class: "pl-time" }, len)
       : words && st !== "now" ? [el("span", { class: "pl-len" }, len), el("span", { class: "pl-words" }, word("Play next", () => next(u)), word("Remove", () => remove(u)))] : len;
     return el("div", { class: ["side-row pl-row", st, e.gone && "gone", small && "small", big && "big", x.dead && "dead"].filter(Boolean).join(" "), "data-u": u, role: "button", tabindex: "0",
-        onclick: (ev) => { if (e.gone || ev.target.closest("button, .pl-grip") || (drag && drag.moved) || Date.now() - dropped < 250) return; start(u, true); },
+        onclick: (ev) => { if (e.gone || ev.target.closest("button, .pl-grip, .pl-words") || (drag && drag.moved) || Date.now() - dropped < 250) return; start(u, true); },
         onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget && !e.gone) { ev.preventDefault(); start(u, true); } } },
-      numbered ? el("span", { class: "pl-no" }, st === "now" ? eq() : st === "played" ? (e.gone ? "–" : svg(IC.check)) : el("span", { class: "pl-n" }, e.gone ? "–" : String(no)), st === "next" && !e.gone ? grip() : null) : null,
+      numbered && !big ? el("span", { class: "pl-no" }, st === "now" ? eq() : st === "played" ? (e.gone ? "–" : svg(IC.check)) : el("span", { class: "pl-n" }, e.gone ? "–" : String(no)), st === "next" && !e.gone ? grip() : null) : null,
       el("span", { class: "pl-th", ...(thumbGrip && st === "next" && !e.gone ? { "data-grip": "" } : {}) }, thumb, thumbGrip && st === "next" && !e.gone ? el("span", { class: "pl-ov" }, svg(IC.grip)) : null),
       el("span", { class: "browse-text" }, el("span", { class: "side-name" }, x.title), small ? null : el("span", { class: "browse-date pl-sub" }, sub), big ? el("span", { class: "pl-prog" }, el("i", {})) : null),
       acts.length ? el("span", { class: "pl-acts" + (e.gone ? " stay" : "") }, acts) : null);
@@ -241,7 +241,7 @@ const PL = window.PL = (() => {
           : el("div", { class: "pl-sec" }, "Played"),
         el("div", { class: "pl-done" + (showAll && few ? " all" : "") }, (showAll ? done : done.slice(-2)).map(make)));
       if (now) kids.push(el("div", { class: "pl-sec" }, "Now playing"), make(now));
-      kids.push(el("div", { class: "pl-sec pl-sec-next" }, el("span", {}, "Up next"), coming.length ? el("span", { class: "pl-sum" }, V === "G" ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ` : `${coming.length} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · `, clearBtn()) : null),
+      kids.push(el("div", { class: "pl-sec pl-sec-next" }, el("span", {}, "Up next"), coming.length ? el("span", { class: "pl-sum" }, `${coming.length}${V === "G" ? (coming.length === 1 ? " track" : " tracks") : ""} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · `, clearBtn()) : null),
         el("div", { class: "pl-list" }, rows.filter((e) => st(e) === "next").map(make)));
     } else {
       if (!thumbGrip) kids.push(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" }, V === "A" ? summary(coming) + " · " : "", clearBtn())));
