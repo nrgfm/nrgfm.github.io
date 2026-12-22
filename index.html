@@ -112,5 +112,7 @@
 </dialog>
 
 <script src="app.js?v=dev"></script>
+<script>/* the test versions of the playlist (?pl=A to F) */
+if (/[?&]pl=[A-F]\b/.test(location.search)) document.write('<link rel="stylesheet" href="playlist.css?v=dev"><script src="playlist.js?v=dev"><\/script>');</script>
 </body>
 </html>

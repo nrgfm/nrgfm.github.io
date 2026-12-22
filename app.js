@@ -19,6 +19,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 let threads = [], meta = {}, extra = {}, shown = [], rendered = 0, query = "";
+const HOME = location.pathname + (/[?&]pl=[A-F]\b/.test(location.search) ? location.search : ""); // (the test versions of the playlist, ?pl=A to F, stay in the address; see playlist.js)
 let playing = null; // playing = {thread, index}
 
 /* ---------- data helpers ---------- */
@@ -306,6 +307,7 @@ function runSearch() {
   if (!terms.length && view === "lookup") renderLookup();
   if (!terms.length && tagsView()) renderTagsPage(); else hideTagPanel();
   if (terms.length || view !== "history") hideHistPanel();
+  if (window.PL) PL.draw();
 }
 
 /* computer: the search line stays one line: the count, the filters after it, Sort on the right. Too many filters
@@ -761,7 +763,7 @@ loadBrowse();
 const saveBrowse = () => { try { localStorage.setItem(BROWSE_KEY, JSON.stringify(browse)); } catch {} };
 addEventListener("storage", (e) => { if (e.key === BROWSE_KEY) { loadBrowse(); drawBrowse(); } });
 function browseAdd(id) {
-  if (level() !== 1 || !id) return;
+  if (level() !== 1 || !id || (window.PL && PL.mode() !== "edit")) return;
   loadBrowse();
   browse.seen = [id, ...browse.seen.filter((x) => x !== id)].slice(0, BROWSE_MAX);
   saveBrowse(); drawBrowse();
@@ -780,7 +782,7 @@ const BOOKMARK_SVG = (on) => { const svg = document.createElementNS("http://www.
 function drawBrowse() {
   const byId = (id) => threads.find((t) => t.id === id && t.kind !== "tag" && isBase(t));
   const marks = browse.marks.map(byId).filter(Boolean), rest = browse.seen.filter((id) => !browse.marks.includes(id)).map(byId).filter(Boolean);
-  if (level() !== 1 || !browseOn() || phone() || innerWidth < 966 || view !== "threads" || (!marks.length && !rest.length)) { browsePanel.hidden = true; if (typeof placeTpBar === "function") placeTpBar(); return; }
+  if (level() !== 1 || !(window.PL ? PL.mode() === "edit" : browseOn()) || phone() || innerWidth < 966 || view !== "threads" || (!marks.length && !rest.length)) { browsePanel.hidden = true; if (typeof placeTpBar === "function") placeTpBar(); return; }
   const cur = (location.hash.match(/^#t\/(.+)$/) || [])[1];
   const row = (t) => { const x = info(t.tracks[0]), on = browse.marks.includes(t.id);
     return el("div", { "data-id": t.id, class: "side-row browse-row" + (cur && decodeURIComponent(cur) === t.id ? " here" : "") + (x.dead ? " dead" : ""), role: "button", tabindex: "0",
@@ -961,7 +963,7 @@ function setView(v, keepHash) {
   }
   if (!tagsView()) hideTagPanel();
   tp.focused = false; // (opening Tags puts the cursor in its search field)
-  if (!keepHash) history.replaceState(null, "", view === "threads" ? location.pathname : view === "tag" ? "#/tag/" + encodeURIComponent(tagPageName) : "#/" + (HASH_OF[view] || view));
+  if (!keepHash) history.replaceState(null, "", view === "threads" ? HOME : view === "tag" ? "#/tag/" + encodeURIComponent(tagPageName) : "#/" + (HASH_OF[view] || view));
   document.querySelectorAll("#menu [data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view || (view === "lookup" && b.dataset.view === "activity"))));
   preSearch = null; $("#q").value = ""; syncClear();
   runSearch(); pageScrollTo(0);
@@ -1078,9 +1080,9 @@ function duplicatesOf(tr) {
 }
 let dupFilter = null; // {q, ids}: the search shows exactly these tracks (cleared when the search changes)
 /* a post's date (and "source" in the player): Cmd+click (Ctrl+click on Windows) opens that thread in a new tab */
-const openThreadTab = (id) => open(location.pathname + "#t/" + encodeURIComponent(id), "_blank");
+const openThreadTab = (id) => open(HOME + "#t/" + encodeURIComponent(id), "_blank");
 const markThread = (id, fromBrowse) => { // the address remembers the post (a reload comes back to it); Backspace too, also from other pages
-  history.replaceState(null, "", location.pathname + "#t/" + encodeURIComponent(id));
+  history.replaceState(null, "", HOME + "#t/" + encodeURIComponent(id));
   try { sessionStorage.setItem("nrgfm-last-post", id); } catch {}
   if (fromBrowse) drawBrowse(); else browseAdd(id); // (opened from the side list: it keeps its place there)
 };
@@ -1146,6 +1148,7 @@ function rowLinks(t, i, x) {
   const tr = t.tracks[i];
   const findable = (x.dead && x.title !== "Unavailable") || x.nolink; // (a track without a link: look its title up on YouTube)
   return el("span", { class: "row-links" },
+    window.PL ? PL.addBtn(tr) : null, // (test versions of the playlist: playlist.js)
     el("button", { class: "linkbtn edit-btn", onclick: (e) => toggleEditForm(t, i, e.currentTarget.closest("[data-k]")) }, "Edit"),
     findable ? el("a", { class: "src find-yt", href: "https://www.youtube.com/results?search_query=" + encodeURIComponent(x.title), target: "_blank", rel: "noopener" }, "Search") : null,
     x.nolink ? null : x.archive
@@ -1575,7 +1578,7 @@ function threadNode({ t, hits, one }) {
 /* "Thread": leave the search and show this thread where it sits in the feed */
 function goToThread(t, gap = 22) { // a little under the header: the dividing line of the thread before shows
   preSearch = null; $("#q").value = ""; syncClear(); $("#q").blur(); // (phone: the keyboard goes away first, so the page doesn't shift afterwards)
-  if (view !== "threads") { view = "threads"; document.body.dataset.view = view; history.replaceState(null, "", location.pathname); document.querySelectorAll("#menu [data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === "threads"))); }
+  if (view !== "threads") { view = "threads"; document.body.dataset.view = view; history.replaceState(null, "", HOME); document.querySelectorAll("#menu [data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === "threads"))); }
   expanded.delete(t.id);
   runSearch();
   const at = shown.findIndex((x) => x.t === t);
@@ -1612,12 +1615,13 @@ function markPlaying() {
   syncPlaying();
   document.querySelectorAll(".playing").forEach((n) => n.classList.remove("playing"));
   if (playing) document.querySelectorAll(`[data-k="${playing.thread.id}:${playing.index}"]`).forEach((n) => n.classList.add("playing"));
+  if (window.PL) PL.marked();
 }
 /* what's marked as playing follows the track in the player: when the list on the page is drawn again (a tag's page
    after an edit, a post after a save, fresh data…), the playing track is looked up in the list as it is now (by its
    id), so the right row is marked and Prev / Next, Esc Esc and Cmd+E go from there */
 function syncPlaying() {
-  if (!playing || !playing.thread) return;
+  if (!playing || !playing.thread || playing.thread.kind === "queue") return;
   const cur = playing.thread.tracks[playing.index];
   if (!cur) return;
   const same = (x) => x === cur || (x && cur.id && x.id === cur.id);
@@ -1629,7 +1633,7 @@ function syncPlaying() {
   if (playing.scope) { const k = playing.scope.indexOf(playing.index); if (t !== playing.thread || k < 0) return; playing.scope[k] = i; } // (Archive: its list of places follows)
   playing.thread = t; playing.index = i;
   const sc = playing.scope, pos = sc ? sc.indexOf(i) : i, len = sc ? sc.length : t.tracks.length; // (the player's "x of y" and Prev / Next too)
-  $("#threadBtn").textContent = `${pos + 1} of ${len}` + (phone() ? "" : t.shuffle ? " in shuffle" : t.kind === "tag" ? " in this tag" : " in this thread");
+  $("#threadBtn").textContent = `${pos + 1} of ${len}` + (phone() ? "" : t.shuffle ? " in shuffle" : t.kind === "queue" ? " in the playlist" : t.kind === "tag" ? " in this tag" : " in this thread");
   $("#prevBtn").disabled = pos === 0;
   $("#nextBtn").disabled = pos === len - 1 && !sc;
 }
@@ -1783,6 +1787,7 @@ function showSeek(cur, dur) {
   seekEl.max = dur > 0 ? dur : 1;
   seekEl.value = Math.min(cur, seekEl.max);
   seekEl.style.setProperty("--p", (dur > 0 ? (cur / dur) * 100 : 0) + "%");
+  if (window.PL) PL.time(cur, dur);
 }
 function setTime(cur, dur) {
   logTick(cur, dur);
@@ -1805,6 +1810,7 @@ function setTime(cur, dur) {
 function playable(tr) { const x = info(tr); return !x.dead && !x.noEmbed && !x.nolink; }
 function autoNext() {
   if (!autoplay || !playing) return;
+  if (playing.thread.kind === "queue") { PL.step(1, true); return; }
   const { thread: t, index: i } = playing;
   if (view === "tagged" && !t.shuffle) { // Archive: the next track with a tag of its own, down the Archive's list (across posts)
     const seq = [];
@@ -1970,6 +1976,7 @@ function archiveScope(t, i) {
   return sc.length < t.tracks.length ? sc : null;
 }
 function play(t, i) {
+  if (window.PL && t.kind === "queue" && PL.pick(i)) return; // (a track of the playlist: it first moves to its place there)
   if (i < 0 || i >= t.tracks.length) return;
   const keep = playing && playing.thread === t && playing.scope && playing.scope.includes(i); // (Prev/Next or the list inside the same Archive post)
   playing = { thread: t, index: i, scope: keep ? playing.scope : archiveScope(t, i) };
@@ -1991,7 +1998,7 @@ function play(t, i) {
   $("#dock").classList.remove("wide"); // a new track: the buttons come back
   showFlag();
   const sc = playing.scope, pos = sc ? sc.indexOf(i) : i, len = sc ? sc.length : t.tracks.length;
-  $("#threadBtn").textContent = `${pos + 1} of ${len}` + (phone() ? "" : t.shuffle ? " in shuffle" : t.kind === "tag" ? " in this tag" : " in this thread");
+  $("#threadBtn").textContent = `${pos + 1} of ${len}` + (phone() ? "" : t.shuffle ? " in shuffle" : t.kind === "queue" ? " in the playlist" : t.kind === "tag" ? " in this tag" : " in this thread");
   closeThread();
   fitTitle();
   $("#prevBtn").disabled = pos === 0;
@@ -2065,6 +2072,7 @@ function freezeScrolledResult(t) {
 /* a button that was used flashes once, filled like Play (Prev/Next, also from Cmd+Left/Right); the volume lights up */
 function flashBtn(b, cls = "flash", ms = 260) { if (!b) return; b.classList.remove(cls); void b.offsetWidth; b.classList.add(cls); clearTimeout(b._fl); b._fl = setTimeout(() => b.classList.remove(cls), ms); }
 function stepTrack(d) {
+  if (playing.thread.kind === "queue") { PL.step(d); return; }
   const { thread: t, index: i, scope: sc } = playing;
   if (!sc) { play(t, i + d); return; }
   const at = sc.indexOf(i) + d;
@@ -2337,10 +2345,11 @@ function drawLockOpts() {
   if (!box) { box = el("span", { id: "lockOpts", class: "lock-opts" }); $("#lockPw").before(box); }
   box.onclick = (e) => e.stopPropagation(); // (a switch redraws itself: the click mustn't count as one outside, closing them)
   const tagsOn = !keyHidden(), listOn = browseOn();
+  const last = window.PL ? PL.modeBtns() : null;
   box.replaceChildren(
     el("button", { type: "button", class: "btn ghost" + (tagsOn ? " on" : ""), "aria-pressed": String(tagsOn), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
       onclick: () => { try { localStorage.setItem("nrgfm-key-hidden", tagsOn ? "1" : "0"); } catch {} drawLock(); } }, tagsOn ? "Hide tags" : "Show tags"),
-    el("button", { type: "button", class: "btn ghost" + (listOn ? " on" : ""), "aria-pressed": String(listOn), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
+    last || el("button", { type: "button", class: "btn ghost" + (listOn ? " on" : ""), "aria-pressed": String(listOn), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
       onclick: () => { try { localStorage.setItem("nrgfm-browse-on", listOn ? "0" : "1"); } catch {} drawLockOpts(); drawBrowse(); } }, listOn ? "Hide side list" : "Show side list"));
 }
 { // the key: the switches slide out while the pointer is on the lock (or them), and back in a moment after it leaves
@@ -3831,7 +3840,7 @@ function renderTagsGrid() {
 /* a tag's own page: #/tag/<name>, all its tracks as one thread (playing one turns autoplay on) */
 let tagPageName = null;
 function openTagPage(name, e) {
-  const href = location.pathname + "#/tag/" + encodeURIComponent(name);
+  const href = HOME + "#/tag/" + encodeURIComponent(name);
   if (e && (e.metaKey || e.ctrlKey)) { open(href, "_blank"); return; }
   const y = scroller() === window ? scrollY : document.body.scrollTop;
   tp.returnTo = view === "tags" ? { terms: tp.terms.slice(), q: tp.q, y }
@@ -4028,13 +4037,13 @@ function openTagPanel(g, pin) {
   const r = document.querySelector(`.tp-row[data-tag="${CSS.escape(g)}"]`); if (r && !phone() && tp.pinned) r.classList.add("on");
   drawTagPanel(true);
 }
-function placeTagPanel() { placeSidePanel(tagPanel.box); placeSidePanel(histPanel); placeSidePanel(browsePanel); }
+function placeTagPanel() { placeSidePanel(tagPanel.box); placeSidePanel(histPanel); placeSidePanel(browsePanel); if (window.PL) placeSidePanel(PL.panel); }
 function placeSidePanel(box) {
   if (box.hidden || phone()) return;
   const top = headerBottom() + 10, d = $("#dock");
   let bottom = innerHeight - 16;
   if (!d.hidden) { const m = $("#media").getBoundingClientRect(), bar = d.querySelector(".bar").getBoundingClientRect(); bottom = (m.height && !d.classList.contains("idle") ? m.top : bar.top) - 10; }
-  if (box === browsePanel) { // never over the video window, also while it isn't there yet (its size and gap kept free above the player bar)
+  if (box === browsePanel || (window.PL && box === PL.panel)) { // never over the video window, also while it isn't there yet (its size and gap kept free above the player bar)
     const barTop = d.hidden ? innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h")) || 90) : d.querySelector(".bar").getBoundingClientRect().top;
     bottom = Math.min(bottom, barTop - 8 - 204 - 10);
   }
@@ -4156,6 +4165,7 @@ function drawTagPanel(show, page) {
   box.hidden = false;
   document.body.classList.toggle("tag-panel-open", phone());
   placeTagPanel(); placeTpBar();
+  if (window.PL) PL.swap();
 }
 /* the page's scroll bar between the list and the panel (the browser's own one is hidden meanwhile): on the Tags page,
    and on Threads while the side list is there (there it's see-through until the page scrolls or the pointer is on it).
@@ -4738,7 +4748,7 @@ $("#q").addEventListener("keydown", (e) => {
 document.addEventListener("touchstart", (e) => { if (document.activeElement === $("#q") && !e.target.closest(".search")) $("#q").blur(); }, { passive: true });
 $("#home").onclick = (e) => {
   e.preventDefault();
-  if (e.metaKey || e.ctrlKey) { open(location.pathname, "_blank"); return; } // Cmd/Ctrl+click: the site in a new tab
+  if (e.metaKey || e.ctrlKey) { open(HOME, "_blank"); return; } // Cmd/Ctrl+click: the site in a new tab
   HOVER_MENU ? toggleMenu(true) : toggleMenu();
 };
 /* laptop: the menu opens as soon as the pointer is on the logo and stays open while the pointer is anywhere in
