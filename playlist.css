@@ -195,19 +195,15 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 
 /* O, P: only the pictures play; the playing one stays in sight at the top or bottom while the list scrolls past it */
 .pl-O .pl-head b { color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
-.pl-O .pl-row, .pl-O .pl-row.big { cursor: default; }
+.pl-O .pl-row { cursor: default; }
+.pl-O .pl-row.big { cursor: pointer; }
 .pl-O .pl-row:not(.gone) .pl-th { cursor: pointer; }
 .pl-O .pl-row.big { position: sticky; top: 0; bottom: 0; z-index: 3; box-shadow: 0 0 0 2px var(--bg); }
-.pl-O .pl-head .pl-count { min-width: 0; margin-left: 6px; }
+.pl-O .pl-head .pl-count { display: inline-block; width: 34px; min-width: 0; margin-left: 4px; text-align: right; } /* (a fixed width: Undo stays put from 10 to 9) */
 .pl-flash { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; }
 .pl-flash::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 72%, transparent); }
-.pl-flash svg { grid-area: 1 / 1; position: relative; color: var(--text); }
-.pl-panel.busy .pl-row.big .pl-th::after {
-  content: ""; position: absolute; inset: -4px; border-radius: 5px; padding: 2px; pointer-events: none;
-  background: conic-gradient(from var(--spin), transparent 0deg 200deg, var(--jade) 320deg, transparent 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: play-spin .9s linear infinite;
-}
-.pl-O .pl-row.big .pl-th { overflow: visible; }
+.pl-flash svg { grid-area: 1 / 1; position: relative; color: var(--jade); }
 .pl-O .pl-row .pl-th .pl-flash { display: grid; overflow: visible; }
+/* what fades away over the list when another track plays */
+.pl-ghosts { position: absolute; overflow: hidden; pointer-events: none; z-index: 4; }
+.pl-ghosts .pl-row { position: absolute; margin: 0; }

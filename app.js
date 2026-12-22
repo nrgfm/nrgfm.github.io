@@ -19,7 +19,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 let threads = [], meta = {}, extra = {}, shown = [], rendered = 0, query = "";
-const HOME = location.pathname + (/[?&]pl=[A-P]\b/.test(location.search) ? location.search : ""); // (the test versions of the playlist, ?pl=A to P, stay in the address; see playlist.js)
+const HOME = location.pathname + (/[?&]pl=[A-S]\b/.test(location.search) ? location.search : ""); // (the test versions of the playlist, ?pl=A to S, stay in the address; see playlist.js)
 let playing = null; // playing = {thread, index}
 
 /* ---------- data helpers ---------- */

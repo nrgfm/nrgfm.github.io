@@ -1,14 +1,14 @@
-/* The playlist in the side panel: the test versions, only loaded with ?pl=A … ?pl=P in the address (G: D's sections with C's numbers and square thumbnails and E's words; H to N: G with the numbers in other places, without them, and with tabs; O: C's one list with J's numbers, and Move as a word; P: O, but the list stays where it is when another track is pressed).
+/* The playlist in the side panel: the test versions, only loaded with ?pl=A … ?pl=P in the address (G: D's sections with C's numbers and square thumbnails and E's words; H to N: G with the numbers in other places, without them, and with tabs; O: C's one list with J's numbers, and Move as a word; P: O, but the list stays where it is when another track is pressed; Q, R, S: P with other ways from one track to the next).
    Computer, every level. The list is kept in this browser (the same one for all of them).
 
    The order in the list: what has been played, the one playing, what comes up. `done` is how many have been played;
    list[done] is the one playing while the playlist is what the player plays (otherwise it's simply the first to come). */
 const PL = window.PL = (() => {
-  const V = (location.search.match(/[?&]pl=([A-P])\b/) || [])[1];
+  const V = (location.search.match(/[?&]pl=([A-S])\b/) || [])[1];
   const KEY = "nrgfm-pl-test", MODE = "nrgfm-pl-mode", UNDO_MS = 10000;
   const like = V >= "G"; // (G and its variations)
-  const numbered = "BCG".includes(V), numAt = { H: "right", I: "sub", J: "thumb", O: "thumb", P: "thumb", K: "title" }[V] || "", tabs = V === "M" || V === "N";
-  const thumbGrip = "EF".includes(V), rightGrip = "HIKLMN".includes(V), gripOnThumb = thumbGrip || V === "J", words = thumbGrip || like, one = V === "O" || V === "P", sections = V === "D" || (like && !one), counts = like;
+  const numbered = "BCG".includes(V), numAt = { H: "right", I: "sub", J: "thumb", O: "thumb", P: "thumb", Q: "thumb", R: "thumb", S: "thumb", K: "title" }[V] || "", tabs = V === "M" || V === "N";
+  const thumbGrip = "EF".includes(V), rightGrip = "HIKLMN".includes(V), gripOnThumb = thumbGrip || V === "J", words = thumbGrip || like, one = V >= "O", sections = V === "D" || (like && !one), counts = like;
   let tab = "next"; // (M, N: the tab open)
   const Q = { id: "queue", kind: "queue", name: "Playlist", tracks: [] }; // (what the player sees as the "thread")
   let S = { list: [], done: 0 }; // list: {u: its own id here, id: the track's id, gone: when it was removed (can be undone)}
@@ -216,6 +216,7 @@ const PL = window.PL = (() => {
       : words && st !== "now" ? [el("span", { class: "pl-len" }, numAt === "sub" && no ? el("span", { class: "pl-nsub" }, no + " · ") : null, len), el("span", { class: "pl-words" }, word("Play next", () => next(u)), like && st === "played" ? null : word("Remove", () => remove(u)), one && st === "next" ? el("span", { class: "pl-word pl-move", "data-grip": "" }, "Move") : null)] : len;
     return el("div", { class: ["side-row pl-row", st, e.gone && "gone", small && "small", big && "big", x.dead && "dead"].filter(Boolean).join(" "), "data-u": u, role: "button", tabindex: "0",
         onclick: (ev) => { if (e.gone || ev.target.closest("button, .pl-grip, .pl-words") || (drag && drag.moved) || Date.now() - dropped < 250) return;
+          if (one && st === "now" && !ev.target.closest(".pl-th")) { toNow(); return; } // (O: back to where the one playing is at the top)
           if (one && !ev.target.closest(".pl-th")) return; // (O: only the picture plays)
           if (one && st === "now") { toggle(); return; } // (the picture of the one playing pauses it, and plays on)
           start(u, true); },
@@ -226,6 +227,12 @@ const PL = window.PL = (() => {
       numAt === "right" && !big ? el("span", { class: "pl-nr" }, st === "played" ? (e.gone ? "" : svg(IC.check)) : e.gone ? "–" : String(no)) : null,
       rightGrip && st === "next" && !e.gone ? grip() : null,
       acts.length ? el("span", { class: "pl-acts" + (e.gone ? " stay" : "") }, acts) : null);
+  }
+  // where a row is in the list by itself (the one playing may be held at the top or bottom, so: from the row before it)
+  const topOf = (n) => { const l = n.parentNode, p = n.previousElementSibling; return p ? p.getBoundingClientRect().bottom + 2 : l.getBoundingClientRect().top - l.scrollTop; };
+  function toNow() {
+    const l = panel.querySelector(".pl-list"), n = l && l.querySelector(".pl-row.now"); if (!n) return;
+    l.scrollTo({ top: l.scrollTop + topOf(n) - l.getBoundingClientRect().top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   function toggle() { // (a pause or play sign over the picture shows what the press did, and fades)
     const b = $("#playBtn"); if (b.disabled) return;
@@ -238,7 +245,6 @@ const PL = window.PL = (() => {
     th.append(f);
     f.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none", offset: .15 }, { opacity: 1, transform: "none", offset: .5 }, { opacity: 0, transform: "scale(1.15)" }], { duration: 800, easing: "ease-out" }).onfinish = () => f.remove();
   }
-  new MutationObserver(() => panel.classList.toggle("busy", $("#playBtn").classList.contains("loading"))).observe($("#playBtn"), { attributes: true, attributeFilter: ["class"] }); // (the ring round the picture turns with the one round Play)
   const eq = () => { const s = el("span", { class: "pl-eq", "aria-label": "Playing" }); s.append(el("i", {}), el("i", {}), el("i", {})); return s; };
 
   function draw(still) {
@@ -252,7 +258,8 @@ const PL = window.PL = (() => {
     const act = active(), rows = S.list.filter((e) => trOf(e));
     if (!wide || m !== "playlist" || (!rows.length && !cleared)) { panel.hidden = true; swap(); return; }
     const old = panel.querySelector(".pl-list"), y = old ? old.scrollTop : 0, was = new Map();
-    if (!panel.hidden && !still) for (const r of panel.querySelectorAll("[data-u]")) was.set(r.dataset.u, r.getBoundingClientRect().top);
+    if (!panel.hidden && !still) { for (const r of panel.querySelectorAll("[data-u]")) was.set(r.dataset.u, r.getBoundingClientRect().top); const n = panel.querySelector(".pl-row.now"); if (n) was.set("h", n.offsetHeight); }
+    const leaving = V > "P" && old && !panel.hidden && !still && Date.now() - glide < 100 ? { clip: old.getBoundingClientRect(), now: old.querySelector(".pl-row.now"), rows: new Map([...old.querySelectorAll(".pl-row")].map((n) => [n.dataset.u, n])) } : null;
     const st = (e) => { const k = S.list.indexOf(e); return k < S.done ? "played" : k === S.done && act ? "now" : "next"; };
     const coming = rows.filter((e) => st(e) === "next" && !e.gone);
     let no = 0;
@@ -277,7 +284,7 @@ const PL = window.PL = (() => {
       kids.push(el("div", { class: "pl-sec pl-sec-next" }, el("span", {}, "Up next"), coming.length ? el("span", { class: "pl-sum" }, `${coming.length}${like ? (coming.length === 1 ? " track" : " tracks") : ""} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · `, clearBtn()) : null),
         el("div", { class: "pl-list" }, rows.filter((e) => st(e) === "next").map(make)));
     } else {
-      if (!thumbGrip) kids.push(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" }, V === "A" ? summary(coming) + " · " : one && coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · ` : "", ...(one && cleared ? [coming.length ? "" : "Cleared · ", word("Undo", unclear), count(cleared.ts)] : [clearBtn()]))));
+      if (!thumbGrip) kids.push(el("div", { class: "pl-head" }, el("b", {}, one && cleared && !coming.length ? "Playlist cleared" : "Playlist"), el("span", { class: "pl-sum" }, V === "A" ? summary(coming) + " · " : one && coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · ` : "", ...(one && cleared ? [word("Undo", unclear), count(cleared.ts)] : [clearBtn()]))));
       kids.push(el("div", { class: "pl-list" }, rows.filter((e) => !(V === "C" && e.gone)).map(make)));
       const last = V === "C" && rows.filter((e) => e.gone).sort((a, b) => b.gone - a.gone)[0];
       if (last && !undoAll) kids.push(el("div", { class: "pl-toast", "data-u": last.u }, el("span", { class: "pl-toast-t" }, "Removed: " + info(trOf(last)).title), word("Undo", () => undo(last.u))));
@@ -289,8 +296,6 @@ const PL = window.PL = (() => {
     const list = panel.querySelector(".pl-list");
     if (V === "F" && list.children.length) fadeEnd(list); // (exactly 9 rows)
     if (sections) { const d = panel.querySelector(".pl-done.all"); if (d) d.scrollTop = d.scrollHeight; }
-    // where a row is in the list by itself (the one playing may be held at the top or bottom, so: from the row before it)
-    const topOf = (n) => (n.previousElementSibling ? n.previousElementSibling.getBoundingClientRect().bottom + 2 : list.getBoundingClientRect().top - list.scrollTop);
     if (one && list.scrollHeight > list.clientHeight + 1) { // (room below, so the one playing, or the first to come, can be at the top)
       const n = list.querySelector(".pl-row.now") || list.querySelector(".pl-row.next:not(.gone)");
       const more = n ? list.clientHeight - (list.getBoundingClientRect().top - list.scrollTop + list.scrollHeight - topOf(n)) - 2 : 0;
@@ -306,11 +311,12 @@ const PL = window.PL = (() => {
         const n = one && list.querySelector(".pl-row.next:not(.gone)"); if (n) list.scrollTop += topOf(n) - list.getBoundingClientRect().top; else if (one) list.scrollTop = list.scrollHeight;
       } else if (one && !adding) { // the one playing at the top. (P: the list stays if it's further down, the one playing is held at the top anyway; the same when a track ends while the pointer is on the list)
         const n = list.querySelector(".pl-row.now"), d = n ? topOf(n) - list.getBoundingClientRect().top : 0;
-        if (n && (d > 0 ? !(r === "auto" && panel.matches(":hover") && d > 60) : V !== "P" && !(r === "auto" && panel.matches(":hover")))) list.scrollTop += d;
+        if (n && (d > 0 ? !(r === "auto" && panel.matches(":hover") && d > 60) : V === "O" && !(r === "auto" && panel.matches(":hover")))) list.scrollTop += d;
       } else if (r === "now" || r === "auto") { const n = list.querySelector(".pl-row.now"); if (n) { const p = n.previousElementSibling; list.scrollTop += (p || n).getBoundingClientRect().top - list.getBoundingClientRect().top - 1; } else if (sections) list.scrollTop = 0; } // (the one before it still shows)
       else { const n = list.querySelector(`[data-u="${r}"]`); if (n) { const d = n.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom; if (d > 0) list.scrollTop += d; n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); } }
     }
     if (!was.size || (reveal === null && adding) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (leaving) { change(list, was, leaving); return; }
     const slow = one && Date.now() - glide < 600, ms = slow ? 480 : 220, ease = slow ? "cubic-bezier(.3, 0, .15, 1)" : "ease-out"; // (another track plays: everything glides, slower)
     if (!one && Date.now() - glide < 100) return;
     for (const n of panel.querySelectorAll("[data-u]")) { // the rows slide to their new places
@@ -321,8 +327,44 @@ const PL = window.PL = (() => {
       if (now) { n.querySelector(".side-thumb").animate([{ transform: "scale(.65)", transformOrigin: "0 50%" }, { transform: "none", transformOrigin: "0 50%" }], { duration: ms, easing: ease }); }
     }
   }
+  /* another track plays (Q, R, S). Nothing grows or flies: the old one fades out where it was, the pressed row fades out
+     where it was, the new one comes in, and the rest close up. Q: one fades into the other. R: the old one slides
+     up and out, and the new one is there under it. S: as Q, but the pressed row lights up first, and only then the change comes */
+  function change(list, was, from) {
+    const box = panel.getBoundingClientRect(), now = list.querySelector(".pl-row.now"), wait = V === "S" ? 320 : 0, ms = V === "R" ? 420 : 380, ease = "cubic-bezier(.3, 0, .2, 1)";
+    const layer = el("div", { class: "pl-ghosts", "aria-hidden": "true", style: `left:${from.clip.left - box.left - panel.clientLeft}px;top:${from.clip.top - box.top - panel.clientTop}px;width:${from.clip.width}px;height:${from.clip.height}px` });
+    const ghost = (n, frames, delay, dur) => {
+      const y = was.get(n.dataset.u) - from.clip.top; if (y > from.clip.height || y < -80) return;
+      n.removeAttribute("data-u"); n.style.top = y + "px"; layer.append(n);
+      n.animate(frames, { duration: dur, delay, easing: ease, fill: "both" });
+    };
+    const oldNow = from.now && from.now.dataset.u !== (now && now.dataset.u) ? from.now : null, pressed = now && from.rows.get(now.dataset.u);
+    if (pressed && pressed !== from.now) {
+      if (V === "S") pressed.style.background = "var(--surface-2)";
+      ghost(pressed, [{ opacity: 1 }, { opacity: 0 }], wait, 160);
+    }
+    const oldU = oldNow && oldNow.dataset.u, h = oldNow ? was.get("h") : 0;
+    if (oldNow) ghost(oldNow, V === "R" ? [{ transform: "none" }, { transform: `translateY(${-h - 2}px)` }] : [{ opacity: 1 }, { opacity: 1 }], wait, ms);
+    const part = (n, frames) => n && n.animate(frames, { duration: ms, delay: wait, easing: "linear", fill: "both" });
+    const same = oldNow && V !== "R" && Math.abs(was.get(oldU) - now.getBoundingClientRect().top) < 2;
+    if (oldNow && V !== "R") { // (the pictures fade into each other; the old text is gone before the new one comes, so they never lie over each other)
+      if (same) { oldNow.style.background = "none"; oldNow.style.boxShadow = "none"; part(oldNow.querySelector(".pl-th"), [{ opacity: 1 }, { opacity: 0 }]); part(oldNow.querySelector(".browse-text"), [{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0 }]); part(now.querySelector(".browse-text"), [{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }]); }
+      else part(oldNow, [{ opacity: 1 }, { opacity: 0 }]);
+    }
+    panel.append(layer);
+    const done = () => layer.remove();
+    setTimeout(done, wait + ms + 40);
+    for (const n of list.querySelectorAll("[data-u]")) {
+      const o = { duration: ms, delay: wait, easing: ease, fill: "backwards" };
+      if (n === now) { if (pressed !== from.now) n.animate([{ opacity: same || (V === "R" && oldNow) ? 1 : 0 }, { opacity: 1 }], o); continue; }
+      if (n.dataset.u === oldU) { n.animate([{ opacity: 0 }, { opacity: getComputedStyle(n).opacity }], o); continue; }
+      const a = was.get(n.dataset.u), b = n.getBoundingClientRect().top;
+      if (a === undefined || Math.abs(a - b) <= 1) continue;
+      n.animate(Math.abs(a - b) > list.clientHeight * .6 ? [{ opacity: 0 }, { opacity: getComputedStyle(n).opacity }] : [{ transform: `translateY(${a - b}px)` }, { transform: "none" }], o);
+    }
+  }
   function time(t, dur) { // (D: how far the one playing is)
-    if (!(sections || one) || !active()) return;
+    if (!(sections || one) || !active() || busy) return; // (busy: the row there is still the one before)
     const n = panel.querySelector(".pl-row.big"); if (!n) return;
     n.querySelector(".pl-time").textContent = dur > 0 ? `${fmtTime(t || 0)} / ${fmtTime(dur)}` : "";
     n.querySelector(".pl-prog i").style.width = (dur > 0 ? Math.min(100, (t / dur) * 100) : 0) + "%";
