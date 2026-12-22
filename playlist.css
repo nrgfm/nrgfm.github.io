@@ -1,11 +1,10 @@
-/* the test versions of the playlist (?pl=A … F), see playlist.js */
+/* the playlist in the side panel, see playlist.js */
 body.pl-front .tag-panel:not(.pl-panel) { visibility: hidden; }
 body.pl-back .pl-panel { visibility: hidden; }
 
-/* the button at each track, in Edit's place */
+/* + Playlist at each track, in Edit's place */
 .pl-add { display: none; font-size: 13px; line-height: normal; text-decoration: none; padding: 4px; white-space: nowrap; }
 body.pl-playlist .pl-add { display: inline-grid; justify-items: end; align-items: baseline; }
-body:is(.pl-C, .pl-F) .pl-add { align-self: center; position: relative; top: -1.5px; }
 body.pl-playlist .edit-btn { display: none; }
 body.pl-playlist .moved-ghost .edit-btn { display: inline; } /* (Undo after a move) */
 body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-content: center; }
@@ -13,11 +12,8 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-add .pl-on, .pl-add.on .pl-off { visibility: hidden; }
 .pl-add.on .pl-on { visibility: visible; }
 .pl-add.on { color: var(--jade); }
-.pl-add .pl-i { display: grid; }
-.pl-C .pl-add svg { width: 15px; height: 15px; }
-.pl-F .pl-add svg { width: 17px; height: 17px; }
 
-/* the lock's Playlist / Edit */
+/* the lock's Edit mode / Playlist mode: one button, as wide as the longer name */
 .pl-mode { display: inline-grid !important; justify-items: center; }
 .pl-mode > span { grid-area: 1 / 1; }
 .pl-mode > span:not(.on) { visibility: hidden; }
@@ -25,185 +21,67 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 /* the panel */
 .pl-panel { gap: 0; }
 .pl-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 0 6px; font-size: 13.5px; }
-.pl-head b { font-weight: 600; }
+.pl-head b { font-weight: 600; color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
 .pl-sum { font-size: 12px; color: var(--muted); }
 .pl-list { display: flex; flex-direction: column; gap: 2px; margin: 0 -6px; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
-.pl-row { position: relative; flex: none; padding: 5px 6px; min-height: 45px; }
-.pl-row:hover { background: var(--surface); }
-.pl-panel .pl-row .side-name { color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
-.pl-row.dead .side-name { text-decoration: line-through; }
-.pl-row.now, .pl-row.now:hover { background: var(--surface-2); }
-.pl-panel .pl-row.now .side-name { color: var(--text); }
-.pl-row.played .side-thumb, .pl-row.played .browse-text, .pl-row.played .pl-no { opacity: .42; }
-.pl-row.played:hover .side-thumb, .pl-row.played:hover .browse-text { opacity: .7; }
-.pl-sub { display: flex; gap: 10px; min-height: 1.3em; }
-.pl-th { position: relative; flex: none; display: block; line-height: 0; }
-
-.pl-acts { display: none; flex: none; align-items: center; margin-right: -2px; }
-.pl-row:hover .pl-acts, .pl-row:focus-within .pl-acts, .pl-acts.stay { display: flex; }
-.pl-ib { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 30px; border-radius: var(--radius-sm); color: var(--muted); }
-.pl-ib:hover { color: var(--text); background: var(--surface-2); }
-.pl-ib:focus-visible, .pl-word:focus-visible { outline: 2px solid var(--jade); }
-.pl-i { display: grid; }
-.pl-grip, [data-grip] { cursor: grab; touch-action: none; }
+.pl-room { flex: none; } /* (so the one playing can be at the top) */
 .pl-word { all: unset; cursor: pointer; color: var(--muted); font-size: 12px; text-decoration: underline dotted; text-underline-offset: 3px; }
 .pl-word:hover { color: var(--text); }
-.pl-row.gone .pl-word, .pl-gone-line .pl-word, .pl-toast .pl-word { color: var(--jade); }
-.pl-undo { padding: 6px 4px; }
+.pl-word:focus-visible { outline: 2px solid var(--jade); }
+.pl-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 2.2em; margin-left: -5px; }
+.pl-head .pl-count { display: inline-block; min-width: 27px; margin: 0 9px 0 0; text-align: right; } /* (a fixed width: nothing moves from 10 to 9) */
+
+/* a row. Only its picture plays */
+.pl-row { position: relative; flex: none; padding: 5px 6px; min-height: 45px; cursor: default; transition: background-color .18s ease; }
+.pl-row:hover { background: var(--surface); transition-duration: .05s; }
+.pl-panel .pl-row .side-name { color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
+.pl-row.dead .side-name { text-decoration: line-through; }
+.pl-th { position: relative; flex: none; display: block; line-height: 0; }
+.pl-row:not(.gone) .pl-th { cursor: pointer; }
+.pl-row .side-thumb { width: 35px; height: 35px; }
+.pl-nth { position: absolute; left: 0; bottom: 0; min-width: 15px; padding: 0 3px; box-sizing: border-box; text-align: center; font-size: 10.5px; line-height: 15px; border-radius: 0 3px 0 2px; background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--text); font-variant-numeric: tabular-nums; }
+.pl-i { display: grid; }
+.pl-nth svg { width: 11px; height: 15px; display: block; }
+.pl-sub { display: flex; gap: 12px; min-height: 1.3em; }
+.pl-row.played :is(.side-thumb, .browse-text) { opacity: .42; transition: opacity .18s ease; }
+.pl-row.played:hover :is(.side-thumb, .browse-text) { opacity: .7; transition-duration: .05s; }
+.pl-row.played .pl-nth { opacity: .75; }
+
+/* the length, and under the pointer Play next, Remove and Move in its place (they fade out shortly after it leaves;
+   what's faded out doesn't take the presses, and between the words nothing plays) */
+.pl-row:not(.gone) .pl-sub { display: grid; justify-items: start; }
+.pl-sub > :is(.pl-len, .pl-words) { grid-area: 1 / 1; transition: opacity .18s ease; }
+.pl-len { pointer-events: none; }
+.pl-words { display: inline-flex; position: relative; z-index: 1; margin: -5px -8px -8px; opacity: 0; pointer-events: none; }
+.pl-words .pl-word { padding: 5px 8px 8px; }
+.pl-row:is(:hover, :focus-within, .drag) .pl-words { opacity: 1; pointer-events: auto; }
+.pl-row:is(:hover, :focus-within, .drag) .pl-len { opacity: 0; }
+.pl-row:hover :is(.pl-len, .pl-words) { transition-duration: .05s; }
+.pl-move { cursor: grab; touch-action: none; }
+
+/* the one playing: big, and held at the top or bottom while the list scrolls past it */
+.pl-row.now, .pl-row.now:hover { background: var(--surface-2); }
+.pl-row.now { padding: 7px 6px; cursor: pointer; position: sticky; top: 0; bottom: 0; z-index: 3; box-shadow: 0 0 0 2px var(--bg); }
+.pl-row.now .side-thumb { width: 54px; height: 54px; }
+.pl-panel .pl-row.now .side-name { color: var(--text); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pl-prog { height: 3px; margin-top: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.pl-prog i { display: block; height: 100%; width: 0; background: var(--seek, var(--jade)); }
+.pl-row .pl-th .pl-flash { position: absolute; inset: 0; display: grid; place-items: center; overflow: visible; pointer-events: none; opacity: 0; } /* the pause or play sign after a press on the picture */
+.pl-flash::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+.pl-flash svg { grid-area: 1 / 1; position: relative; color: var(--jade); }
+.pl-ghosts { position: absolute; overflow: hidden; pointer-events: none; z-index: 4; } /* the one before it, on its way out */
+.pl-ghosts .pl-row { position: absolute; margin: 0; }
 
 /* removed, for ten seconds: greyed out where it was */
-.pl-row.gone { cursor: default; background: none; }
+.pl-row.gone, .pl-row.gone:hover { background: none; }
 .pl-row.gone .side-thumb { filter: grayscale(1); opacity: .3; }
 .pl-panel .pl-row.gone .side-name { color: color-mix(in srgb, var(--muted) 55%, var(--bg)); text-decoration: line-through; }
 .pl-row.gone.played .browse-text { opacity: 1; }
-/* C: a line at the bottom of the panel */
-.pl-toast { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 7px 10px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 12.5px; flex: none; }
-.pl-toast-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* D: a thin line in its place */
-.pl-gone-line { flex: none; display: flex; align-items: center; gap: 10px; height: 20px; padding: 0 6px; font-size: 12px; color: var(--muted); }
-.pl-gone-line::before { content: ""; order: 1; flex: 1; border-top: 1px dotted var(--dots, var(--line-strong)); }
-.pl-gone-line .pl-word { order: 2; }
-
-/* B, C: numbers; the grip takes the number's place */
-.pl-no { flex: none; width: 18px; display: grid; place-items: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pl-no > * { grid-area: 1 / 1; }
-.pl-no .pl-grip { visibility: hidden; width: 22px; }
-.pl-row:hover .pl-no .pl-grip { visibility: visible; }
-.pl-row:hover .pl-no .pl-n:not(:last-child) { visibility: hidden; }
-.pl-no .pl-eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; color: var(--jade); }
-.pl-eq i { display: block; width: 2.5px; height: 12px; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: pl-eq .9s ease-in-out infinite alternate; }
-.pl-eq i:nth-child(2) { animation-duration: .65s; animation-delay: -.3s; }
-.pl-eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -.6s; }
-.pl-panel:not(.snd) .pl-eq i { animation-play-state: paused; }
-@keyframes pl-eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .pl-eq i { animation: none; } .pl-eq i:nth-child(2) { transform: scaleY(.6); } }
-.pl-C .pl-row .side-thumb { width: 35px; height: 35px; }
-
-/* D: played (small) / now playing (a card) / up next */
-.pl-sec { all: unset; font-size: 11px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); padding: 0 0 3px; flex: none; }
-.pl-sec-btn { cursor: pointer; }
-.pl-sec-btn:hover { color: var(--text); }
-.pl-sec:not(:first-child) { padding-top: 8px; }
-.pl-sec-next { display: flex; justify-content: space-between; align-items: baseline; }
-.pl-sec-next .pl-sum { text-transform: none; letter-spacing: 0; }
-.pl-done { margin: 0 -6px; flex: none; }
-.pl-done.all { max-height: 112px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
-.pl-row.small { min-height: 26px; padding: 3px 6px; }
-.pl-row.small .side-thumb { width: 28px; height: 16px; }
-.pl-row.small .side-name { font-size: 12.5px; }
-.pl-row.small .pl-ib { height: 20px; }
-.pl-row.big { margin: 0 -6px; width: calc(100% + 12px); padding: 7px 6px; }
-.pl-row.big .side-thumb { width: 96px; height: 54px; }
-.pl-row.big .side-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.pl-prog { height: 3px; margin-top: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.pl-prog i { display: block; height: 100%; width: 0; background: var(--seek, var(--jade)); }
-
-/* E, F: the grip over the thumbnail, words instead of the length */
-.pl-ov { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 2px; background: color-mix(in srgb, var(--bg) 62%, transparent); color: var(--text); opacity: 0; }
-.pl-row:hover .pl-ov { opacity: 1; }
-.pl-words { display: none; gap: 12px; }
-.pl-row:hover .pl-words, .pl-row:focus-within .pl-words { display: inline-flex; }
-.pl-row:hover .pl-len, .pl-row:focus-within .pl-len { display: none; }
-.pl-F .pl-list { margin-top: calc(-1 * var(--bp, 0px)); margin-bottom: calc(-1 * var(--bp, 0px)); }
-.pl-F .pl-row { padding-top: calc(5px + var(--bp, 0px)); padding-bottom: calc(5px + var(--bp, 0px)); min-height: 0; }
 
 /* dragging */
 .pl-panel.dragging, .pl-panel.dragging * { cursor: grabbing !important; user-select: none; }
 .pl-panel.dragging .pl-row:not(.drag) { transition: transform .16s ease; background: none; }
 .pl-panel.dragging .pl-row.now { background: var(--surface-2); }
-.pl-panel.dragging .pl-row:not(.drag) .pl-acts:not(.stay) { display: none; }
 .pl-row.drag { z-index: 2; background: var(--surface-2); box-shadow: 0 6px 16px rgba(0, 0, 0, .45); }
-
-/* G: D's sections, C's numbers, grip and square thumbnails, E's words; what shows under the pointer fades out shortly after it leaves */
-.pl-G .pl-row .side-thumb { width: 35px; height: 35px; }
-.pl-G .pl-row.small .side-thumb { width: 20px; height: 20px; }
-.pl-G .pl-row.big .side-thumb { width: 54px; height: 54px; }
-.pl-G .pl-row, .pl-G .pl-row .pl-len, .pl-G .pl-row .pl-words, .pl-G .pl-row .pl-acts, .pl-G .pl-row .pl-n, .pl-G .pl-row .pl-grip,
-.pl-G .pl-row.played .side-thumb, .pl-G .pl-row.played .browse-text { transition: background-color .18s ease, opacity .18s ease; }
-.pl-G .pl-row:hover, .pl-G .pl-row:hover :is(.pl-len, .pl-words, .pl-acts, .pl-n, .pl-grip, .side-thumb, .browse-text) { transition-duration: .05s; }
-.pl-G .pl-row:not(.gone) .pl-sub { display: grid; justify-items: start; }
-.pl-G .pl-sub > :is(.pl-len, .pl-words) { grid-area: 1 / 1; }
-.pl-G .pl-row .pl-words { display: inline-flex; opacity: 0; pointer-events: none; }
-.pl-G .pl-row .pl-len { display: inline; }
-.pl-G .pl-row:is(:hover, :focus-within) .pl-words { opacity: 1; pointer-events: auto; }
-.pl-G .pl-row:is(:hover, :focus-within) .pl-len { opacity: 0; }
-.pl-G .pl-row .pl-grip { visibility: visible; opacity: 0; }
-.pl-G .pl-row:hover .pl-grip { opacity: 1; }
-.pl-G .pl-row:hover .pl-no .pl-n:not(:last-child) { visibility: visible; opacity: 0; }
-/* (the played ones are one line: the words at its end, over the title) */
-.pl-G .pl-row.small .pl-acts { display: flex; gap: 12px; position: absolute; right: 6px; top: 0; bottom: 0; margin: 0; padding-left: 14px; opacity: 0; pointer-events: none; background: var(--surface); }
-.pl-G .pl-row.small:is(:hover, :focus-within) .pl-acts, .pl-G .pl-row.small .pl-acts.stay { opacity: 1; pointer-events: auto; }
-.pl-G .pl-row.small.gone .pl-acts { background: var(--bg); }
-/* (Undo: grey like Remove, with the seconds left) */
-.pl-G .pl-row.gone .pl-word, .pl-G .pl-toast .pl-word { color: var(--muted); }
-.pl-G .pl-row.gone .pl-word:hover, .pl-G .pl-toast .pl-word:hover { color: var(--text); }
-.pl-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 2.2em; }
-.pl-G .pl-sub { gap: 12px; }
-.pl-G .pl-sub .pl-count, .pl-G .pl-toast .pl-count { margin-left: -5px; }
-@media (prefers-reduced-motion: reduce) { .pl-G .pl-row, .pl-G .pl-row * { transition: none !important; } }
-/* (what's faded out lies over what shows in its place: it must not take the presses. The grip: the whole space left of
-   the thumbnail; the words: a bigger area around them, and between them nothing plays) */
-.pl-G .pl-row :is(.pl-n, .pl-len) { pointer-events: none; }
-.pl-G .pl-row.next .pl-no { position: relative; align-self: stretch; }
-.pl-G .pl-no .pl-grip { position: absolute; inset: -5px -10px -5px -6px; width: auto; height: auto; border-radius: 0; z-index: 1; }
-.pl-G .pl-no .pl-grip:hover { background: none; }
-.pl-G .pl-row .pl-words { position: relative; z-index: 1; gap: 0; margin: -5px -8px -8px; padding: 0; }
-.pl-G .pl-row .pl-words .pl-word { padding: 5px 8px 8px; }
-.pl-G .pl-row .pl-acts { z-index: 1; }
-.pl-G .pl-row.small .pl-acts .pl-word { padding: 5px 0; }
-
-/* H to N: G without the column of numbers at the left. The grip at the right end (J: on the thumbnail) */
-.pl-G .pl-row > .pl-grip { position: absolute; right: 0; top: 0; bottom: 0; width: 38px; height: auto; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; z-index: 1; background: linear-gradient(90deg, transparent, var(--surface) 35%); pointer-events: none; }
-.pl-G .pl-row:hover > .pl-grip { pointer-events: auto; background: linear-gradient(90deg, transparent, var(--surface) 35%); }
-.pl-G .pl-row.drag > .pl-grip { opacity: 1; background: linear-gradient(90deg, transparent, var(--surface-2) 35%); }
-/* H: the number at the right end, the grip in its place */
-.pl-nr { flex: none; width: 20px; display: grid; justify-items: end; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; transition: opacity .18s ease; }
-.pl-row.played .pl-nr { opacity: .42; }
-.pl-row.next:not(.gone):hover .pl-nr { opacity: 0; }
-.pl-G .pl-row > .pl-grip { place-items: center end; padding-right: 6px; box-sizing: border-box; }
-.pl-H .pl-row.small .pl-acts { padding-right: 0; }
-/* J: the number on the thumbnail */
-.pl-nth { position: absolute; left: 0; bottom: 0; min-width: 15px; padding: 0 3px; box-sizing: border-box; text-align: center; font-size: 10.5px; line-height: 15px; border-radius: 0 3px 0 2px; background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--text); font-variant-numeric: tabular-nums; }
-.pl-J .pl-ov { transition: opacity .18s ease; }
-/* K: the number before the title */
-.pl-nt { display: inline-block; min-width: 1.15em; margin-right: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-/* M, N: tabs */
-.pl-tabs { display: flex; align-items: baseline; justify-content: space-between; padding: 0 0 8px; flex: none; }
-.pl-N .pl-row.big + .pl-tabs { padding-top: 10px; }
-.pl-N .pl-row.big { margin-top: -6px; }
-.pl-tabset { display: inline-flex; gap: 14px; }
-.pl-tab { all: unset; cursor: pointer; font-size: 13.5px; color: var(--muted); padding-bottom: 2px; border-bottom: 1px solid transparent; }
-.pl-tab:hover { color: var(--text); }
-.pl-tab:focus-visible { outline: 2px solid var(--jade); }
-.pl-tab.on { color: var(--text); border-color: var(--jade); }
-.pl-M .pl-row.big { margin-bottom: 4px; flex: none; }
-.pl-tabbed .pl-row.played :is(.side-thumb, .browse-text) { opacity: 1; }
-.pl-none { margin: 6px; font-size: 13px; color: var(--muted); }
-
-/* O: C's one list; the numbers and check marks on the thumbnails, the playing one big, Move as a word */
-.pl-O .pl-row.big { margin: 0; width: auto; }
-.pl-O .pl-row.big .pl-th { cursor: pointer; }
-.pl-O .pl-row.big { cursor: default; }
-.pl-O .pl-nth svg { width: 11px; height: 15px; display: block; }
-.pl-O .pl-row.played .pl-nth { opacity: .75; }
-.pl-O .pl-move { cursor: grab; }
-.pl-O .pl-row.drag :is(.pl-words) { opacity: 1; }
-.pl-O .pl-row.drag .pl-len { opacity: 0; }
-.pl-O .pl-row.drag .pl-move { color: var(--text); }
-.pl-room { flex: none; }
-
-/* O, P: only the pictures play; the playing one stays in sight at the top or bottom while the list scrolls past it */
-.pl-O .pl-head b { color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
-.pl-O .pl-row { cursor: default; }
-.pl-O .pl-row.big { cursor: pointer; }
-.pl-O .pl-row:not(.gone) .pl-th { cursor: pointer; }
-.pl-O .pl-row.big { position: sticky; top: 0; bottom: 0; z-index: 3; box-shadow: 0 0 0 2px var(--bg); }
-.pl-O .pl-head .pl-count { display: inline-block; width: 34px; min-width: 0; margin-left: 4px; text-align: right; } /* (a fixed width: Undo stays put from 10 to 9) */
-.pl-flash { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; }
-.pl-flash::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 72%, transparent); }
-.pl-flash svg { grid-area: 1 / 1; position: relative; color: var(--jade); }
-.pl-O .pl-row .pl-th .pl-flash { display: grid; overflow: visible; }
-/* what fades away over the list when another track plays */
-.pl-ghosts { position: absolute; overflow: hidden; pointer-events: none; z-index: 4; }
-.pl-ghosts .pl-row { position: absolute; margin: 0; }
+.pl-row.drag .pl-move { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .pl-row, .pl-row * { transition: none !important; } }

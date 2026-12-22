@@ -19,7 +19,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 let threads = [], meta = {}, extra = {}, shown = [], rendered = 0, query = "";
-const HOME = location.pathname + (/[?&]pl=[A-S]\b/.test(location.search) ? location.search : ""); // (the test versions of the playlist, ?pl=A to S, stay in the address; see playlist.js)
+const HOME = location.pathname;
 let playing = null; // playing = {thread, index}
 
 /* ---------- data helpers ---------- */
@@ -782,7 +782,7 @@ const BOOKMARK_SVG = (on) => { const svg = document.createElementNS("http://www.
 function drawBrowse() {
   const byId = (id) => threads.find((t) => t.id === id && t.kind !== "tag" && isBase(t));
   const marks = browse.marks.map(byId).filter(Boolean), rest = browse.seen.filter((id) => !browse.marks.includes(id)).map(byId).filter(Boolean);
-  if (level() !== 1 || !(window.PL ? PL.mode() === "edit" : browseOn()) || phone() || innerWidth < 966 || view !== "threads" || (!marks.length && !rest.length)) { browsePanel.hidden = true; if (typeof placeTpBar === "function") placeTpBar(); return; }
+  if (level() !== 1 || !(window.PL && PL.mode() === "edit") || phone() || innerWidth < 966 || view !== "threads" || (!marks.length && !rest.length)) { browsePanel.hidden = true; if (typeof placeTpBar === "function") placeTpBar(); return; }
   const cur = (location.hash.match(/^#t\/(.+)$/) || [])[1];
   const row = (t) => { const x = info(t.tracks[0]), on = browse.marks.includes(t.id);
     return el("div", { "data-id": t.id, class: "side-row browse-row" + (cur && decodeURIComponent(cur) === t.id ? " here" : "") + (x.dead ? " dead" : ""), role: "button", tabindex: "0",
@@ -1148,7 +1148,7 @@ function rowLinks(t, i, x) {
   const tr = t.tracks[i];
   const findable = (x.dead && x.title !== "Unavailable") || x.nolink; // (a track without a link: look its title up on YouTube)
   return el("span", { class: "row-links" },
-    window.PL ? PL.addBtn(tr) : null, // (test versions of the playlist: playlist.js)
+    window.PL ? PL.addBtn(tr) : null, // + Playlist (playlist.js)
     el("button", { class: "linkbtn edit-btn", onclick: (e) => toggleEditForm(t, i, e.currentTarget.closest("[data-k]")) }, "Edit"),
     findable ? el("a", { class: "src find-yt", href: "https://www.youtube.com/results?search_query=" + encodeURIComponent(x.title), target: "_blank", rel: "noopener" }, "Search") : null,
     x.nolink ? null : x.archive
@@ -2336,21 +2336,18 @@ function drawLock() {
   b.setAttribute("aria-label", getToken() ? "Options" : on ? "Log out" : "Log in");
   drawLockOpts();
 }
-/* the key (level 1) can't log out: its lock slides out switches instead: the tags under the tracks, and the side list
-   of opened posts on Threads (each on or off, remembered on this browser) */
-const browseOn = () => { try { return localStorage.getItem("nrgfm-browse-on") !== "0"; } catch { return true; } };
+/* the key (level 1) can't log out: its lock slides out switches instead: the tags under the tracks (on or off),
+   and the side panel (the playlist, or Edit mode: the opened posts and bookmarks, and Edit at the tracks); remembered on this browser */
 function drawLockOpts() {
   let box = $("#lockOpts");
   if (!getToken()) { if (box) box.remove(); $("#lock").classList.remove("opts-open"); return; }
   if (!box) { box = el("span", { id: "lockOpts", class: "lock-opts" }); $("#lockPw").before(box); }
   box.onclick = (e) => e.stopPropagation(); // (a switch redraws itself: the click mustn't count as one outside, closing them)
-  const tagsOn = !keyHidden(), listOn = browseOn();
-  const last = window.PL ? PL.modeBtns() : null;
+  const tagsOn = !keyHidden();
   box.replaceChildren(
     el("button", { type: "button", class: "btn ghost" + (tagsOn ? " on" : ""), "aria-pressed": String(tagsOn), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
       onclick: () => { try { localStorage.setItem("nrgfm-key-hidden", tagsOn ? "1" : "0"); } catch {} drawLock(); } }, tagsOn ? "Hide tags" : "Show tags"),
-    last || el("button", { type: "button", class: "btn ghost" + (listOn ? " on" : ""), "aria-pressed": String(listOn), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
-      onclick: () => { try { localStorage.setItem("nrgfm-browse-on", listOn ? "0" : "1"); } catch {} drawLockOpts(); drawBrowse(); } }, listOn ? "Hide side list" : "Show side list"));
+    ...(window.PL ? [PL.modeBtns()] : []));
 }
 { // the key: the switches slide out while the pointer is on the lock (or them), and back in a moment after it leaves
   let t = null;
