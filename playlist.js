@@ -259,7 +259,7 @@ const PL = window.PL = (() => {
     if (!wide || m !== "playlist" || (!rows.length && !cleared)) { panel.hidden = true; swap(); return; }
     const old = panel.querySelector(".pl-list"), y = old ? old.scrollTop : 0, was = new Map();
     if (!panel.hidden && !still) { for (const r of panel.querySelectorAll("[data-u]")) was.set(r.dataset.u, r.getBoundingClientRect().top); const n = panel.querySelector(".pl-row.now"); if (n) was.set("h", n.offsetHeight); }
-    const leaving = V > "P" && old && !panel.hidden && !still && Date.now() - glide < 100 ? { clip: old.getBoundingClientRect(), now: old.querySelector(".pl-row.now"), rows: new Map([...old.querySelectorAll(".pl-row")].map((n) => [n.dataset.u, n])) } : null;
+    const leaving = V >= "P" && old && !panel.hidden && !still && Date.now() - glide < 100 ? { clip: old.getBoundingClientRect(), now: old.querySelector(".pl-row.now"), rows: new Map([...old.querySelectorAll(".pl-row")].map((n) => [n.dataset.u, n])), shape: new Map([...old.querySelectorAll(".pl-row")].filter((n) => n.matches(".now") || n.dataset.u === cur.u).map((n) => [n.dataset.u, shape(n)])) } : null;
     const st = (e) => { const k = S.list.indexOf(e); return k < S.done ? "played" : k === S.done && act ? "now" : "next"; };
     const coming = rows.filter((e) => st(e) === "next" && !e.gone);
     let no = 0;
@@ -284,7 +284,7 @@ const PL = window.PL = (() => {
       kids.push(el("div", { class: "pl-sec pl-sec-next" }, el("span", {}, "Up next"), coming.length ? el("span", { class: "pl-sum" }, `${coming.length}${like ? (coming.length === 1 ? " track" : " tracks") : ""} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · `, clearBtn()) : null),
         el("div", { class: "pl-list" }, rows.filter((e) => st(e) === "next").map(make)));
     } else {
-      if (!thumbGrip) kids.push(el("div", { class: "pl-head" }, el("b", {}, one && cleared && !coming.length ? "Playlist cleared" : "Playlist"), el("span", { class: "pl-sum" }, V === "A" ? summary(coming) + " · " : one && coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · ` : "", ...(one && cleared ? [word("Undo", unclear), count(cleared.ts)] : [clearBtn()]))));
+      if (!thumbGrip) kids.push(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" }, V === "A" ? summary(coming) + " · " : one && coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · ` : "", ...(one && cleared ? [coming.length ? "" : "Playlist cleared · ", word("Undo", unclear), count(cleared.ts)] : [clearBtn()]))));
       kids.push(el("div", { class: "pl-list" }, rows.filter((e) => !(V === "C" && e.gone)).map(make)));
       const last = V === "C" && rows.filter((e) => e.gone).sort((a, b) => b.gone - a.gone)[0];
       if (last && !undoAll) kids.push(el("div", { class: "pl-toast", "data-u": last.u }, el("span", { class: "pl-toast-t" }, "Removed: " + info(trOf(last)).title), word("Undo", () => undo(last.u))));
@@ -316,7 +316,7 @@ const PL = window.PL = (() => {
       else { const n = list.querySelector(`[data-u="${r}"]`); if (n) { const d = n.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom; if (d > 0) list.scrollTop += d; n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); } }
     }
     if (!was.size || (reveal === null && adding) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (leaving) { change(list, was, leaving); return; }
+    if (leaving) { (V === "P" ? grow : change)(list, was, leaving); return; }
     const slow = one && Date.now() - glide < 600, ms = slow ? 480 : 220, ease = slow ? "cubic-bezier(.3, 0, .15, 1)" : "ease-out"; // (another track plays: everything glides, slower)
     if (!one && Date.now() - glide < 100) return;
     for (const n of panel.querySelectorAll("[data-u]")) { // the rows slide to their new places
@@ -325,6 +325,42 @@ const PL = window.PL = (() => {
       const now = slow && n.classList.contains("now"), far = slow && !now && Math.abs(a - b) > list.clientHeight * .6;
       n.animate(far ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `translateY(${a - b}px)` }, { transform: "none" }], { duration: ms, easing: ease });
       if (now) { n.querySelector(".side-thumb").animate([{ transform: "scale(.65)", transformOrigin: "0 50%" }, { transform: "none", transformOrigin: "0 50%" }], { duration: ms, easing: ease }); }
+    }
+  }
+  /* another track plays (P): the new one grows on its way up, and the old one shrinks as it goes up and out, both at
+     the same pace, so the one seems to push the other away */
+  const shape = (n) => { const b = n.getBoundingClientRect(), p = (q) => { const c = n.querySelector(q).getBoundingClientRect(); return { x: c.left - b.left, y: c.top - b.top, w: c.width }; }; return { top: b.top, h: b.height, pic: p(".pl-th"), text: p(".browse-text") }; };
+  function grow(list, was, from) {
+    const now = list.querySelector(".pl-row.now"); if (!now) return;
+    const o = { duration: 520, easing: "cubic-bezier(.35, 0, .15, 1)", fill: "backwards" }, clip = from.clip, box = panel.getBoundingClientRect();
+    const morph = (n, own, a, b, y0, y1, fade) => { // (own: its real shape; a, b: the shapes it goes between; y0, y1: how far from its place)
+      const pic = (s) => ({ transform: `translate(${s.pic.x - own.pic.x}px, ${s.pic.y - own.pic.y}px) scale(${s.pic.w / own.pic.w})` }), text = (s) => ({ transform: `translate(${s.text.x - own.text.x}px, ${s.text.y - own.text.y}px)` });
+      const row = (s, y) => ({ transform: `translateY(${y}px)`, clipPath: `inset(-2px -2px ${Math.max(-2, own.h - s.h)}px -2px round 6px)` });
+      n.animate([{ ...row(a, y0), opacity: 1 }, { ...row(b, y1), opacity: fade }], o);
+      const p = n.querySelector(".pl-th"); p.style.transformOrigin = "0 0"; p.animate([pic(a), pic(b)], o);
+      n.querySelector(".browse-text").animate([text(a), text(b)], o);
+      for (const bar of n.querySelectorAll(own === a ? ".pl-prog" : ".pl-prog, .pl-sub")) bar.animate(own === a ? [{ opacity: 1 }, { opacity: 0, offset: .5 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], o);
+    };
+    const oldNow = from.now && from.now.dataset.u !== now.dataset.u ? from.now : null, big = shape(now), small = from.shape.get(now.dataset.u);
+    const old = oldNow && from.shape.get(oldNow.dataset.u), place = oldNow && list.querySelector(`[data-u="${oldNow.dataset.u}"]`);
+    if (oldNow) {
+      const end = place ? shape(place) : small || old, up = clip.top - end.h - 2;
+      const far = old.top - big.top > clip.height * .4 && end.top < clip.top; // (it was held at the bottom: it shrinks and fades there)
+      const to = far ? old.top : Math.max(end.top, up), dim = far ? 0 : place ? +getComputedStyle(place).opacity : .5;
+      const layer = el("div", { class: "pl-ghosts", "aria-hidden": "true", style: `left:${clip.left - box.left - panel.clientLeft}px;top:${clip.top - box.top - panel.clientTop}px;width:${clip.width}px;height:${clip.height}px` });
+      oldNow.removeAttribute("data-u"); oldNow.style.top = old.top - clip.top + "px"; layer.append(oldNow); panel.append(layer);
+      morph(oldNow, old, old, end, 0, to - old.top, dim);
+      setTimeout(() => layer.remove(), o.duration);
+      if (place) place.animate([{ opacity: 0 }, { opacity: 0 }], o);
+    }
+    if (small && small.top < clip.bottom && small.top > clip.top - small.h && !(old && small.top < old.top && old.top - big.top < 4)) morph(now, big, small, big, small.top - big.top, 0, 1);
+    else if (small && small.top >= clip.bottom) morph(now, big, small, big, clip.bottom - big.top, 0, 1); // (from below what shows)
+    else if (!from.now || oldNow) now.animate([{ opacity: 0 }, { opacity: 1 }], o);
+    for (const n of list.querySelectorAll("[data-u]")) { // the rest close up
+      if (n === now || n === place) continue;
+      const a = was.get(n.dataset.u), b = n.getBoundingClientRect().top;
+      if (a === undefined || Math.abs(a - b) <= 1) continue;
+      n.animate(Math.abs(a - b) > clip.height * .6 ? [{ opacity: 0 }, { opacity: getComputedStyle(n).opacity }] : [{ transform: `translateY(${a - b}px)` }, { transform: "none" }], o);
     }
   }
   /* another track plays (Q, R, S). Nothing grows or flies: the old one fades out where it was, the pressed row fades out
