@@ -19,7 +19,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 let threads = [], meta = {}, extra = {}, shown = [], rendered = 0, query = "";
-const HOME = location.pathname + (/[?&]pl=[A-O]\b/.test(location.search) ? location.search : ""); // (the test versions of the playlist, ?pl=A to O, stay in the address; see playlist.js)
+const HOME = location.pathname + (/[?&]pl=[A-P]\b/.test(location.search) ? location.search : ""); // (the test versions of the playlist, ?pl=A to P, stay in the address; see playlist.js)
 let playing = null; // playing = {thread, index}
 
 /* ---------- data helpers ---------- */
@@ -1135,7 +1135,7 @@ function trackRow(t, tr, i, hits) {
   const chip = img(x.thumb, "chip"); chip.addEventListener("click", () => play(t, i)); chip.style.cursor = "pointer"; // (the thumbnail plays it too)
   const wholeRow = (view === "threads" || view === "tagged" || view === "tag") && !phone(); // Threads, Archive, a tag's page (computer): anywhere on the row plays it (not its buttons, links or tags)
   return el("li", { class: ["track", x.dead && "dead", hits && hits.has(i) && "hit", wholeRow && "row-plays"].filter(Boolean).join(" "), "data-k": `${t.id}:${i}`,
-    onclick: wholeRow ? (e) => { if (e.target.closest("button, a, input, .tag, .chip, .edit-wrap, form")) return; play(t, i); } : null },
+    onclick: wholeRow ? (e) => { if (e.target.closest("button, a, input, .tag, .chip, .edit-wrap, .row-links, form")) return; play(t, i); } : null },
     chip,
     el("button", { class: "play", onclick: () => play(t, i), "aria-label": `Play ${x.title}` },
       el("span", { class: "tr-title" }, el("span", { class: "tt" }, x.title), (view === "tag" || view === "tagged" || view === "threads") && lenOf(tr) ? el("span", { class: "tr-len" }, fmtTime(lenOf(tr))) : null),

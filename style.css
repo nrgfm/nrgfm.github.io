@@ -2003,3 +2003,7 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
   .tr-title, body[data-view="threads"] .tr-title { font-size: 14px; font-weight: 200; } /* (the tracks under them: Thin) */
   #threads .tag { font-size: 11px; }
 }
+
+/* the room around Edit / Youtube at the end of a track's box (its full height, to its right edge): a press that just
+   misses them doesn't play the track. Looks the same */
+@media (min-width: 641px) { .track.row-plays .row-links { align-self: stretch; margin: -6px -8px -6px -12px; padding: 6px 8px 6px 12px; cursor: default; } }
