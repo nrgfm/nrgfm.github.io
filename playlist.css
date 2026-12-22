@@ -153,3 +153,32 @@ body.pl-playlist .row-links { align-items: baseline; }
 .pl-G .pl-row .pl-words .pl-word { padding: 5px 8px 8px; }
 .pl-G .pl-row .pl-acts { z-index: 1; }
 .pl-G .pl-row.small .pl-acts .pl-word { padding: 5px 0; }
+
+/* H to N: G without the column of numbers at the left. The grip at the right end (J: on the thumbnail) */
+.pl-G .pl-row > .pl-grip { position: absolute; right: 0; top: 0; bottom: 0; width: 38px; height: auto; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; z-index: 1; background: linear-gradient(90deg, transparent, var(--surface) 35%); pointer-events: none; }
+.pl-G .pl-row:hover > .pl-grip { pointer-events: auto; background: linear-gradient(90deg, transparent, var(--surface) 35%); }
+.pl-G .pl-row.drag > .pl-grip { opacity: 1; background: linear-gradient(90deg, transparent, var(--surface-2) 35%); }
+/* H: the number at the right end, the grip in its place */
+.pl-nr { flex: none; width: 20px; display: grid; justify-items: end; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; transition: opacity .18s ease; }
+.pl-row.played .pl-nr { opacity: .42; }
+.pl-row.next:not(.gone):hover .pl-nr { opacity: 0; }
+.pl-G .pl-row > .pl-grip { place-items: center end; padding-right: 6px; box-sizing: border-box; }
+.pl-H .pl-row.small .pl-acts { padding-right: 0; }
+/* J: the number on the thumbnail */
+.pl-nth { position: absolute; left: 0; bottom: 0; min-width: 15px; padding: 0 3px; box-sizing: border-box; text-align: center; font-size: 10.5px; line-height: 15px; border-radius: 0 3px 0 2px; background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--text); font-variant-numeric: tabular-nums; }
+.pl-J .pl-ov { transition: opacity .18s ease; }
+/* K: the number before the title */
+.pl-nt { display: inline-block; min-width: 1.15em; margin-right: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* M, N: tabs */
+.pl-tabs { display: flex; align-items: baseline; justify-content: space-between; padding: 0 0 8px; flex: none; }
+.pl-N .pl-row.big + .pl-tabs { padding-top: 10px; }
+.pl-N .pl-row.big { margin-top: -6px; }
+.pl-tabset { display: inline-flex; gap: 14px; }
+.pl-tab { all: unset; cursor: pointer; font-size: 13.5px; color: var(--muted); padding-bottom: 2px; border-bottom: 1px solid transparent; }
+.pl-tab:hover { color: var(--text); }
+.pl-tab:focus-visible { outline: 2px solid var(--jade); }
+.pl-tab.on { color: var(--text); border-color: var(--jade); }
+.pl-M .pl-row.big { margin-bottom: 4px; flex: none; }
+.pl-tabbed .pl-row.played :is(.side-thumb, .browse-text) { opacity: 1; }
+.pl-none { margin: 6px; font-size: 13px; color: var(--muted); }
