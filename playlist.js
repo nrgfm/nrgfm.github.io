@@ -94,12 +94,20 @@ const PL = window.PL = (() => {
     return true;
   };
   function add(tr) {
-    if (Date.now() - lastAdd < 400) return; // (a double click adds once)
-    lastAdd = Date.now();
     load();
     const u = Math.random().toString(36).slice(2, 10);
     S.list.push({ u, id: tr.id });
     save(); reveal = u; draw();
+  }
+  function press(tr) { // the button at a track: takes it out if it's still to come, otherwise adds it
+    if (Date.now() - lastAdd < 400) return; // (a double click does only the one)
+    lastAdd = Date.now();
+    load();
+    const mine = S.list.slice(S.done + (active() ? 1 : 0)).filter((e) => e.id === tr.id), there = mine.filter((e) => !e.gone);
+    if (there.length) for (const e of there) e.gone = Date.now(); // (every time it's in there; Undo is in the list)
+    else if (mine.length) delete mine[mine.length - 1].gone; // (just taken out: back to its place)
+    else { add(tr); return; }
+    save(); draw();
   }
   function remove(u) { load(); const e = S.list[at(u)]; if (!e) return; e.gone = Date.now(); save(); draw(); }
   function undo(u) { load(); const e = S.list[at(u)]; if (!e || Date.now() - e.gone < 350) return; // (not by a double click on Remove)
@@ -169,15 +177,20 @@ const PL = window.PL = (() => {
   /* ---- the button at each track ---- */
   const svg = (d) => { const s = el("span", { class: "pl-i", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; return s; };
   const CHECK = '<path d="m3.5 8.5 3 3 6-7"/>';
-  const label = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-label", on ? "In the playlist, add once more" : "Add to playlist"); };
+  const NAMES = { off: ["+ Playlist", "Add to playlist"], on: ["✓ Playlist", "Remove from the playlist"], played: ["✓ Played", "Played, add to the playlist again"] };
+  const states = () => { // (each track's: on while it's still to come, played from when it starts)
+    const m = new Map(), k = S.done + (active() ? 1 : 0);
+    S.list.forEach((e, i) => { if (!e.gone && m.get(e.id) !== "on") m.set(e.id, i < k ? "played" : "on"); });
+    return m;
+  };
+  const label = (b, st = "off") => { b.dataset.st = st; b.setAttribute("aria-label", NAMES[st][1]); };
   function addBtn(tr) {
     if (!playable(tr)) return null;
-    const b = el("button", { type: "button", class: "linkbtn pl-add", "data-tid": tr.id, onclick: (e) => { e.stopPropagation(); add(byId.get(tr.id) || tr); } },
-      el("span", { class: "pl-off" }, "+ Playlist"), el("span", { class: "pl-on" }, "✓ Playlist")); // (both take their room, so nothing shifts)
-    label(b, waiting().has(tr.id));
+    const b = el("button", { type: "button", class: "linkbtn pl-add", "data-tid": tr.id, onclick: (e) => { e.stopPropagation(); press(byId.get(tr.id) || tr); } },
+      ...Object.keys(NAMES).map((k) => el("span", { "data-is": k }, NAMES[k][0]))); // (all take their room, so nothing shifts)
+    label(b, states().get(tr.id));
     return b;
   }
-  const waiting = () => new Set(S.list.slice(S.done).filter((e) => !e.gone).map((e) => e.id));
 
   /* ---- the panel ---- */
   const mins = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
@@ -259,8 +272,8 @@ const PL = window.PL = (() => {
   function paint(still) {
     if (ended && !active()) { load(); const k = at(ended); ended = null; if (k === S.done) { S.done++; save(); } } // (the last one played to its end, and the player went on to something else or was closed)
     rebuild();
-    const wait = waiting();
-    document.querySelectorAll(".pl-add").forEach((b) => label(b, wait.has(b.dataset.tid)));
+    const st0 = states();
+    document.querySelectorAll(".pl-add").forEach((b) => label(b, st0.get(b.dataset.tid)));
     const wide = !phone() && innerWidth >= 966, m = mode();
     document.body.classList.toggle("pl-playlist", wide && m === "playlist");
     const act = active(), rows = S.list.filter((e) => trOf(e));

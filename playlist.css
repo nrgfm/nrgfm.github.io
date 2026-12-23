@@ -9,9 +9,9 @@ body.pl-playlist .edit-btn { display: none; }
 body.pl-playlist .moved-ghost .edit-btn { display: inline; } /* (Undo after a move) */
 body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-content: center; }
 .pl-add > span { grid-area: 1 / 1; }
-.pl-add .pl-on, .pl-add.on .pl-off { visibility: hidden; }
-.pl-add.on .pl-on { visibility: visible; }
-.pl-add.on { color: var(--jade); }
+.pl-add > span { visibility: hidden; }
+.pl-add[data-st="off"] > [data-is="off"], .pl-add[data-st="on"] > [data-is="on"], .pl-add[data-st="played"] > [data-is="played"] { visibility: visible; }
+.pl-add[data-st="on"] { color: var(--jade); }
 
 /* the lock's Edit mode / Playlist mode: one button, as wide as the longer name */
 .pl-mode { display: inline-grid !important; justify-items: center; }
