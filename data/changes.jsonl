@@ -3476,3 +3476,7 @@
 {"action": "tag", "ids": ["t813005272049532_0"], "add": ["indie"], "remove": [], "ts": 1798017382}
 {"action": "tag", "ids": ["t5016868961663121_0"], "add": ["indie pop"], "remove": [], "ts": 1798017424}
 {"action": "edit", "thread": "p5016857038330980", "id": "t5016868961663121_0", "title": "The Neighbourhood - Stargazing (2020)", "url": "https://www.youtube.com/watch?v=zZM_a-MzlmM", "tags": [], "ts": 1798017433}
+{"action": "tag", "ids": ["t5016868961663121_0"], "add": ["indie pop"], "remove": [], "ts": 1798017438}
+{"action": "tag", "ids": ["t5016857038330980_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798017440, "auto": "player"}
+{"action": "edit", "thread": "p5016857038330980", "id": "t5016857038330980_0", "title": "The Sound of Arrows – My Shadow", "url": "https://www.youtube.com/watch?v=8jQsdwkasDA", "tags": [], "ts": 1798017472}
+{"action": "edit", "thread": "p5016857038330980", "id": "t5016857038330980_0", "title": "The Sound of Arrows – My Shadow (2011)", "url": "https://www.youtube.com/watch?v=8jQsdwkasDA", "tags": [], "ts": 1798017485}
