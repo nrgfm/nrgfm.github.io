@@ -3474,3 +3474,5 @@
 {"action": "edit", "thread": "p5803861862963823", "id": "t5811846792165330_0", "title": "Heaven 17 – Let Me Go (1982)", "url": "https://www.youtube.com/watch?v=1AzUjzgLkGg", "tags": [], "ts": 1797969251}
 {"action": "edit", "thread": "p5803861862963823", "id": "t5811846792165330_0", "title": "Heaven 17 – Let Me Go (1982)", "url": "https://www.youtube.com/watch?v=1AzUjzgLkGg", "tags": ["eclectic 80s"], "ts": 1797969455}
 {"action": "tag", "ids": ["t813005272049532_0"], "add": ["indie"], "remove": [], "ts": 1798017382}
+{"action": "tag", "ids": ["t5016868961663121_0"], "add": ["indie pop"], "remove": [], "ts": 1798017424}
+{"action": "edit", "thread": "p5016857038330980", "id": "t5016868961663121_0", "title": "The Neighbourhood - Stargazing (2020)", "url": "https://www.youtube.com/watch?v=zZM_a-MzlmM", "tags": [], "ts": 1798017433}
