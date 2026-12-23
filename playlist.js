@@ -208,6 +208,7 @@ const PL = window.PL = (() => {
           if (e.gone || ev.target.closest("button, .pl-words") || Date.now() - dropped < 250) return;
           if (ev.target.closest(".pl-th")) press(); else if (now) toNow(); },
         onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget && !e.gone) { ev.preventDefault(); press(); } } },
+      now ? el("span", { class: "pl-bg" }) : null,
       el("span", { class: "pl-th" }, img(x.thumb, "side-thumb"), no ? el("span", { class: "pl-nth" }, String(no)) : st === "played" && !e.gone ? el("span", { class: "pl-nth" }, svg(CHECK)) : null),
       el("span", { class: "browse-text" }, el("span", { class: "side-name" }, x.title), el("span", { class: "browse-date pl-sub" }, sub), now ? el("span", { class: "pl-prog" }, el("i", {})) : null));
   }
@@ -374,51 +375,49 @@ const PL = window.PL = (() => {
     }
   }
   /* another track plays: the new one grows on its way up, and the old one shrinks as it goes up and out, both at
-     the same pace, so the one seems to push the other away */
+     the same pace, so the one seems to push the other away. The rows themselves move, from how they were to how they are,
+     and only by transform and opacity: nothing is swapped or redrawn at the end, so they come to rest without a jump */
   const GROW = 520, SLIDE = 220;
-  const shape = (n) => { const b = n.getBoundingClientRect(), p = (q) => { const c = n.querySelector(q).getBoundingClientRect(); return { x: c.left - b.left, y: c.top - b.top, w: c.width }; }; return { top: b.top, h: b.height, pic: p(".pl-th"), text: p(".browse-text") }; };
-  function settle1(n, place, own, o) { // on its way the old one comes to look like its small row: greyed out, ticked off, only its length under the title
-    const to = (q, k) => getComputedStyle(place.querySelector(q))[k], f = { ...o, easing: "ease", fill: "both" };
-    const text = n.querySelector(".browse-text"), name = n.querySelector(".side-name"), sub = n.querySelector(".pl-sub"), tick = place.querySelector(".pl-nth"), small = place.querySelector(".pl-len");
-    n.querySelector(".side-thumb").animate([{ opacity: 1 }, { opacity: to(".side-thumb", "opacity") }], f);
-    text.animate([{ opacity: 1 }, { opacity: to(".browse-text", "opacity") }], f);
-    name.animate([{ color: getComputedStyle(name).color }, { color: to(".side-name", "color") }], f);
-    n.animate([{ backgroundColor: getComputedStyle(n).backgroundColor }, { backgroundColor: "transparent" }], f);
-    if (tick) { const b = tick.cloneNode(true), k = own.pic.w / shape(place).pic.w; b.style.transformOrigin = "0 100%"; b.style.transform = `scale(${k})`; n.querySelector(".pl-th").append(b); b.animate([{ opacity: 0 }, { opacity: to(".pl-nth", "opacity") }], f); } // (as big as in the row once the picture has shrunk)
-    text.style.alignSelf = "flex-start"; text.style.marginTop = own.text.y - parseFloat(getComputedStyle(n).paddingTop) + "px";
-    sub.animate([{ opacity: 1 }, { opacity: 0, offset: .35 }, { opacity: 0, offset: .5 }, { opacity: 1 }], f);
-    setTimeout(() => { name.style.cssText = "display:block;white-space:nowrap"; if (small) sub.textContent = small.textContent; }, GROW * .42);
+  const shape = (n) => { const b = n.getBoundingClientRect(), p = (q) => { const m = n.querySelector(q); if (!m) return null; const c = m.getBoundingClientRect(); return { x: c.left - b.left, y: c.top - b.top, w: c.width, h: c.height }; }; return { top: b.top, h: b.height, pic: p(".pl-th"), text: p(".browse-text"), name: p(".side-name") }; };
+  function morph(n, own, a, b, y0, y1, o) { // (own: its real shape; a, b: the shapes it goes between; y0, y1: how far from its place)
+    const pic = (s) => ({ transform: `translate(${s.pic.x - own.pic.x}px, ${s.pic.y - own.pic.y}px) scale(${s.pic.w / own.pic.w})` }), text = (s) => ({ transform: `translate(${s.text.x - own.text.x}px, ${s.text.y - own.text.y}px)` });
+    n.animate([{ transform: `translateY(${y0}px)` }, { transform: `translateY(${y1}px)` }], o);
+    n.querySelector(".pl-th").animate([pic(a), pic(b)], o);
+    n.querySelector(".browse-text").animate([text(a), text(b)], o);
+    const bg = n.querySelector(".pl-bg"); if (bg) bg.animate([{ transform: `scaleY(${a.h / own.h})` }, { transform: `scaleY(${b.h / own.h})` }], o);
   }
   function grow(list, was, from) {
     const now = list.querySelector(".pl-row.now"); if (!now) return;
-    const way = { duration: GROW, easing: "cubic-bezier(.35, 0, .15, 1)", fill: "backwards" }, o = way, clip = from.clip, box = panel.getBoundingClientRect();
-    const morph = (n, own, a, b, y0, y1, fade) => {
-      const o = own === a ? { ...way, fill: "both" } : way; // (the old one stays where it ended, till it has faded into its row)
-      // (own: its real shape; a, b: the shapes it goes between; y0, y1: how far from its place)
-      const pic = (s) => ({ transform: `translate(${s.pic.x - own.pic.x}px, ${s.pic.y - own.pic.y}px) scale(${s.pic.w / own.pic.w})` }), text = (s) => ({ transform: `translate(${s.text.x - own.text.x}px, ${s.text.y - own.text.y}px)` });
-      const row = (s, y) => ({ transform: `translateY(${y}px)`, clipPath: `inset(-2px -2px ${Math.max(-2, own.h - s.h)}px -2px round 6px)` });
-      n.animate([{ ...row(a, y0), opacity: 1 }, { ...row(b, y1), opacity: fade }], o);
-      const p = n.querySelector(".pl-th"); p.style.transformOrigin = "0 0"; p.animate([pic(a), pic(b)], o);
-      n.querySelector(".browse-text").animate([text(a), text(b)], o);
-      for (const bar of n.querySelectorAll(own === a ? ".pl-prog" : ".pl-prog, .pl-sub")) bar.animate(own === a ? [{ opacity: 1 }, { opacity: 0, offset: .5 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], o);
-    };
-    const oldNow = from.now && from.now.dataset.u !== now.dataset.u ? from.now : null, big = shape(now), small = from.shape.get(now.dataset.u);
-    const old = oldNow && from.shape.get(oldNow.dataset.u), place = oldNow && list.querySelector(`[data-u="${oldNow.dataset.u}"]`);
-    if (oldNow) {
-      const end = place ? shape(place) : small || old, up = clip.top - end.h - 2;
-      const far = old.top - big.top > clip.height * .4 && end.top < clip.top; // (it was held at the bottom: it shrinks and fades there)
-      const to = far ? old.top : Math.max(end.top, up), dim = far ? 0 : place ? +getComputedStyle(place).opacity : .5;
+    const o = { duration: GROW, easing: "cubic-bezier(.35, 0, .15, 1)", fill: "both" }, soft = { duration: GROW, easing: "ease", fill: "both" }, clip = from.clip;
+    const gone = [{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0 }], comes = [{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }];
+    const oldNow = from.now && from.now.dataset.u !== now.dataset.u ? from.now.cloneNode(true) : null, big = shape(now), small = from.shape.get(now.dataset.u);
+    const old = oldNow && from.shape.get(oldNow.dataset.u), place = oldNow && list.querySelector(`[data-u="${oldNow.dataset.u}"]`), end = place && shape(place);
+    if (oldNow && place && end.top + end.h > clip.top && end.top < clip.bottom) { // its place is in sight: the row there comes from where it was
+      const bg = el("span", { class: "pl-bg", style: `height:${old.h}px` }), text = place.querySelector(".browse-text"), before = oldNow.querySelector(".browse-text"), wraps = old.name.h > end.name.h + 2;
+      place.prepend(bg); place.classList.add("moving");
+      before.className = "browse-text pl-before"; before.style.width = old.text.w + "px"; // (its old text lies over the new one and fades: the time, the bar, and a title on two lines)
+      if (!wraps) before.querySelector(".side-name").style.visibility = "hidden"; else place.querySelector(".side-name").animate(comes, o);
+      text.append(before); before.animate(gone, o); place.querySelector(".pl-sub").animate(comes, o);
+      morph(place, end, old, end, old.top - end.top, 0, o);
+      bg.animate([{ transform: "none" }, { transform: `scaleY(${end.h / old.h})` }], o); bg.animate([{ opacity: 1 }, { opacity: 0 }], soft);
+      const th = place.querySelector(".side-thumb"), badge = place.querySelector(".pl-nth");
+      th.animate([{ opacity: 1, offset: 0 }], { ...soft, fill: "backwards" }); text.animate([{ opacity: 1, offset: 0 }], { ...soft, fill: "backwards" });
+      if (badge) badge.animate([{ opacity: 0, offset: 0 }], { ...soft, fill: "backwards" });
+      setTimeout(() => { bg.remove(); before.remove(); }, GROW + 200); // (long invisible by then)
+    } else if (oldNow) { // its place is out of sight: what it looked like goes there, or fades where it was held at the bottom
+      const to = end || small || old, far = old.top - big.top > clip.height * .4, box = panel.getBoundingClientRect();
       const layer = el("div", { class: "pl-ghosts", "aria-hidden": "true", style: `left:${clip.left - box.left - panel.clientLeft}px;top:${clip.top - box.top - panel.clientTop}px;width:${clip.width}px;height:${clip.height}px` });
       oldNow.removeAttribute("data-u"); oldNow.style.top = old.top - clip.top + "px"; layer.append(oldNow); panel.append(layer);
-      morph(oldNow, old, old, end, 0, to - old.top, dim);
-      if (place && !far) settle1(oldNow, place, old, o);
-      setTimeout(() => layer.remove(), GROW);
-      if (place) place.animate([{ opacity: 0 }, { opacity: 0 }], o);
+      morph(oldNow, old, old, to, 0, far ? 0 : clip.top - to.h - 2 - old.top, o);
+      oldNow.animate([{ opacity: 1 }, { opacity: far ? 0 : .42 }], soft);
+      oldNow.querySelectorAll(".pl-sub, .pl-prog").forEach((n) => n.animate(gone, o));
+      setTimeout(() => layer.remove(), GROW + 200);
     }
-    if (small && small.top < clip.bottom && small.top > clip.top - small.h && !(old && small.top < old.top && old.top - big.top < 4)) morph(now, big, small, big, small.top - big.top, 0, 1);
-    else if (small && small.top >= clip.bottom) morph(now, big, small, big, clip.bottom - big.top, 0, 1); // (from below what shows)
+    if (small && small.top < clip.bottom && small.top > clip.top - small.h && !(old && small.top < old.top && old.top - big.top < 4)) up(small.top);
+    else if (small && small.top >= clip.bottom) up(clip.bottom); // (from below what shows)
     else if (!from.now || oldNow) now.animate([{ opacity: 0 }, { opacity: 1 }], o);
-    slide(list, was, [now, place], o); // (the rest close up)
+    function up(y) { morph(now, big, small, big, y - big.top, 0, o); now.querySelectorAll(".pl-sub, .pl-prog").forEach((n) => n.animate(comes, o)); }
+    slide(list, was, [now, place], { ...o, fill: "backwards" }); // (the rest close up)
   }
   let real = {}; // (the time and length shown last: the length the player gives is a second off from the one in the list now and then)
   function time(t, dur) { // (how far the one playing is)

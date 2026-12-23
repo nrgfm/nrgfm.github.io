@@ -20,7 +20,7 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 
 /* the panel */
 .pl-panel { gap: 0; }
-.pl-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 0 6px; font-size: 13.5px; }
+.pl-head { display: flex; align-items: baseline; justify-content: space-between; box-sizing: border-box; height: 26px; flex: none; padding: 0; font-size: 13.5px; }
 .pl-head b { font-weight: 600; color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
 .pl-sum { font-size: 12px; color: var(--muted); }
 .pl-list { display: flex; flex-direction: column; gap: 2px; margin: 0 -6px; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
@@ -44,7 +44,9 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-nth { position: absolute; left: 0; bottom: 0; min-width: 15px; padding: 0 3px; box-sizing: border-box; text-align: center; font-size: 10.5px; line-height: 15px; border-radius: 0 3px 0 2px; background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--text); font-variant-numeric: tabular-nums; }
 .pl-i { display: grid; }
 .pl-nth svg { width: 11px; height: 15px; display: block; }
-.pl-sub { display: flex; gap: 12px; min-height: 1.3em; }
+.pl-sub { display: flex; gap: 12px; min-height: 17px; }
+.pl-row .browse-text .side-name { line-height: 18px; } /* (whole pixels all the way down: otherwise rows shift a hair when they come to rest) */
+.pl-row .browse-text .browse-date { line-height: 17px; }
 .pl-row.played :is(.side-thumb, .browse-text) { opacity: .42; transition: opacity .18s ease; }
 :where(.pl-list:not(.sliding)) .pl-row.played:is(:hover, .hov) :is(.side-thumb, .browse-text) { opacity: .7; transition-duration: .05s; }
 .pl-row.played .pl-nth { opacity: .75; }
@@ -64,10 +66,16 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-move { cursor: grab; touch-action: none; }
 
 /* the one playing: big, and held at the top or bottom while the list scrolls past it */
-.pl-row.now, .pl-row.now:is(:hover, .hov) { background: var(--surface-2); }
-.pl-row.now { padding: 7px 6px; cursor: pointer; position: sticky; top: 0; bottom: 0; z-index: 3; box-shadow: 0 0 0 2px var(--bg); }
+.pl-row.now, .pl-row.now:is(:hover, .hov) { background: none; }
+.pl-bg { position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-sm); background: var(--surface-2); box-shadow: 0 0 0 2px var(--bg); transform-origin: 0 0; pointer-events: none; } /* (its box, on its own: it grows without the rest being drawn again) */
+.pl-row.moving { isolation: isolate; }
+.pl-row.moving .pl-bg { bottom: auto; }
+.pl-th { transform-origin: 0 0; }
+:is(.pl-row.now, .pl-row.moving) :is(.pl-bg, .pl-th, .browse-text) { will-change: transform; } /* (kept as they are after the move, so nothing shifts when it ends) */
+.pl-panel .pl-before { position: absolute; left: 0; top: 0; }
+.pl-row.now { padding: 7px 6px; cursor: pointer; position: sticky; top: 0; bottom: 0; z-index: 3; }
 .pl-row.now .side-thumb { width: 54px; height: 54px; }
-.pl-panel .pl-row.now .side-name { color: var(--text); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pl-panel :is(.pl-row.now, .pl-row .pl-before) .side-name { color: var(--text); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .pl-prog { height: 3px; margin-top: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .pl-prog i { display: block; height: 100%; width: 0; background: var(--seek, var(--jade)); }
 .pl-row .pl-th .pl-flash { position: absolute; inset: 0; display: grid; place-items: center; overflow: visible; pointer-events: none; opacity: 0; } /* the pause or play sign after a press on the picture */
@@ -85,7 +93,6 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 /* dragging */
 .pl-panel.dragging, .pl-panel.dragging * { cursor: grabbing !important; user-select: none; }
 .pl-panel.dragging .pl-row:not(.drag) { transition: transform .16s ease; background: none; }
-.pl-panel.dragging .pl-row.now { background: var(--surface-2); }
 .pl-row.drag { z-index: 2; background: var(--surface-2); box-shadow: 0 6px 16px rgba(0, 0, 0, .45); }
 .pl-row.drag .pl-move { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .pl-row, .pl-row * { transition: none !important; } }
