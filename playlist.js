@@ -118,7 +118,7 @@ const PL = window.PL = (() => {
     const [e] = S.list.splice(k, 1);
     if (k < S.done) S.done--;
     S.list.splice(S.done + (active() ? 1 : 0), 0, e);
-    save(); draw();
+    moved = true; save(); draw();
   }
   function moveBefore(u, before) { // dropped somewhere else in what comes
     load();
@@ -267,7 +267,51 @@ const PL = window.PL = (() => {
 
   function draw(still) {
     if (drag) return;
-    unfold(); paint(still); fold();
+    unfold(); paint(still); fold(); hover();
+  }
+  /* The rows are made anew each time, and the browser only notices after a moment that the pointer is on one: until then
+     that row is told (.hov), or its length would flash where the words are. While rows fly past, none of them reacts */
+  let at0 = null, moved = false, still0 = 0; // (at0: where the pointer is; moved: a row was sent somewhere else; still0: when the rows lie still again)
+  document.addEventListener("pointermove", (e) => { at0 = e.pointerType === "mouse" ? [e.clientX, e.clientY] : null; panel.querySelectorAll(".hov").forEach((n) => n.classList.remove("hov")); }, true);
+  document.documentElement.addEventListener("mouseleave", () => { at0 = null; });
+  function hover() {
+    const l = listOf(), wait = still0 - Date.now(); if (!l || panel.hidden) return;
+    if (wait > 0) { l.classList.add("sliding"); setTimeout(() => l.classList.remove("sliding"), wait); return; }
+    const n = at0 && document.elementFromPoint(...at0), row = n && n.closest(".pl-row"); if (!row || !l.contains(row)) return;
+    l.classList.add("fresh"); row.classList.add("hov");
+    requestAnimationFrame(() => requestAnimationFrame(() => l.classList.remove("fresh")));
+    setTimeout(() => row.classList.remove("hov"), 400);
+  }
+  /* What a row looks like changes softly: greyed out and ticked off once it has shrunk to its place, back again once it
+     has landed in what comes, crossed out and back */
+  let shown = new Map(); const fading = new Map(); // (each row's state on screen; the changes going on: {from, to} in ms)
+  const FADE = 320;
+  function looks(states) { // the rows about to change, as they are now
+    const out = new Map(), t = Date.now();
+    for (const [u, f] of fading) if (f.to <= t) fading.delete(u);
+    for (const n of panel.querySelectorAll(".pl-list [data-u]")) {
+      const u = n.dataset.u, a = shown.get(u), b = states.get(u); if (!a || !b || (a === b && !fading.has(u))) continue;
+      const pic = getComputedStyle(n.querySelector(".side-thumb")), text = getComputedStyle(n.querySelector(".browse-text")), name = getComputedStyle(n.querySelector(".side-name"));
+      out.set(u, { a, b, pic: pic.opacity, filter: pic.filter, text: text.opacity, color: name.color, line: name.textDecorationLine !== "none", badge: n.querySelector(".pl-nth:not(.off)") });
+    }
+    return out;
+  }
+  function fade(list, from, flying) { // (offset 0: from how it was, to how it is now)
+    const t = Date.now();
+    for (const [u, f] of from) {
+      const n = list.querySelector(`[data-u="${u}"]`); if (!n) continue;
+      if (f.a !== f.b) { const wait = f.a === "now" && f.b === "played" && flying ? GROW + 60 : f.a === "played" && f.b === "next" ? SLIDE : 0; fading.set(u, { from: t + wait, to: t + wait + FADE }); }
+      const w = fading.get(u), o = { delay: Math.max(0, w.from - t), duration: Math.min(FADE, w.to - t), easing: "ease", fill: "backwards" };
+      const name = n.querySelector(".side-name"), th = n.querySelector(".pl-th"), badge = th.querySelector(".pl-nth"), line = getComputedStyle(name).textDecorationLine !== "none";
+      n.querySelector(".side-thumb").animate([{ opacity: f.pic, filter: f.filter, offset: 0 }], o);
+      n.querySelector(".browse-text").animate([{ opacity: f.text, offset: 0 }], o);
+      name.animate([{ color: f.color, offset: 0 }], o);
+      if (line && !f.line) name.animate([{ textDecorationColor: "transparent", offset: 0 }], o);
+      if (!line && f.line) name.animate([{ textDecorationLine: "line-through", textDecorationColor: f.color }, { textDecorationLine: "line-through", textDecorationColor: "transparent" }], o);
+      if (f.a.includes("gone") !== f.b.includes("gone")) n.querySelector(".pl-sub").animate([{ opacity: 0, offset: 0 }], o);
+      if (badge) badge.animate([{ opacity: 0, offset: 0 }], o);
+      if (f.badge) { const b = f.badge; b.classList.add("off"); if (f.a.startsWith("played")) b.style.opacity = .75; th.append(b); b.animate([{}, { opacity: 0 }], { ...o, fill: "both" }).onfinish = () => b.remove(); }
+    }
   }
   function paint(still) {
     if (ended && !active()) { load(); const k = at(ended); ended = null; if (k === S.done) { S.done++; save(); } } // (the last one played to its end, and the player went on to something else or was closed)
@@ -285,6 +329,8 @@ const PL = window.PL = (() => {
     const st = (e) => { const k = S.list.indexOf(e); return k < S.done ? "played" : k === S.done && act ? "now" : "next"; };
     const coming = rows.filter((e) => st(e) === "next" && !e.gone);
     let no = 0;
+    const states1 = new Map(rows.map((e) => [e.u, st(e) + (e.gone ? " gone" : "")])), soft = !panel.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const before = soft ? looks(states1) : new Map(); shown = states1;
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }));
     panel.replaceChildren(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
       coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · ` : cleared ? "Playlist cleared · " : "",
@@ -299,6 +345,8 @@ const PL = window.PL = (() => {
     list.scrollTop = y;
     swap();
     time(lastTime, expectDur);
+    fade(list, before, !!leaving);
+    const sent = moved; moved = false;
     const r = reveal, over = list.getBoundingClientRect(); reveal = null;
     if (r === "first") { // (the page just opened, or the playlist came back: past what has been played)
       const n = list.querySelector(".pl-row.next:not(.gone)");
@@ -312,7 +360,8 @@ const PL = window.PL = (() => {
       return;
     }
     if (!was.size || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (leaving) grow(list, was, leaving); else slide(list, was, null, { duration: 220, easing: "ease-out" });
+    if (leaving || sent) still0 = Date.now() + (leaving ? GROW : SLIDE);
+    if (leaving) grow(list, was, leaving); else slide(list, was, null, { duration: SLIDE, easing: "ease-out" });
   }
   function slide(list, was, not, o) { // the rows slide to their new places
     for (const n of list.querySelectorAll("[data-u]")) {
@@ -324,11 +373,14 @@ const PL = window.PL = (() => {
   }
   /* another track plays: the new one grows on its way up, and the old one shrinks as it goes up and out, both at
      the same pace, so the one seems to push the other away */
+  const GROW = 520, SLIDE = 220;
   const shape = (n) => { const b = n.getBoundingClientRect(), p = (q) => { const c = n.querySelector(q).getBoundingClientRect(); return { x: c.left - b.left, y: c.top - b.top, w: c.width }; }; return { top: b.top, h: b.height, pic: p(".pl-th"), text: p(".browse-text") }; };
   function grow(list, was, from) {
     const now = list.querySelector(".pl-row.now"); if (!now) return;
-    const o = { duration: 520, easing: "cubic-bezier(.35, 0, .15, 1)", fill: "backwards" }, clip = from.clip, box = panel.getBoundingClientRect();
-    const morph = (n, own, a, b, y0, y1, fade) => { // (own: its real shape; a, b: the shapes it goes between; y0, y1: how far from its place)
+    const way = { duration: GROW, easing: "cubic-bezier(.35, 0, .15, 1)", fill: "backwards" }, o = way, clip = from.clip, box = panel.getBoundingClientRect();
+    const morph = (n, own, a, b, y0, y1, fade) => {
+      const o = own === a ? { ...way, fill: "both" } : way; // (the old one stays where it ended, till it has faded into its row)
+      // (own: its real shape; a, b: the shapes it goes between; y0, y1: how far from its place)
       const pic = (s) => ({ transform: `translate(${s.pic.x - own.pic.x}px, ${s.pic.y - own.pic.y}px) scale(${s.pic.w / own.pic.w})` }), text = (s) => ({ transform: `translate(${s.text.x - own.text.x}px, ${s.text.y - own.text.y}px)` });
       const row = (s, y) => ({ transform: `translateY(${y}px)`, clipPath: `inset(-2px -2px ${Math.max(-2, own.h - s.h)}px -2px round 6px)` });
       n.animate([{ ...row(a, y0), opacity: 1 }, { ...row(b, y1), opacity: fade }], o);
@@ -345,7 +397,8 @@ const PL = window.PL = (() => {
       const layer = el("div", { class: "pl-ghosts", "aria-hidden": "true", style: `left:${clip.left - box.left - panel.clientLeft}px;top:${clip.top - box.top - panel.clientTop}px;width:${clip.width}px;height:${clip.height}px` });
       oldNow.removeAttribute("data-u"); oldNow.style.top = old.top - clip.top + "px"; layer.append(oldNow); panel.append(layer);
       morph(oldNow, old, old, end, 0, to - old.top, dim);
-      setTimeout(() => layer.remove(), o.duration);
+      layer.animate([{ opacity: 1 }, { opacity: 0 }], { delay: GROW, duration: 160, fill: "both" }); // (into the small row under it)
+      setTimeout(() => layer.remove(), GROW + 160);
       if (place) place.animate([{ opacity: 0 }, { opacity: 0 }], o);
     }
     if (small && small.top < clip.bottom && small.top > clip.top - small.h && !(old && small.top < old.top && old.top - big.top < 4)) morph(now, big, small, big, small.top - big.top, 0, 1);
