@@ -276,23 +276,23 @@ const PL = window.PL = (() => {
   document.documentElement.addEventListener("mouseleave", () => { at0 = null; });
   function hover() {
     const l = listOf(), wait = still0 - Date.now(); if (!l || panel.hidden) return;
-    if (wait > 0) { l.classList.add("sliding"); setTimeout(() => l.classList.remove("sliding"), wait); return; }
+    if (wait > 0) { l.classList.add("sliding"); setTimeout(() => l.classList.remove("sliding"), wait + 120); return; }
     const n = at0 && document.elementFromPoint(...at0), row = n && n.closest(".pl-row"); if (!row || !l.contains(row)) return;
     l.classList.add("fresh"); row.classList.add("hov");
     requestAnimationFrame(() => requestAnimationFrame(() => l.classList.remove("fresh")));
     setTimeout(() => row.classList.remove("hov"), 400);
   }
-  /* What a row looks like changes softly: greyed out and ticked off once it has shrunk to its place, back again once it
-     has landed in what comes, crossed out and back */
-  let shown = new Map(); const fading = new Map(); // (each row's state on screen; the changes going on: {from, to} in ms)
-  const FADE = 320;
+  /* What a row looks like changes softly: greyed out and ticked off while it shrinks to its place (grow), back again on
+     its way to what comes, crossed out and back */
+  let shown = new Map(); const fading = new Map(); // (each row's state on screen; the changes going on: when they end)
+  const FADE = 280;
   function looks(states) { // the rows about to change, as they are now
     const out = new Map(), t = Date.now();
-    for (const [u, f] of fading) if (f.to <= t) fading.delete(u);
+    for (const [u, end] of fading) if (end <= t) fading.delete(u);
     for (const n of panel.querySelectorAll(".pl-list [data-u]")) {
       const u = n.dataset.u, a = shown.get(u), b = states.get(u); if (!a || !b || (a === b && !fading.has(u))) continue;
       const pic = getComputedStyle(n.querySelector(".side-thumb")), text = getComputedStyle(n.querySelector(".browse-text")), name = getComputedStyle(n.querySelector(".side-name"));
-      out.set(u, { a, b, pic: pic.opacity, filter: pic.filter, text: text.opacity, color: name.color, line: name.textDecorationLine !== "none", badge: n.querySelector(".pl-nth:not(.off)") });
+      out.set(u, { a, b, bg: getComputedStyle(n).backgroundColor, pic: pic.opacity, filter: pic.filter, text: text.opacity, color: name.color, line: name.textDecorationLine !== "none", badge: n.querySelector(".pl-nth:not(.off)") });
     }
     return out;
   }
@@ -300,8 +300,10 @@ const PL = window.PL = (() => {
     const t = Date.now();
     for (const [u, f] of from) {
       const n = list.querySelector(`[data-u="${u}"]`); if (!n) continue;
-      if (f.a !== f.b) { const wait = f.a === "now" && f.b === "played" && flying ? GROW + 60 : f.a === "played" && f.b === "next" ? SLIDE : 0; fading.set(u, { from: t + wait, to: t + wait + FADE }); }
-      const w = fading.get(u), o = { delay: Math.max(0, w.from - t), duration: Math.min(FADE, w.to - t), easing: "ease", fill: "backwards" };
+      if (flying && f.a === "now") continue; // (it fades on its way there)
+      if (f.a !== f.b) fading.set(u, t + FADE);
+      const o = { duration: Math.max(1, fading.get(u) - t), easing: "ease", fill: "backwards" };
+      if (f.a !== f.b && f.bg !== "rgba(0, 0, 0, 0)" && f.b === "next" && f.a === "played") n.animate([{ backgroundColor: f.bg, offset: 0 }], { ...o, duration: SLIDE }); // (the pointer was on it: it leaves that behind)
       const name = n.querySelector(".side-name"), th = n.querySelector(".pl-th"), badge = th.querySelector(".pl-nth"), line = getComputedStyle(name).textDecorationLine !== "none";
       n.querySelector(".side-thumb").animate([{ opacity: f.pic, filter: f.filter, offset: 0 }], o);
       n.querySelector(".browse-text").animate([{ opacity: f.text, offset: 0 }], o);
@@ -344,7 +346,7 @@ const PL = window.PL = (() => {
     }
     list.scrollTop = y;
     swap();
-    time(lastTime, expectDur);
+    if (cur && real.u === cur.u && real.dur > 0) time(real.t, real.dur); else time(lastTime, expectDur); // (as it was shown last)
     fade(list, before, !!leaving);
     const sent = moved; moved = false;
     const r = reveal, over = list.getBoundingClientRect(); reveal = null;
@@ -375,6 +377,18 @@ const PL = window.PL = (() => {
      the same pace, so the one seems to push the other away */
   const GROW = 520, SLIDE = 220;
   const shape = (n) => { const b = n.getBoundingClientRect(), p = (q) => { const c = n.querySelector(q).getBoundingClientRect(); return { x: c.left - b.left, y: c.top - b.top, w: c.width }; }; return { top: b.top, h: b.height, pic: p(".pl-th"), text: p(".browse-text") }; };
+  function settle1(n, place, own, o) { // on its way the old one comes to look like its small row: greyed out, ticked off, only its length under the title
+    const to = (q, k) => getComputedStyle(place.querySelector(q))[k], f = { ...o, easing: "ease", fill: "both" };
+    const text = n.querySelector(".browse-text"), name = n.querySelector(".side-name"), sub = n.querySelector(".pl-sub"), tick = place.querySelector(".pl-nth"), small = place.querySelector(".pl-len");
+    n.querySelector(".side-thumb").animate([{ opacity: 1 }, { opacity: to(".side-thumb", "opacity") }], f);
+    text.animate([{ opacity: 1 }, { opacity: to(".browse-text", "opacity") }], f);
+    name.animate([{ color: getComputedStyle(name).color }, { color: to(".side-name", "color") }], f);
+    n.animate([{ backgroundColor: getComputedStyle(n).backgroundColor }, { backgroundColor: "transparent" }], f);
+    if (tick) { const b = tick.cloneNode(true), k = own.pic.w / shape(place).pic.w; b.style.transformOrigin = "0 100%"; b.style.transform = `scale(${k})`; n.querySelector(".pl-th").append(b); b.animate([{ opacity: 0 }, { opacity: to(".pl-nth", "opacity") }], f); } // (as big as in the row once the picture has shrunk)
+    text.style.alignSelf = "flex-start"; text.style.marginTop = own.text.y - parseFloat(getComputedStyle(n).paddingTop) + "px";
+    sub.animate([{ opacity: 1 }, { opacity: 0, offset: .35 }, { opacity: 0, offset: .5 }, { opacity: 1 }], f);
+    setTimeout(() => { name.style.cssText = "display:block;white-space:nowrap"; if (small) sub.textContent = small.textContent; }, GROW * .42);
+  }
   function grow(list, was, from) {
     const now = list.querySelector(".pl-row.now"); if (!now) return;
     const way = { duration: GROW, easing: "cubic-bezier(.35, 0, .15, 1)", fill: "backwards" }, o = way, clip = from.clip, box = panel.getBoundingClientRect();
@@ -397,8 +411,8 @@ const PL = window.PL = (() => {
       const layer = el("div", { class: "pl-ghosts", "aria-hidden": "true", style: `left:${clip.left - box.left - panel.clientLeft}px;top:${clip.top - box.top - panel.clientTop}px;width:${clip.width}px;height:${clip.height}px` });
       oldNow.removeAttribute("data-u"); oldNow.style.top = old.top - clip.top + "px"; layer.append(oldNow); panel.append(layer);
       morph(oldNow, old, old, end, 0, to - old.top, dim);
-      layer.animate([{ opacity: 1 }, { opacity: 0 }], { delay: GROW, duration: 160, fill: "both" }); // (into the small row under it)
-      setTimeout(() => layer.remove(), GROW + 160);
+      if (place && !far) settle1(oldNow, place, old, o);
+      setTimeout(() => layer.remove(), GROW);
       if (place) place.animate([{ opacity: 0 }, { opacity: 0 }], o);
     }
     if (small && small.top < clip.bottom && small.top > clip.top - small.h && !(old && small.top < old.top && old.top - big.top < 4)) morph(now, big, small, big, small.top - big.top, 0, 1);
@@ -406,8 +420,10 @@ const PL = window.PL = (() => {
     else if (!from.now || oldNow) now.animate([{ opacity: 0 }, { opacity: 1 }], o);
     slide(list, was, [now, place], o); // (the rest close up)
   }
+  let real = {}; // (the time and length shown last: the length the player gives is a second off from the one in the list now and then)
   function time(t, dur) { // (how far the one playing is)
     if (!active() || busy) return; // (busy: the row there is still the one before)
+    real = { u: cur.u, t, dur };
     const n = panel.querySelector(".pl-row.now"); if (!n) return;
     n.querySelector(".pl-time").textContent = dur > 0 ? `${fmtTime(t || 0)} / ${fmtTime(dur)}` : "";
     n.querySelector(".pl-prog i").style.width = (dur > 0 ? Math.min(100, (t / dur) * 100) : 0) + "%";

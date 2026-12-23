@@ -59,6 +59,7 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 :where(.pl-list:not(.sliding)) .pl-row:is(:hover, .hov, :focus-within, .drag) .pl-words { opacity: 1; pointer-events: auto; }
 :where(.pl-list:not(.sliding)) .pl-row:is(:hover, .hov, :focus-within, .drag) .pl-len { opacity: 0; }
 :where(.pl-list:not(.sliding)) .pl-row:is(:hover, .hov) :is(.pl-len, .pl-words) { transition-duration: .05s; }
+.pl-list.sliding .pl-row:not(.now) { background: none; } /* (rows on the move leave the highlight behind) */
 .pl-list.fresh .pl-row, .pl-list.fresh .pl-row * { transition: none; }
 .pl-move { cursor: grab; touch-action: none; }
 
