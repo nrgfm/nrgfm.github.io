@@ -2,7 +2,7 @@
 body.pl-front .tag-panel:not(.pl-panel) { visibility: hidden; }
 body.pl-back .pl-panel { visibility: hidden; }
 
-/* ⊕ (then ✓ Playlist, ✓ Played) at each track, in Edit's place */
+/* + Playlist at each track, in Edit's place */
 .pl-add { display: none; font-size: 13px; line-height: normal; text-decoration: none; padding: 4px; white-space: nowrap; }
 body.pl-playlist .pl-add { display: inline-grid; justify-items: end; align-items: baseline; }
 body.pl-playlist .edit-btn { display: none; }
@@ -12,9 +12,6 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-add > span { visibility: hidden; }
 .pl-add[data-st="off"] > [data-is="off"], .pl-add[data-st="on"] > [data-is="on"], .pl-add[data-st="played"] > [data-is="played"] { visibility: visible; }
 .pl-add[data-st="on"] { color: var(--jade); }
-.pl-add > [data-is="off"] { align-self: center; padding: 7px 8px; margin: -7px -8px; line-height: 0; }
-.pl-add[data-st="off"] { pointer-events: none; } /* (only the ⊕ itself, not the room kept for ✓ Playlist) */
-.pl-add[data-st="off"] > [data-is="off"] { pointer-events: auto; }
 
 /* the lock's Edit mode / Playlist mode: one button, as wide as the longer name */
 .pl-mode { display: inline-grid !important; justify-items: center; }
