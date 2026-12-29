@@ -410,7 +410,7 @@ function viewItems() {
 let threadsByAdd = (() => { try { return localStorage.getItem("nrgfm-threads-order") === "added"; } catch { return false; } })();
 const byAddOn = () => threadsByAdd && level() <= 3; // (logged out: always by date)
 const lastAdded = (t) => Math.max(activity(t), ...t.tracks.map((tr) => tr.ts || 0));
-/* Threads (laptop): − / + in the menu between Random and Sort: the thumbnails' size in 3 steps (2 the biggest, 0 the original) */
+/* Threads and Archive (laptop): the thumbnails' size in 3 steps (2 the biggest, 0 the original). It can't be changed any more: each browser keeps the one it had, a new one gets the middle */
 const SIZE_KEYS = { threads: "nrgfm-th-size2", tagged: "nrgfm-ar-size" }; // (Threads and Archive each keep their own; the middle step is the default)
 const readSize = (k) => { try { const v = localStorage.getItem(k); return v === null ? 1 : Math.max(0, Math.min(2, +v || 0)); } catch { return 1; } };
 const sizes = { threads: readSize(SIZE_KEYS.threads), tagged: readSize(SIZE_KEYS.tagged) };
@@ -422,29 +422,6 @@ function applyThSize() {
   }
 }
 applyThSize();
-function drawMenuSize() {
-  let box = $("#menuSize");
-  const step = (d) => {
-    const v = view === "tagged" ? "tagged" : "threads";
-    // keep the same tracks in view: the first row showing below the header stays where it is
-    const top = headerBottom(), rows = [...document.querySelectorAll("#threads .thread-head, #threads .track")];
-    const anchor = rows.find((r) => r.getBoundingClientRect().bottom > top + 4), was = anchor ? anchor.getBoundingClientRect().top : 0;
-    keepMenuUntil = Date.now() + 600; sizes[v] = Math.max(0, Math.min(2, sizes[v] + d));
-    try { localStorage.setItem(SIZE_KEYS[v], String(sizes[v])); } catch {}
-    applyThSize(); drawMenuSize();
-    if (anchor && anchor.isConnected) pageScrollBy(anchor.getBoundingClientRect().top - was);
-  };
-  if (!box) {
-    box = el("span", { id: "menuSize", class: "menu-size" },
-      el("button", { type: "button", class: "when-link", "aria-label": "Smaller thumbnails", onclick: () => step(-1) }, "−"),
-      el("button", { type: "button", class: "when-link", "aria-label": "Bigger thumbnails", onclick: () => step(1) }, "+"));
-  }
-  const sort = $("#threadsSort"); // right before Sort
-  if (sort && box.nextElementSibling !== sort) sort.before(box); else if (!sort && !box.isConnected) $('#menu [data-view="ublock"]').before(box);
-  box.hidden = (view !== "threads" && view !== "tagged") || phone() || level() > 3;
-  const cur = sizes[view === "tagged" ? "tagged" : "threads"];
-  box.children[0].disabled = cur <= 0; box.children[1].disabled = cur >= 2;
-}
 function drawThreadsSort() { // (the same button on Archive: Date posted or Shuffle)
   let b = $("#threadsSort");
   if (!b) {
@@ -461,7 +438,6 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
   b.setAttribute("aria-pressed", String(on));
   b.replaceChildren(el("span", { class: "sort-label" }, "Sort: "), el("span", { class: "sort-val" },
     view === "tagged" ? (on ? "Shuffle" : "Date posted") : view === "tags" ? (on ? "Latest added" : "Alphabetical") : on ? "Latest added" : "Date posted"), " ▾");
-  drawMenuSize();
 }
 /* Archive shuffled: every track with a tag of its own, in random order, as one playlist (playing one: autoplay on,
    on through the shuffled list). Shown in small parts so the page stays quick. */
@@ -718,13 +694,12 @@ function historyMonths() {
   return [...by].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([m, list]) => ({
     id: "m-" + m, kind: "month", month: m, threads: list.sort((a, b) => (postDate(a) < postDate(b) ? 1 : -1)) }));
 }
-/* History thumbnails: always on; − and + change their size (remembered) */
+/* History thumbnails: always on (their size can't be changed any more: each browser keeps the one it had) */
 const THUMB_SIZES = [[32, 18], [44, 25], [56, 32], [72, 40], [96, 54]];
-let thumbSize = (() => { try { const v = +localStorage.getItem("nrgfm-thumb-size"); return Number.isFinite(v) && localStorage.getItem("nrgfm-thumb-size") !== null ? v : 1; } catch { return 1; } })();
+const thumbSize = (() => { try { const v = +localStorage.getItem("nrgfm-thumb-size"); return Number.isFinite(v) && localStorage.getItem("nrgfm-thumb-size") !== null ? v : 1; } catch { return 1; } })();
 function setThumbSize() {
   const [w, h] = THUMB_SIZES[thumbSize] || THUMB_SIZES[1];
   document.documentElement.style.setProperty("--mini-w", w + "px"); document.documentElement.style.setProperty("--mini-h", h + "px");
-  try { localStorage.setItem("nrgfm-thumb-size", thumbSize); } catch {}
 }
 setThumbSize();
 document.body.classList.add("hist-thumbs-on");
@@ -872,14 +847,10 @@ function drawViewHead() {
         return el("button", { class: "when-link" + (has ? "" : " none"), disabled: !has, onclick: () => jumpTo(id) }, phone() ? String(k + 1) : name.slice(0, 3));
       }));
     };
-    const size = (d) => { thumbSize = Math.max(0, Math.min(THUMB_SIZES.length - 1, thumbSize + d)); setThumbSize(); };
-    const thumbsBtn = el("span", { class: "hist-size" },
-      el("button", { class: "when-link", title: "Smaller thumbnails", onclick: () => size(-1) }, "−"),
-      el("button", { class: "when-link", title: "Bigger thumbnails", onclick: () => size(1) }, "+"));
     const yearRow = el("div", { class: "hist-years" }, years.map((y) => el("button", { class: "when-link", onclick: () => { pickYear(y); jumpTo(months.find((m) => m.month.startsWith(y)).id); } }, y)));
     const edgeFade = () => { yearRow.classList.toggle("fade-l", yearRow.scrollLeft > 2); yearRow.classList.toggle("fade-r", yearRow.scrollLeft + yearRow.clientWidth < yearRow.scrollWidth - 2); };
     yearRow.addEventListener("scroll", edgeFade, { passive: true }); requestAnimationFrame(edgeFade);
-    head.replaceChildren(yearRow, el("div", { class: "hist-months-row" }, monthRow, thumbsBtn));
+    head.replaceChildren(yearRow, el("div", { class: "hist-months-row" }, monthRow));
     head._pickYear = pickYear;
     if (years.length) pickYear(years[0]);
   } else if (view === "activity") {
@@ -2307,7 +2278,7 @@ function updateCanAdd() {
   const s = !getToken() && session();
   if (s) levelTimer = setTimeout(applyLevel, Math.min(2 ** 31 - 1, s.exp * 1000 - Date.now() + 500)); // the 12 hours run out: back to level 4 by itself
   if (typeof drawLock === "function") drawLock();
-  applyThSize(); if (typeof drawMenuSize === "function" && $("#menuSize")) drawMenuSize();
+  applyThSize();
   return lv;
 }
 /* after logging in or out: what's on screen follows the new level, without reloading (what plays keeps playing) */
@@ -3858,7 +3829,7 @@ function backFromTag(back, keepHash) {
   });
 }
 function tagsView() { return view === "tags" || view === "tagsrows"; } // (#/tagsrows: this Tags page, kept as a backup of Nov 2026)
-/* computer: zoom − / 0 / + : 3 rows of 3 small titles, 2 rows of 2 (default), thumbnails with titles under them;
+/* computer: the zoom this browser had when it could still be changed, otherwise 1. -1 / 0 / 1 / 2: 3 rows of 3 small titles, 2 rows of 2 (default), thumbnails with titles under them;
    every row scrolls sideways through all of the tag's tracks */
 const tagZoom = () => { const z = +tagPref("zoom", "1"); return Math.max(-1, Math.min(2, Number.isFinite(z) ? z : 1)); };
 const tagMode = () => (phone() ? tagPref("phone", "shelves") : tagZoom() > 1 ? "titles" : "list");
@@ -3871,10 +3842,9 @@ function quickClick(e, t, tr) {
   return true;
 }
 function tagPageHead() {
-  const sort = tagPref("sort", "az"), z = tagZoom();
+  const sort = tagPref("sort", "az");
   const sortBtns = [["az", "A–Z"], ["newest", "Newest added"], ["count", "Track count"]].map(([k, name]) => el("button", { class: "when-link" + (sort === k ? " on" : ""),
     onclick: () => { setTagPref("sort", k); drawViewHead(); renderTagsPage(); pageScrollTo(0); } }, name));
-  const zoom = (d) => { setTagPref("zoom", String(Math.max(-1, Math.min(2, z + d)))); drawViewHead(); renderTagsPage(); };
   if (phone()) {
     const mode = tagPref("phone", "shelves");
     return el("div", { class: "tp-head" }, el("div", { class: "tp-views" },
@@ -3882,10 +3852,7 @@ function tagPageHead() {
         onclick: () => { setTagPref("phone", k); drawViewHead(); renderTagsPage(); } }, name)),
       el("span", { class: "tp-sort" }, sortBtns)), tagSearchField());
   }
-  return el("div", { class: "tp-head" }, el("div", { class: "tp-views" }, sortBtns, tagSearchField(),
-    el("span", { class: "tp-zoom" },
-      el("button", { class: "when-link", disabled: z <= -1 || null, "aria-label": "Smaller", onclick: () => zoom(-1) }, "−"),
-      el("button", { class: "when-link", disabled: z >= 2 || null, "aria-label": "Bigger", onclick: () => zoom(1) }, "+"))));
+  return el("div", { class: "tp-head" }, el("div", { class: "tp-views" }, sortBtns, tagSearchField()));
 }
 /* the search field of the Tags page: the tags show as you type (a word of the name starting with it); Enter keeps
    the words typed and another can be added; a suggestion picked with the arrows and Enter keeps that tag, which is

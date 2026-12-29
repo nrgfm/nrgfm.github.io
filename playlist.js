@@ -424,7 +424,8 @@ const PL = window.PL = (() => {
     if (!active() || busy) return; // (busy: the row there is still the one before)
     real = { u: cur.u, t, dur };
     const n = panel.querySelector(".pl-row.now"); if (!n) return;
-    n.querySelector(".pl-time").textContent = dur > 0 ? `${fmtTime(t || 0)} / ${fmtTime(dur)}` : "";
+    const all = dur > 0 ? fmtTime(dur) : "", q = n.querySelector(".pl-time"); // (the time gone has room for as much as the whole length: what's after it stays put)
+    q.replaceChildren(...(all ? [el("span", { class: "pl-at", "data-all": all }, fmtTime(t || 0)), ` / ${all}`] : []));
     n.querySelector(".pl-prog i").style.width = (dur > 0 ? Math.min(100, (t / dur) * 100) : 0) + "%";
   }
 

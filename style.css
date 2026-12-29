@@ -776,8 +776,6 @@ html.ios .menu a[data-view="ublock"] { display: none; }
 .vol-wrap.open .vol-pop { width: 110px; opacity: 1; }
 .vol-pop .seek { width: 100px; margin: 0 4px 0 6px; }
 
-.hist-size { display: inline-flex; gap: 12px; font-size: 16px; }
-.hist-size .when-link { color: var(--jade); }
 /* Promote: plain weight, lit on hover */
 .btn.ghost.promote-btn { font-weight: 400; color: var(--muted); }
 .btn.ghost.promote-btn:hover { color: var(--text); border-color: var(--muted); }
@@ -832,11 +830,8 @@ html.ios .menu a[data-view="ublock"] { display: none; }
 .date-step { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-sm); color: var(--muted); border: 1px solid var(--line); }
 .date-step:hover { color: var(--text); border-color: var(--muted); }
 .date-step svg { width: 12px; height: 12px; }
-/* History: titles not bold; − + plain with a comfortable click area */
+/* History: titles not bold */
 .month-play .tr-title { font-weight: 400; }
-.hist-size { gap: 4px; }
-.hist-size .when-link { color: var(--muted); text-decoration: none; padding: 2px 8px; border-radius: var(--radius-sm); user-select: none; font-size: 17px; line-height: 1; }
-.hist-size .when-link:hover { color: var(--text); }
 
 /* Save in the add/edit cards: the Add track colour */
 .add-form button[type=submit].btn { background: var(--seek, var(--accent-dim)); }
@@ -1302,9 +1297,7 @@ body:not(.key) .owner-only, body:not(.key) .key-only { display: none !important;
 /* ===== Tags page (rows of tags, panel on the right; phone: Shelves / Lists) ===== */
 .view-tags { position: sticky; top: var(--top-h, 60px); z-index: 4; background: var(--bg); border-bottom: 1px dotted var(--dots, var(--line-strong)); padding: 12px 0 10px; }
 .tp-head .tp-views { display: flex; align-items: baseline; gap: 18px; }
-.tp-zoom, .tp-sort { margin-left: auto; display: inline-flex; gap: 16px; }
-.tp-zoom .when-link { font-size: 20px; line-height: 1; text-decoration: none; padding: 0 4px; }
-.tp-zoom .when-link:disabled { opacity: .3; cursor: default; }
+.tp-sort { margin-left: auto; display: inline-flex; gap: 16px; }
 .tp-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; align-items: start; padding: 10px 8px; border-bottom: 1px dotted #53667c; border-radius: var(--radius-sm); cursor: pointer; }
 .tp-row.on { background: var(--surface); }
 .tp-label { display: grid; gap: 2px; min-width: 0; padding-top: 2px; }
@@ -1672,7 +1665,7 @@ body.lv-4 .menu .menu-sort { display: none; } /* (logged out: Threads only in it
 @media (max-width: 640px) { .btn.ghost.af-clear { font-size: 16px; } } /* (phones: the fields are 16px there) */
 body[data-view="threads"] .tr-title, body[data-view="threads"] .t-title { font-weight: 400; } /* Threads: the titles not bold (the main track too) */
 
-/* Threads (laptop): thumbnail size from − / + in the menu: th-s2 the post's 192×108 and the tracks' 67×50 (biggest),
+/* Threads (laptop): thumbnail size, as this browser had it (it can't be changed any more): th-s2 the post's 192×108 and the tracks' 67×50 (biggest),
    th-s1 halfway (176×99, 58×43), th-s0 the original (160×90, 48×36: no rules). Search results always at the original size.
    What sits under or beside the pictures moves along; the text stays. */
 @media (min-width: 641px) {
@@ -1732,12 +1725,6 @@ body[data-view="history"] .month-play .tr-title { font-size: 15px; line-height: 
 
 /* track titles everywhere in San Francisco (the Mac's system font; others get their own system font) */
 .t-title, .tr-title, .side-name, .mh-title, .lk-title { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-/* Threads: thumbnail size − / + in the menu (between Random and Sort) */
-.menu .menu-size { display: inline-flex; gap: 2px; margin-left: 16px; }
-.menu .menu-size[hidden] { display: none; }
-.menu .menu-size .when-link { all: unset; cursor: pointer; color: var(--muted); padding: 2px 8px; border-radius: var(--radius-sm); user-select: none; font-size: 17px; line-height: 1; }
-.menu .menu-size .when-link:hover:not(:disabled) { color: var(--text); }
-.menu .menu-size .when-link:disabled { opacity: .35; cursor: default; }
 /* the key's lock: a click slides out switches to its left (tags under the tracks, the side list of opened posts) */
 .lock-opts { display: inline-flex; align-items: center; gap: 6px; overflow: hidden; max-width: 0; opacity: 0; margin-right: 0; transition: max-width .2s ease, opacity .2s ease, margin .2s ease; pointer-events: none; white-space: nowrap; }
 .lock.opts-open .lock-opts { max-width: 400px; opacity: 1; margin-right: 8px; pointer-events: auto; }
@@ -1751,9 +1738,6 @@ body[data-view="history"] .month-play .tr-title { font-size: 15px; line-height: 
   #volBtn:hover:not(:disabled), #autoBtn:hover:not(:disabled), #infoBtn:hover:not(:disabled), #copyBtn:hover:not(:disabled) { background: none; border-color: var(--muted); }
   #autoBtn[aria-pressed="true"] { background: none; }
 }
-/* Threads: − / + right before Sort */
-.menu .menu-size:not([hidden]) { margin-left: auto; }
-.menu .menu-size:not([hidden]) + .menu-sort { margin-left: 29px; } /* (− / + about half a centimetre left of Sort) */
 
 /* the player's volume, Autoplay, Copy info and Copy link: a little dimmed until the pointer is on them (as the ×);
    the volume's outline takes in the slider while it's out; "Copied" in blue (as Autoplay on) */
@@ -1807,7 +1791,7 @@ body[data-view="history"] .month-play .tr-title { font-size: 15px; line-height: 
 @keyframes frame-fade { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
 .thread.searching.active.frame-fade::before, .thread.searching.active.frame-fade::after { animation: frame-fade 1.5s ease forwards; }
 
-/* Archive (computer): thumbnail size from − / + in the menu: ar-s1 the middle (134×76, the default; also a tag's page),
+/* Archive (computer): thumbnail size, as this browser had it: ar-s1 the middle (134×76, the default; also a tag's page),
    ar-s0 the original 112×63, ar-s2 161×91 */
 @media (min-width: 641px) {
   body[data-view="tagged"].ar-s0 .tagged-thread .track { grid-template-columns: 112px 1fr auto; }
