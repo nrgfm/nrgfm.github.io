@@ -1064,9 +1064,9 @@ body[data-view="genres"] .gm-picker { margin-top: -6px; }
 @media (max-width: 640px) { .hist-months { gap: 0 12px; justify-content: space-between; } }
 
 /* the menu: whatever is under it fades out towards it, so the header stands apart from the page */
-/* the dotted line and the fade are one piece, drawn over the menu's own bottom edge: nothing can show between them */
+/* the line and the fade are one piece, drawn over the menu's own bottom edge: nothing can show between them */
 .menu::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 40px; pointer-events: none;
-  border-top: 1px dotted var(--dots, var(--line-strong)); background: linear-gradient(to bottom, var(--bg) 0 3px, transparent); }
+  border-top: 1px solid var(--line); background: linear-gradient(to bottom, var(--bg) 0 3px, transparent); } /* (the header's own line, only lower) */
 
 /* touch screens: a tapped button doesn't stay lit (iPhone keeps "hover" on the last thing tapped) */
 @media (hover: none) {
@@ -1099,7 +1099,7 @@ html, body { touch-action: manipulation; }
 /* edit card: the suggested releases start on the label's line and wrap under themselves */
 .af-sug .rel-releases { flex: 1 1 0; min-width: 0; }
 .rel-none { color: var(--muted) !important; }
-/* the menu: a dotted line under it again (the fade starts below the line) */
+/* the menu: its line is part of the fade under it (.menu::after) */
 .menu { border-bottom: 0 !important; padding-bottom: 12px !important; }
 
 /* search filters (design C): switched off = crossed out (not dimmed); hover lights them, crossed out or not */
@@ -1565,6 +1565,7 @@ body.tags-off .tag-wrap { display: none; } /* (the key's lock closed: no tags un
 /* Lookup: screenshots and photos of songs to look up */
 .lk-row1 { align-items: baseline; margin-bottom: 0; }
 .act-row1.lk-row1 .lk-views { margin: 0; }
+.lk-row1 .act-views { font-size: 14px; } /* (as the menu) */
 @media (min-width: 641px) { .view-lookup { margin-top: -9px; padding-top: 12px; } }
 .act-row1.lk-row1 .lk-tools { margin: 0 0 0 auto; }
 .lk-views .gi-n { margin-left: 5px; }
@@ -1585,7 +1586,7 @@ body.tags-off .tag-wrap { display: none; } /* (the key's lock closed: no tags un
 .lk-song-name { font-size: 17px; color: var(--text); overflow-wrap: anywhere; }
 .lk-artist { color: var(--text); }
 .lk-title { color: var(--text); }
-.lk-btns { display: inline-flex; gap: 14px; font-size: 14px; flex-wrap: wrap; }
+.lk-btns { display: inline-flex; gap: 14px; font-size: 13px; flex-wrap: wrap; }
 .lk-note { margin: 0; color: var(--muted); font-size: 15px; }
 .lk-text { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .lk-foot { margin-top: auto; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; padding-top: 18px; }
@@ -1997,10 +1998,14 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 .top-sort { position: relative; z-index: 3; height: 6px; } /* (a little more room under the header) */
 .top-sort[hidden] { display: none; }
 body[data-view="tags"] .top-sort { height: 0; }
-body[data-view="tags"] .top-sort .menu-sort { top: 40px; } /* (on the first letter's line) */
+body[data-view="tags"] .top-sort .menu-sort { top: 24px; font-size: 14px; } /* (on the first letter's line; as it was in the menu) */
+body[data-view="tags"] .top-sort .sort-val { color: var(--jade); }
+body[data-view="tags"] .top-sort .menu-sort:hover { color: var(--muted); }
+body[data-view="tags"] .top-sort .menu-sort:hover .sort-val { text-decoration: underline dotted; text-underline-offset: 3px; }
 @media (min-width: 641px) {
   body[data-view="tagged"] #threads > .tagged-thread.tg-shuffle.tg-shuffle:first-child { padding-top: 16px; } /* (Archive shuffled: the first track under Sort, not behind it) */
-  .result-info { margin-top: 3px; } /* (as much room as on Identify) */
+  .result-info { margin-top: 9px; }
+  body[data-view="tags"] .tg-page > .tg-letter:first-child { margin-top: 7px; }
 }
 .top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); box-shadow: 2px 0 0 var(--bg); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
 .top-sort .sort-label svg { vertical-align: -2px; margin-right: 6px; }
