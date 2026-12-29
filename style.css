@@ -1995,7 +1995,7 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 @media (min-width: 641px) { .track.row-plays .row-links { align-self: stretch; margin: -6px -8px -6px -12px; padding: 6px 8px 6px 12px; cursor: default; } }
 
 /* Threads and Archive (computer): Sort at the end of the dotted line over the first post; the line stops where it starts */
-.top-sort { position: relative; z-index: 3; height: 6px; } /* (a little more room under the header) */
+.top-sort { position: relative; z-index: 3; height: 9px; } /* (a little more room under the header) */
 .top-sort[hidden] { display: none; }
 body[data-view="tags"] .top-sort { height: 0; }
 body[data-view="tags"] .top-sort .menu-sort { top: 35px; font-size: 14px; } /* (on the first letter's line; as it was in the menu) */
@@ -2009,3 +2009,6 @@ body[data-view="tags"] .top-sort .menu-sort:hover .sort-val { color: var(--text)
 .top-sort .menu-sort { position: absolute; right: 1px; /* (just inside the end of Add track) */ top: 100%; transform: translateY(-50%); box-shadow: 6px 0 0 var(--bg); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
 .top-sort .sort-label svg { vertical-align: -2px; margin-right: 6px; }
 .top-sort .menu-sort:hover { color: var(--text); }
+
+/* Identify and Admin: a message alone on the page keeps some room under the line above it */
+body:is([data-view="lookup"], [data-view="activity"]) #threads > .view-note { margin-top: 18px; }
