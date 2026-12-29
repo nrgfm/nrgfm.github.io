@@ -1066,7 +1066,7 @@ body[data-view="genres"] .gm-picker { margin-top: -6px; }
 /* the menu: whatever is under it fades out towards it, so the header stands apart from the page */
 /* the line and the fade are one piece, drawn over the menu's own bottom edge: nothing can show between them */
 .menu::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 40px; pointer-events: none;
-  border-top: 1px solid var(--line); background: linear-gradient(to bottom, var(--bg) 0 3px, transparent); } /* (the header's own line, only lower) */
+  border-top: 1px solid color-mix(in srgb, var(--dots, var(--line-strong)) 25%, var(--line)); background: linear-gradient(to bottom, var(--bg) 0 3px, transparent); } /* (the header's own line, lower and a little brighter) */
 
 /* touch screens: a tapped button doesn't stay lit (iPhone keeps "hover" on the last thing tapped) */
 @media (hover: none) {
@@ -1998,15 +1998,15 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 .top-sort { position: relative; z-index: 3; height: 6px; } /* (a little more room under the header) */
 .top-sort[hidden] { display: none; }
 body[data-view="tags"] .top-sort { height: 0; }
-body[data-view="tags"] .top-sort .menu-sort { top: 24px; font-size: 14px; } /* (on the first letter's line; as it was in the menu) */
+body[data-view="tags"] .top-sort .menu-sort { top: 31px; font-size: 14px; } /* (on the first letter's line; as it was in the menu) */
 body[data-view="tags"] .top-sort .sort-val { color: var(--jade); }
 body[data-view="tags"] .top-sort .menu-sort:hover { color: var(--muted); }
 body[data-view="tags"] .top-sort .menu-sort:hover .sort-val { text-decoration: underline dotted; text-underline-offset: 3px; }
 @media (min-width: 641px) {
   body[data-view="tagged"] #threads > .tagged-thread.tg-shuffle.tg-shuffle:first-child { padding-top: 16px; } /* (Archive shuffled: the first track under Sort, not behind it) */
   .result-info { margin-top: 9px; }
-  body[data-view="tags"] .tg-page > .tg-letter:first-child { margin-top: 7px; }
+  body[data-view="tags"] .tg-page > .tg-letter:first-child { margin-top: 14px; }
 }
-.top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); box-shadow: 2px 0 0 var(--bg); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
+.top-sort .menu-sort { position: absolute; right: 4px; /* (ends where the corner of Add track starts to round) */ top: 100%; transform: translateY(-50%); box-shadow: 6px 0 0 var(--bg); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
 .top-sort .sort-label svg { vertical-align: -2px; margin-right: 6px; }
 .top-sort .menu-sort:hover { color: var(--text); }
