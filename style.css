@@ -1996,6 +1996,12 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 /* Threads and Archive (computer): Sort at the end of the dotted line over the first post; the line stops where it starts */
 .top-sort { position: relative; z-index: 3; height: 6px; } /* (a little more room under the header) */
 .top-sort[hidden] { display: none; }
-.top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); box-sizing: border-box; text-align: center; box-shadow: -6px 0 0 var(--bg), 2px 0 0 var(--bg); padding: 1px 0; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
+body[data-view="tags"] .top-sort { height: 0; }
+body[data-view="tags"] .top-sort .menu-sort { top: 40px; } /* (on the first letter's line) */
+@media (min-width: 641px) {
+  body[data-view="tagged"] #threads > .tagged-thread.tg-shuffle.tg-shuffle:first-child { padding-top: 16px; } /* (Archive shuffled: the first track under Sort, not behind it) */
+  .result-info { margin-top: 3px; } /* (as much room as on Identify) */
+}
+.top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); box-shadow: 2px 0 0 var(--bg); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
 .top-sort .sort-label svg { vertical-align: -2px; margin-right: 6px; }
 .top-sort .menu-sort:hover { color: var(--text); }

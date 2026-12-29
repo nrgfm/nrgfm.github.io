@@ -433,8 +433,8 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
       if (view === "threads" && !$("#q").value.trim()) { runSearch(); pageScrollTo(0); } else drawThreadsSort();
     } });
   }
-  // Threads and Archive on a computer: at the end of the dotted line over the first post; elsewhere in the menu, left of uBlock (not during a search)
-  const top = $("#topSort"), busy = !!$("#q").value.trim(), up = (view === "threads" || view === "tagged") && !phone() && level() <= 3 && !busy;
+  // a computer: at the end of the dotted line over the first post (Tags: on the first letter's line); a phone: in the menu, left of uBlock. Not during a search
+  const top = $("#topSort"), busy = !!$("#q").value.trim(), up = (view === "threads" || view === "tagged" || view === "tags") && !phone() && level() <= 3 && !busy;
   if (up ? b.parentNode !== top : !b.parentNode || b.parentNode === top) up ? top.append(b) : $('#menu [data-view="ublock"]').before(b);
   top.hidden = !up;
   b.hidden = (view !== "threads" && view !== "tagged" && view !== "tags") || level() > 3 || busy;
@@ -445,14 +445,13 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
   if (up) label.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13V3M2.2 5.8 5 3l2.8 2.8M11 3v10M8.2 10.2 11 13l2.8-2.8"/></svg>'; // (⇅ instead of the word)
   b.setAttribute("aria-label", "Sort: " + name);
   b.replaceChildren(label, el("span", { class: "sort-val" }, name), up ? "" : " ▾");
-  b.style.width = up ? ($("#addBtn")?.offsetWidth || 108) + "px" : ""; // (centred under Add track)
 }
 matchMedia("(max-width: 640px)").addEventListener("change", () => drawThreadsSort());
 /* a press that just misses Sort on that line doesn't play the first post, whose box starts right under it */
 $("#threads").addEventListener("click", (e) => {
   const b = $("#topSort > button"); if (!b || $("#topSort").hidden || !e.detail) return; // (detail 0: Enter)
   const q = b.getBoundingClientRect();
-  if (e.clientX > q.left - 20 && e.clientY < q.bottom + 20) { e.stopPropagation(); e.preventDefault(); }
+  if (e.clientX > q.left - 20 && e.clientY < q.bottom + (view === "threads" ? 20 : 8)) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 /* Archive shuffled: every track with a tag of its own, in random order, as one playlist (playing one: autoplay on,
    on through the shuffled list). Shown in small parts so the page stays quick. */
