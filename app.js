@@ -385,8 +385,8 @@ function showWhy(row) {
 /* ---------- pages: Threads, Tags, Mixes, Genres, History (and Random) ----------
    The logo opens the menu. Search always looks through everything; clearing it returns to the page you were on. */
 let view = "threads";
-const VIEW_NAMES = { threads: "Threads", tags: "Tags", mixes: "Mixes", genres: "Genres", history: "History", activity: "Activity", lookup: "Lookup", tagged: "Archive", genreboxes: "Genres (one box each)", tagsold: "Tags (Oct 2026)", tagsrows: "Tags (Nov 2026)", tag: "Tag", threadsold: "Threads (Oct 2026)" };
-const HASH_OF = { tagged: "archive" }, VIEW_OF = { archive: "tagged" }; // (Archive's address is #/archive; the old #/tagged still opens it)
+const VIEW_NAMES = { threads: "Threads", tags: "Tags", mixes: "Mixes", genres: "Genres", history: "History", activity: "Admin", lookup: "Lookup", tagged: "Archive", genreboxes: "Genres (one box each)", tagsold: "Tags (Oct 2026)", tagsrows: "Tags (Nov 2026)", tag: "Tag", threadsold: "Threads (Oct 2026)" };
+const HASH_OF = { tagged: "archive", activity: "admin" }, VIEW_OF = { archive: "tagged", admin: "activity" }; // (Archive's address is #/archive and Admin's #/admin; the old #/tagged and #/activity still open them)
 /* tags offered for what's typed, best fit first: the name exactly, then names starting with it (the shorter, with fewer
    words, first: "atmospheric" before "atmospheric jungle"), then names with a word starting with it; then the most used */
 const tagFit = (g, q) => { const f = fold(g); return f === q ? 0 : f.startsWith(q) ? 1 + f.split(" ").length / 10 + f.length / 1000 : 3; };
@@ -445,6 +445,7 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
   if (up) label.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13V3M2.2 5.8 5 3l2.8 2.8M11 3v10M8.2 10.2 11 13l2.8-2.8"/></svg>'; // (⇅ instead of the word)
   b.setAttribute("aria-label", "Sort: " + name);
   b.replaceChildren(label, el("span", { class: "sort-val" }, name), up ? "" : " ▾");
+  b.style.width = up ? ($("#addBtn")?.offsetWidth || 108) + "px" : ""; // (centred under Add track)
 }
 matchMedia("(max-width: 640px)").addEventListener("change", () => drawThreadsSort());
 /* a press that just misses Sort on that line doesn't play the first post, whose box starts right under it */
@@ -864,7 +865,7 @@ function drawViewHead() {
     const yearRow = el("div", { class: "hist-years" }, years.map((y) => el("button", { class: "when-link", onclick: () => { pickYear(y); jumpTo(months.find((m) => m.month.startsWith(y)).id); } }, y)));
     const edgeFade = () => { yearRow.classList.toggle("fade-l", yearRow.scrollLeft > 2); yearRow.classList.toggle("fade-r", yearRow.scrollLeft + yearRow.clientWidth < yearRow.scrollWidth - 2); };
     yearRow.addEventListener("scroll", edgeFade, { passive: true }); requestAnimationFrame(edgeFade);
-    head.replaceChildren(yearRow, el("div", { class: "hist-months-row" }, monthRow));
+    head.replaceChildren(yearRow, el("div", { class: "hist-months-row" }, monthRow, getToken() ? el("button", { class: "when-link hist-back", onclick: () => setView("activity") }, "Back") : null));
     head._pickYear = pickYear;
     if (years.length) pickYear(years[0]);
   } else if (view === "activity") {
@@ -949,7 +950,7 @@ function setView(v, keepHash) {
   if (!tagsView()) hideTagPanel();
   tp.focused = false; // (opening Tags puts the cursor in its search field)
   if (!keepHash) history.replaceState(null, "", view === "threads" ? HOME : view === "tag" ? "#/tag/" + encodeURIComponent(tagPageName) : "#/" + (HASH_OF[view] || view));
-  document.querySelectorAll("#menu [data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view || (view === "lookup" && b.dataset.view === "activity"))));
+  document.querySelectorAll("#menu [data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
   preSearch = null; $("#q").value = ""; syncClear();
   runSearch(); pageScrollTo(0);
   requestAnimationFrame(() => typeof placeMacBar === "function" && placeMacBar());
@@ -2332,13 +2333,16 @@ function drawLockOpts() {
   box.replaceChildren(
     el("button", { type: "button", class: "btn ghost" + (tagsOn ? " on" : ""), "aria-pressed": String(tagsOn), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
       onclick: () => { try { localStorage.setItem("nrgfm-key-hidden", tagsOn ? "1" : "0"); } catch {} drawLock(); } }, tagsOn ? "Hide tags" : "Show tags"),
+    el("button", { type: "button", class: "btn ghost" + (view === "activity" ? " on" : ""), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
+      onclick: () => { setView("activity"); if (!matchMedia("(hover: hover)").matches) $("#lock").classList.remove("opts-open"); drawLockOpts(); } }, "Admin"),
     ...(window.PL ? [PL.modeBtns()] : []));
 }
 { // the key: the switches slide out while the pointer is on the lock (or them), and back in a moment after it leaves
   let t = null;
   const lk = $("#lock");
-  lk.addEventListener("mouseenter", () => { if (!getToken()) return; clearTimeout(t); if (!lk.classList.contains("opts-open")) { lk.classList.add("opts-open"); drawLockOpts(); } });
-  lk.addEventListener("mouseleave", () => { if (!getToken()) return; clearTimeout(t); t = setTimeout(() => { lk.classList.remove("opts-open"); drawLockOpts(); }, 350); });
+  lk.addEventListener("pointerenter", (e) => { if (!getToken() || e.pointerType !== "mouse") return; // (a finger: the tap itself opens and closes them)
+    clearTimeout(t); if (!lk.classList.contains("opts-open")) { lk.classList.add("opts-open"); drawLockOpts(); } });
+  lk.addEventListener("pointerleave", (e) => { if (!getToken() || e.pointerType !== "mouse") return; clearTimeout(t); t = setTimeout(() => { lk.classList.remove("opts-open"); drawLockOpts(); }, 350); });
 }
 document.addEventListener("click", (e) => { const l = $("#lock"); if (l && l.classList.contains("opts-open") && !l.contains(e.target)) { l.classList.remove("opts-open"); drawLockOpts(); } });
 function closeLock() { $("#lock").classList.remove("open"); $("#lockPw").value = ""; $("#lockPw").placeholder = "Password"; $("#lockPw").tabIndex = -1; $("#lockPw").blur(); }
@@ -4333,7 +4337,7 @@ function actDayName(day) {
 async function renderActivity() {
   const list = $("#threads"), token = ++act.token;
   act.index = null;
-  if (!getToken()) { act.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "Activity is only shown on a device with the key.")); return; }
+  if (!getToken()) { act.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "Admin is only shown on a device with the key.")); return; }
   if (!ACT_URL) { act.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "The Activity server isn't set up yet.")); return; }
   list.replaceChildren(el("p", { class: "view-note" }, "Loading…"));
   if ((act.mode === "logs" || act.mode === "logins") && phone()) act.mode = "plays";
@@ -4406,7 +4410,7 @@ function drawActHead() {
   const owners = act.devices.filter((d) => d.owner && d.n);
   const cur = act.who && act.devices.find((d) => d.who === act.who);
   const logsBtn = el("span", { class: "act-logs" },
-    el("button", { class: "when-link", onclick: () => setView("lookup") }, "Lookup"),
+    el("button", { class: "when-link", onclick: () => setView("history") }, "History"),
     phone() ? null : el("button", { class: "when-link" + (logins ? " on" : ""), onclick: go(() => setMode(logins ? "plays" : "logins")) }, "Logins"),
     phone() ? null : el("button", { class: "when-link" + (logs ? " on" : ""), onclick: go(() => setMode(logs ? "plays" : "logs")) }, "Logs"));
   const chips = logs || logins ? el("div", { class: "hist-months act-filters" }) : el("div", { class: "hist-months act-filters" },
@@ -4432,6 +4436,13 @@ function drawActHead() {
     naming = el("span", { class: "act-naming" }, input, el("button", { type: "button", class: "when-link", onclick: save }, "Save"));
   }
   act.head.replaceChildren(el("div", { class: "act-row1" }, dayRow, views), el("div", { class: "hist-months-row act-row2" }, chips, naming, logsBtn));
+  const fit = () => { // (computer: the days go no further than the end of Flagged under them)
+    const f = act.head.querySelector(".act-flag-filter"); if (phone()) { dayRow.style.maxWidth = ""; return; }
+    if (f && f.offsetWidth) act.daysW = Math.round(f.getBoundingClientRect().right - dayRow.getBoundingClientRect().left);
+    if (act.daysW) dayRow.style.maxWidth = act.daysW + "px";
+    edgeFade();
+  };
+  requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(fit);
   const head = $("#viewHead");
   if (view === "activity" && !$("#q").value.trim()) { head.className = "view-head view-history view-activity"; head.replaceChildren(act.head); head.hidden = false; }
 }
@@ -5093,7 +5104,7 @@ document.addEventListener("click", (e) => {
   if (page && page[1] === "random") setTimeout(() => setView("random"), 0); // Random opened in a new tab
   const gq = location.hash.match(/^#\/genres\?g=(.+)$/);
   if (gq) gSel = gq[1].split(",").map(decodeURIComponent).filter(Boolean);
-  document.querySelectorAll("#menu [data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view || (view === "lookup" && b.dataset.view === "activity"))));
+  document.querySelectorAll("#menu [data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
   document.body.dataset.view = view;
   if (!phone()) idleDock(); // the empty player bar is there from the start on a computer
   runSearch();
@@ -5157,8 +5168,7 @@ function drawLookupHead() {
       el("span", { class: "lk-msg" + (lk.error && !lk.uploading ? " err" : "") }, msg),
       el("div", { class: "act-views lk-tools" },
         el("span", { class: "lk-used" }, lk.max ? `${lkMB(lk.used)} of ${lkMB(lk.max)}` : ""),
-        el("button", { class: "when-link lk-upload", onclick: () => { lk.error = ""; lkFile.click(); } }, "Upload"),
-        el("button", { class: "when-link", onclick: () => setView("activity") }, "Back"))),
+        el("button", { class: "when-link lk-upload", onclick: () => { lk.error = ""; lkFile.click(); } }, "Upload"))),
     );
   if (lk.error && !lk.uploading) { clearTimeout(lk.errT); lk.errT = setTimeout(() => { lk.error = ""; if (view === "lookup") drawLookupHead(); }, 8000); }
   const head = $("#viewHead");

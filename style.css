@@ -1516,7 +1516,7 @@ body.side-open .tag-panel { visibility: hidden; }
    content, with the tags hidden by these rules */
 body.lv-3 .tag-pl, body.lv-4 .tag-pl, body.lv-3 .tag-auto, body.lv-4 .tag-auto { display: none; }
 body.lv-4 .tag-wrap, body.lv-4 .tp-back-arrow { display: none; }
-body.lv-4 #menu a[data-view="tagged"], body.lv-4 #menu a[data-view="tags"], body.lv-4 #menu a[data-view="history"] { display: none; }
+body.lv-4 #menu a[data-view="tagged"], body.lv-4 #menu a[data-view="tags"] { display: none; }
 .lv-4 .tp-back-title { cursor: default; } .lv-4 .tp-back-title:hover { color: inherit; }
 /* the lock (log in with a password): top right of the header, above the side panel. Just the lock, grey; logged in:
    the lock open, in the Add-track blue. The password field slides out to its left */
@@ -1727,7 +1727,7 @@ body[data-view="history"] .month-play .tr-title { font-size: 15px; line-height: 
 .t-title, .tr-title, .side-name, .mh-title, .lk-title { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 /* the key's lock: a click slides out switches to its left (tags under the tracks, the side list of opened posts) */
 .lock-opts { display: inline-flex; align-items: center; gap: 6px; overflow: hidden; max-width: 0; opacity: 0; margin-right: 0; transition: max-width .2s ease, opacity .2s ease, margin .2s ease; pointer-events: none; white-space: nowrap; }
-.lock.opts-open .lock-opts { max-width: 400px; opacity: 1; margin-right: 8px; pointer-events: auto; }
+.lock.opts-open .lock-opts { max-width: 480px; opacity: 1; margin-right: 8px; pointer-events: auto; }
 .lock-opts .btn.ghost { font-weight: 400; color: var(--muted); font-size: 14px; height: 32px; padding: 0 12px; }
 .lock-opts .btn.ghost:hover { color: var(--text); border-color: var(--muted); }
 .lock-opts .btn.ghost.on { color: var(--jade); }
@@ -1995,7 +1995,7 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 /* Threads (computer): Sort at the end of the dotted line over the first post; the line stops where it starts */
 .top-sort { position: relative; z-index: 3; height: 6px; } /* (a little more room under the header) */
 .top-sort[hidden] { display: none; }
-.top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
+.top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); box-sizing: border-box; text-align: center; box-shadow: -6px 0 0 var(--bg), 2px 0 0 var(--bg); padding: 1px 0; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
 .top-sort .sort-label svg { vertical-align: -2px; margin-right: 6px; }
 .top-sort .menu-sort:hover .sort-label { color: var(--text); }
 .top-sort .menu-sort .sort-val { color: var(--jade); }
