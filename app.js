@@ -252,6 +252,7 @@ function runSearch() {
     drawThreadsSort();
     drawViewHead();
   } else {
+    drawThreadsSort(); // (a search has no such line: back to the menu)
     shown = [];
     const used = new Set(), none = new Set(), perField = new Map(); // tracks found (also) through each part
     for (const t of threads) {
@@ -431,14 +432,24 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
       threadsByAdd = !threadsByAdd; try { localStorage.setItem("nrgfm-threads-order", threadsByAdd ? "added" : "posted"); } catch {}
       if (view === "threads" && !$("#q").value.trim()) { runSearch(); pageScrollTo(0); } else drawThreadsSort();
     } });
-    $('#menu [data-view="ublock"]').before(b);
   }
+  // Threads on a computer: at the end of the dotted line over the first post; elsewhere in the menu, left of uBlock
+  const top = $("#topSort"), up = view === "threads" && !phone() && level() <= 3 && !$("#q").value.trim();
+  if (up ? b.parentNode !== top : !b.parentNode || b.parentNode === top) up ? top.append(b) : $('#menu [data-view="ublock"]').before(b);
+  top.hidden = !up;
   b.hidden = (view !== "threads" && view !== "tagged" && view !== "tags") || level() > 3;
   const on = view === "tagged" ? !!archiveShuffle : view === "tags" ? tagsByLatest : threadsByAdd;
   b.setAttribute("aria-pressed", String(on));
   b.replaceChildren(el("span", { class: "sort-label" }, "Sort: "), el("span", { class: "sort-val" },
     view === "tagged" ? (on ? "Shuffle" : "Date posted") : view === "tags" ? (on ? "Latest added" : "Alphabetical") : on ? "Latest added" : "Date posted"), " ▾");
 }
+matchMedia("(max-width: 640px)").addEventListener("change", () => drawThreadsSort());
+/* a press that just misses Sort on that line doesn't play the first post, whose box starts right under it */
+$("#threads").addEventListener("click", (e) => {
+  const b = $("#topSort > button"); if (!b || $("#topSort").hidden || !e.detail) return; // (detail 0: Enter)
+  const q = b.getBoundingClientRect();
+  if (e.clientX > q.left - 20 && e.clientY < q.bottom + 20) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 /* Archive shuffled: every track with a tag of its own, in random order, as one playlist (playing one: autoplay on,
    on through the shuffled list). Shown in small parts so the page stays quick. */
 let archiveShuffle = null;

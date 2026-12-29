@@ -1991,3 +1991,10 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 /* the room around Edit / Youtube at the end of a track's box (its full height, to its right edge): a press that just
    misses them doesn't play the track. Looks the same */
 @media (min-width: 641px) { .track.row-plays .row-links { align-self: stretch; margin: -6px -8px -6px -12px; padding: 6px 8px 6px 12px; cursor: default; } }
+
+/* Threads (computer): Sort at the end of the dotted line over the first post; the line stops where it starts */
+.top-sort { position: relative; z-index: 3; height: 6px; } /* (a little more room under the header) */
+.top-sort[hidden] { display: none; }
+.top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
+.top-sort .menu-sort .sort-val { color: var(--jade); }
+.top-sort .menu-sort:hover .sort-val { text-decoration: underline dotted; text-underline-offset: 3px; }
