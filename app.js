@@ -252,7 +252,7 @@ function runSearch() {
     drawThreadsSort();
     drawViewHead();
   } else {
-    drawThreadsSort(); // (a search has no such line: back to the menu)
+    drawThreadsSort(); // (a search has no order of its own here)
     shown = [];
     const used = new Set(), none = new Set(), perField = new Map(); // tracks found (also) through each part
     for (const t of threads) {
@@ -385,8 +385,8 @@ function showWhy(row) {
 /* ---------- pages: Threads, Tags, Mixes, Genres, History (and Random) ----------
    The logo opens the menu. Search always looks through everything; clearing it returns to the page you were on. */
 let view = "threads";
-const VIEW_NAMES = { threads: "Threads", tags: "Tags", mixes: "Mixes", genres: "Genres", history: "History", activity: "Admin", lookup: "Lookup", tagged: "Archive", genreboxes: "Genres (one box each)", tagsold: "Tags (Oct 2026)", tagsrows: "Tags (Nov 2026)", tag: "Tag", threadsold: "Threads (Oct 2026)" };
-const HASH_OF = { tagged: "archive", activity: "admin" }, VIEW_OF = { archive: "tagged", admin: "activity" }; // (Archive's address is #/archive and Admin's #/admin; the old #/tagged and #/activity still open them)
+const VIEW_NAMES = { threads: "Threads", tags: "Tags", mixes: "Mixes", genres: "Genres", history: "History", activity: "Admin", lookup: "Identify", tagged: "Archive", genreboxes: "Genres (one box each)", tagsold: "Tags (Oct 2026)", tagsrows: "Tags (Nov 2026)", tag: "Tag", threadsold: "Threads (Oct 2026)" };
+const HASH_OF = { tagged: "archive", activity: "admin", lookup: "identify" }, VIEW_OF = { archive: "tagged", admin: "activity", identify: "lookup" }; // (their addresses: #/archive, #/admin and #/identify; the old #/tagged, #/activity and #/lookup still open them)
 /* tags offered for what's typed, best fit first: the name exactly, then names starting with it (the shorter, with fewer
    words, first: "atmospheric" before "atmospheric jungle"), then names with a word starting with it; then the most used */
 const tagFit = (g, q) => { const f = fold(g); return f === q ? 0 : f.startsWith(q) ? 1 + f.split(" ").length / 10 + f.length / 1000 : 3; };
@@ -433,11 +433,11 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
       if (view === "threads" && !$("#q").value.trim()) { runSearch(); pageScrollTo(0); } else drawThreadsSort();
     } });
   }
-  // Threads on a computer: at the end of the dotted line over the first post; elsewhere in the menu, left of uBlock
-  const top = $("#topSort"), up = view === "threads" && !phone() && level() <= 3 && !$("#q").value.trim();
+  // Threads and Archive on a computer: at the end of the dotted line over the first post; elsewhere in the menu, left of uBlock (not during a search)
+  const top = $("#topSort"), busy = !!$("#q").value.trim(), up = (view === "threads" || view === "tagged") && !phone() && level() <= 3 && !busy;
   if (up ? b.parentNode !== top : !b.parentNode || b.parentNode === top) up ? top.append(b) : $('#menu [data-view="ublock"]').before(b);
   top.hidden = !up;
-  b.hidden = (view !== "threads" && view !== "tagged" && view !== "tags") || level() > 3;
+  b.hidden = (view !== "threads" && view !== "tagged" && view !== "tags") || level() > 3 || busy;
   const on = view === "tagged" ? !!archiveShuffle : view === "tags" ? tagsByLatest : threadsByAdd;
   b.setAttribute("aria-pressed", String(on));
   const name = view === "tagged" ? (on ? "Shuffle" : "Date posted") : view === "tags" ? (on ? "Latest added" : "Alphabetical") : on ? "Latest added" : "Date posted";
@@ -4534,7 +4534,7 @@ function phoneKeyRow(set) {
     } catch (e) { msg.textContent = e.message || "Not made."; btn.disabled = false; btn.textContent = "New phone key"; }
   } }, has ? "New phone key" : "Make a phone key");
   out.append(btn);
-  return el("div", { class: "lg-row" }, el("div", { class: "lg-name" }, "Phone key", el("span", { class: "lg-note" }, has ? "set: the “Save to nrgfm” shortcut uploads to Lookup with it" : "for the “Save to nrgfm” shortcut on the phone (uploads to Lookup)")), out, msg);
+  return el("div", { class: "lg-row" }, el("div", { class: "lg-name" }, "Phone key", el("span", { class: "lg-note" }, has ? "set: the “Save to nrgfm” shortcut uploads to Identify with it" : "for the “Save to nrgfm” shortcut on the phone (uploads to Identify)")), out, msg);
 }
 /* Logs: every change made on the site, newest first (the same list the data is rebuilt from) */
 async function loadLogs() {
@@ -5140,7 +5140,7 @@ async function lkUpload(files) {
 async function renderLookup() {
   const list = $("#threads"), token = ++lk.token;
   clearTimeout(lk.poll);
-  if (!getToken()) { lk.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "Lookup is only shown on a device with the key.")); return; }
+  if (!getToken()) { lk.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "Identify is only shown on a device with the key.")); return; }
   if (!ACT_URL) { lk.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "The Activity server isn't set up yet.")); return; }
   if (!lk.items.length) list.replaceChildren(el("p", { class: "view-note" }, "Loading…"));
   let d;
@@ -5163,8 +5163,8 @@ function drawLookupHead() {
   lk.head.replaceChildren(
     el("div", { class: "act-row1 lk-row1" },
       el("div", { class: "act-views lk-views" },
-        el("button", { class: "when-link" + (!lk.done ? " on" : ""), onclick: show(false) }, "To look up", el("span", { class: "gi-n" }, todo)),
-        el("button", { class: "when-link" + (lk.done ? " on" : ""), onclick: show(true) }, "Done", el("span", { class: "gi-n" }, done))),
+        el("button", { class: "when-link" + (!lk.done ? " on" : ""), onclick: show(false) }, "To identify", el("span", { class: "gi-n" }, todo)),
+        el("button", { class: "when-link" + (lk.done ? " on" : ""), onclick: show(true) }, "Identified", el("span", { class: "gi-n" }, done))),
       el("span", { class: "lk-msg" + (lk.error && !lk.uploading ? " err" : "") }, msg),
       el("div", { class: "act-views lk-tools" },
         el("span", { class: "lk-used" }, lk.max ? `${lkMB(lk.used)} of ${lkMB(lk.max)}` : ""),
@@ -5260,7 +5260,7 @@ function lkItemNode(x) {
             const b = e.currentTarget; if (b.classList.contains("saving")) return;
             b.classList.add("saving"); // (blue until it's saved)
             x.done = x.done ? 0 : 1; lk.open.delete(x.id); await lkSave(x, { done: !!x.done }); drawLookupHead(); drawLookupList();
-          } }, x.done ? "Not done" : "Done"),
+          } }, x.done ? "Not identified" : "Identified"),
           del))));
 }
 /* draw one item again (keeps what's being typed in it); opened: brought to the top of the page */
@@ -5306,7 +5306,7 @@ function drawLookupList() {
   const list = $("#threads");
   const rows = lk.items.filter((x) => !!x.done === lk.done);
   if (!rows.length) {
-    list.replaceChildren(el("p", { class: "view-note" }, lk.done ? "Nothing marked done yet." : lk.items.length ? "Everything has been looked up."
+    list.replaceChildren(el("p", { class: "view-note" }, lk.done ? "Nothing identified yet." : lk.items.length ? "Everything has been identified."
       : phone() ? "Nothing saved yet. Share a screenshot or screen recording to “Save to nrgfm”." : "Nothing saved yet. Upload, drag images or videos here, or paste one (⌘V). On the phone: share a screenshot or screen recording to “Save to nrgfm”."));
     return;
   }

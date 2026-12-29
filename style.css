@@ -1181,7 +1181,7 @@ html, body { touch-action: manipulation; }
 
 /* Threads: a dividing line above the very first thread too */
 /* (on the list, not on the first thread: a border on the thread would push its contents down) */
-@media (min-width: 641px) { body[data-view="threads"] #threads:not(:has(> .searching)):not(:has(> .result-item)) { border-top: 1px dotted var(--dots, var(--line-strong)); } }
+@media (min-width: 641px) { body:is([data-view="threads"], [data-view="tagged"]) #threads:not(:has(> .searching)):not(:has(> .result-item)) { border-top: 1px dotted var(--dots, var(--line-strong)); } }
 
 /* phone: an expanded thread's or tag's header (counter, Collapse) stays with the thread instead of pinning to the
    screen, and takes the box's colours (also the highlight when selected); the tag's name keeps its size and colour */
@@ -1565,6 +1565,7 @@ body.tags-off .tag-wrap { display: none; } /* (the key's lock closed: no tags un
 /* Lookup: screenshots and photos of songs to look up */
 .lk-row1 { align-items: baseline; margin-bottom: 0; }
 .act-row1.lk-row1 .lk-views { margin: 0; }
+@media (min-width: 641px) { .view-lookup { margin-top: -9px; padding-top: 12px; } }
 .act-row1.lk-row1 .lk-tools { margin: 0 0 0 auto; }
 .lk-views .gi-n { margin-left: 5px; }
 .lk-used { color: var(--muted); font-size: 13px; }
@@ -1992,11 +1993,9 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
    misses them doesn't play the track. Looks the same */
 @media (min-width: 641px) { .track.row-plays .row-links { align-self: stretch; margin: -6px -8px -6px -12px; padding: 6px 8px 6px 12px; cursor: default; } }
 
-/* Threads (computer): Sort at the end of the dotted line over the first post; the line stops where it starts */
+/* Threads and Archive (computer): Sort at the end of the dotted line over the first post; the line stops where it starts */
 .top-sort { position: relative; z-index: 3; height: 6px; } /* (a little more room under the header) */
 .top-sort[hidden] { display: none; }
 .top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); box-sizing: border-box; text-align: center; box-shadow: -6px 0 0 var(--bg), 2px 0 0 var(--bg); padding: 1px 0; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
 .top-sort .sort-label svg { vertical-align: -2px; margin-right: 6px; }
-.top-sort .menu-sort:hover .sort-label { color: var(--text); }
-.top-sort .menu-sort .sort-val { color: var(--jade); }
-.top-sort .menu-sort:hover .sort-val { text-decoration: underline dotted; text-underline-offset: 3px; }
+.top-sort .menu-sort:hover { color: var(--text); }

@@ -195,7 +195,7 @@ async function saveImages(req, env, ctx, src) {
     if (!TYPES[type]) return { error: "not an image or a video", status: 415 };
     if (!size) return { error: "empty", status: 400 };
     if (size > (type.startsWith("video/") ? MAX_VIDEO : MAX_IMAGE)) return { error: type.startsWith("video/") ? "video too big (95 MB at most)" : "image too big (25 MB at most)", status: 413 };
-    if (used + size > LOOKUP_MAX) return { error: "Lookup is full (6 GB): delete some first", status: 507 };
+    if (used + size > LOOKUP_MAX) return { error: "Identify is full (6 GB): delete some first", status: 507 };
     const id = Date.now().toString(36) + "-" + rand(4) + "." + TYPES[type];
     await env.SHOTS.put(id, body, { httpMetadata: { contentType: type } });
     await env.DB.prepare("INSERT INTO lookup (id, ts, type, size, src) VALUES (?1, ?2, ?3, ?4, ?5)")
@@ -222,7 +222,7 @@ async function saveImages(req, env, ctx, src) {
   }
   if (len > MAX_IMAGE) { // a big file without its type: into R2 first, then its first bytes say what it is
     if (len > MAX_VIDEO) return { error: "video too big (95 MB at most)", status: 413 };
-    if (used + len > LOOKUP_MAX) return { error: "Lookup is full (6 GB): delete some first", status: 507 };
+    if (used + len > LOOKUP_MAX) return { error: "Identify is full (6 GB): delete some first", status: 507 };
     const id = Date.now().toString(36) + "-" + rand(4);
     await env.SHOTS.put(id, req.body);
     const head = await env.SHOTS.get(id, { range: { offset: 0, length: 12 } });
