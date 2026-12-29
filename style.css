@@ -1996,5 +1996,7 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 .top-sort { position: relative; z-index: 3; height: 6px; } /* (a little more room under the header) */
 .top-sort[hidden] { display: none; }
 .top-sort .menu-sort { position: absolute; right: 0; top: 100%; transform: translateY(-50%); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
+.top-sort .sort-label svg { vertical-align: -2px; margin-right: 6px; }
+.top-sort .menu-sort:hover .sort-label { color: var(--text); }
 .top-sort .menu-sort .sort-val { color: var(--jade); }
 .top-sort .menu-sort:hover .sort-val { text-decoration: underline dotted; text-underline-offset: 3px; }

@@ -440,8 +440,11 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
   b.hidden = (view !== "threads" && view !== "tagged" && view !== "tags") || level() > 3;
   const on = view === "tagged" ? !!archiveShuffle : view === "tags" ? tagsByLatest : threadsByAdd;
   b.setAttribute("aria-pressed", String(on));
-  b.replaceChildren(el("span", { class: "sort-label" }, "Sort: "), el("span", { class: "sort-val" },
-    view === "tagged" ? (on ? "Shuffle" : "Date posted") : view === "tags" ? (on ? "Latest added" : "Alphabetical") : on ? "Latest added" : "Date posted"), " ▾");
+  const name = view === "tagged" ? (on ? "Shuffle" : "Date posted") : view === "tags" ? (on ? "Latest added" : "Alphabetical") : on ? "Latest added" : "Date posted";
+  const label = el("span", { class: "sort-label" }, up ? "" : "Sort: ");
+  if (up) label.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13V3M2.2 5.8 5 3l2.8 2.8M11 3v10M8.2 10.2 11 13l2.8-2.8"/></svg>'; // (⇅ instead of the word)
+  b.setAttribute("aria-label", "Sort: " + name);
+  b.replaceChildren(label, el("span", { class: "sort-val" }, name), up ? "" : " ▾");
 }
 matchMedia("(max-width: 640px)").addEventListener("change", () => drawThreadsSort());
 /* a press that just misses Sort on that line doesn't play the first post, whose box starts right under it */
