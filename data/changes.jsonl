@@ -3485,3 +3485,4 @@
 {"action": "tag", "ids": ["t1797017444_0"], "add": ["night drive"], "remove": [], "ts": 1798112811}
 {"url": "https://www.youtube.com/watch?v=h9McEemq8S8", "title": "Jamie xx & Gil Scott-Heron - Home (2011)", "thread": "p1792852297", "tags": [], "ts": 1798123748}
 {"action": "tag", "ids": ["t2097508236932556_0"], "add": ["experimental"], "remove": [], "ts": 1798528672}
+{"action": "tag", "ids": ["t2097508236932556_0"], "add": ["avant-garde jazz"], "remove": ["jazz", "experimental"], "ts": 1798528808}
