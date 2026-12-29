@@ -1,0 +1,14 @@
+{
+  "action": "tag",
+  "ids": [
+    "t2097508236932556_0"
+  ],
+  "add": [
+    "avant-garde jazz"
+  ],
+  "remove": [
+    "jazz",
+    "experimental"
+  ],
+  "ts": 1798528808
+}
