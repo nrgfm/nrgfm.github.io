@@ -3489,3 +3489,6 @@
 {"action": "tag", "ids": ["t2097508343599212_0"], "add": ["jazz-fusion", "morning"], "remove": [], "ts": 1798528946}
 {"action": "tag", "ids": ["t2097508343599212_0"], "add": [], "remove": ["jazz"], "ts": 1798529112}
 {"action": "tag", "ids": ["t1796027281_0"], "add": ["ambient hits"], "remove": ["ambient"], "ts": 1798541536}
+{"action": "tag", "ids": ["t1797952096_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798541633, "auto": "player"}
+{"action": "tag", "ids": ["t1797952043_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798541635, "auto": "player"}
+{"action": "tag", "ids": ["t1797952043_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798541633, "auto": "player"}
