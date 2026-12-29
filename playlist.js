@@ -177,7 +177,8 @@ const PL = window.PL = (() => {
   /* ---- the button at each track ---- */
   const svg = (d) => { const s = el("span", { class: "pl-i", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; return s; };
   const CHECK = '<path d="m3.5 8.5 3 3 6-7"/>';
-  const NAMES = { off: ["+ Playlist", "Add to playlist"], on: ["✓ Playlist", "Remove from the playlist"], played: ["✓ Played", "Played, add to the playlist again"] };
+  const PLUS = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 5v6M5 8h6"/></svg>'; // (⊕, drawn: the sign itself looks different on every computer)
+  const NAMES = { off: [null, "Add to playlist"], on: ["✓ Playlist", "Remove from the playlist"], played: ["✓ Played", "Played, add to the playlist again"] };
   const states = () => { // (each track's: on while it's still to come, played from when it starts)
     const m = new Map(), k = S.done + (active() ? 1 : 0);
     S.list.forEach((e, i) => { if (!e.gone && m.get(e.id) !== "on") m.set(e.id, i < k ? "played" : "on"); });
@@ -187,7 +188,7 @@ const PL = window.PL = (() => {
   function addBtn(tr) {
     if (!playable(tr)) return null;
     const b = el("button", { type: "button", class: "linkbtn pl-add", "data-tid": tr.id, onclick: (e) => { e.stopPropagation(); press(byId.get(tr.id) || tr); } },
-      ...Object.keys(NAMES).map((k) => el("span", { "data-is": k }, NAMES[k][0]))); // (all take their room, so nothing shifts)
+      ...Object.keys(NAMES).map((k) => { const n = el("span", { "data-is": k }, NAMES[k][0]); if (!NAMES[k][0]) n.innerHTML = PLUS; return n; })); // (all take their room, so nothing shifts)
     label(b, states().get(tr.id));
     return b;
   }
