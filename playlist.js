@@ -210,9 +210,9 @@ const PL = window.PL = (() => {
     S.list.splice(Math.max(j, S.done + (active() ? 1 : 0)), 0, e);
     save(); draw(true);
   }
-  /* Clear: as Remove pressed at every track (played ones too; not the one playing, and what follows by itself stays). Each can
+  /* Clear: as Remove pressed at every track (played ones too; not the one playing, and with it what follows by itself stays). Each can
      be kept with its own Undo; the Undo at the top brings back all that are still on their way out */
-  const clearable = () => { const on = active(); return S.list.filter((e, k) => !e.gone && !(on && k === S.done)); };
+  const clearable = () => { const on = active(); return [...S.list.filter((e, k) => !e.gone && !(on && k === S.done)), ...(on ? [] : S.rest.filter((e) => !e.gone))]; }; // (nothing playing: what follows goes too)
   function clear() {
     if (Date.now() - swapped < 400) return; swapped = Date.now();
     load();
@@ -225,7 +225,7 @@ const PL = window.PL = (() => {
     if (Date.now() - swapped < 400) return; swapped = Date.now();
     load();
     const us = new Set(cleared.us); cleared = null;
-    for (const e of S.list) if (us.has(e.u)) { delete e.gone; delete e.all; }
+    for (const e of [...S.list, ...S.rest]) if (us.has(e.u)) { delete e.gone; delete e.all; }
     save(); draw();
   }
 
@@ -523,7 +523,7 @@ const PL = window.PL = (() => {
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
       rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null, empty ? el("p", { class: "pl-empty" }, "Nothing here yet. Tap a track to add it, tap it twice to play it.") : null);
     panel.replaceChildren(el("div", { class: "pl-head" }, level() <= 3 && !ph ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byTags), "aria-label": "Playlist, tags under the tracks", onclick: flip }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
-      sum.length ? `${sum.length} ${sum.length === 1 ? "track" : "tracks"} · ${mins(sum.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${level() === 1 || cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "", linkBtn(), level() === 1 && (cleared || clearable().length) ? " · " : null,
+      sum.length ? `${sum.length} ${sum.length === 1 ? "track" : "tracks"} · ${mins(sum.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${level() === 1 || cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "", ...(cleared && !coming.length ? [] : [linkBtn(), level() === 1 && (cleared || clearable().length) ? " · " : null]),
       cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), el("p", { class: "pl-note", hidden: !note }, note), list); // (Undo comes where Clear was)
     panel.hidden = false;
     placeSidePanel(panel);
