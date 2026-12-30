@@ -26,6 +26,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       WRITE_TOKEN: ${{ secrets.NRGFM_WRITE_TOKEN }}
       GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       CI: "true"
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +61,8 @@ jobs:
           if [ -n "$WRITE_TOKEN" ]; then printf %s "$WRITE_TOKEN" | $W secret put GH_WRITE; else echo "::warning::No NRGFM_WRITE_TOKEN secret: level-2 logins can look but not save."; fi
           # Lookup reads the artist and title in each image with the repository's Gemini key
           if [ -n "$GEMINI_KEY" ]; then printf %s "$GEMINI_KEY" | $W secret put GEMINI_KEY; else echo "::warning::No GEMINI_API_KEY secret: Lookup can't read the images."; fi
+          # the playlist's Link (Google sign-in for the owner's YouTube)
+          if [ -n "$YT_ID" ] && [ -n "$YT_SECRET" ]; then printf %s "$YT_ID" | tr -d '[:space:]' | $W secret put YT_ID; printf %s "$YT_SECRET" | tr -d '[:space:]' | $W secret put YT_SECRET; echo "YouTube secrets: set"; else echo "::warning::No YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET secrets: the playlist's Link doesn't work."; fi
           $W secret delete GEMINI_KEY2 --force >/dev/null 2>&1 || true  # (the second key isn't used any more)
       - name: Save the address
         env:

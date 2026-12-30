@@ -23,12 +23,13 @@ const PL = window.PL = (() => {
       if (k < 0) S.list.splice(S.done, 0, { u: cur.u, id: cur.tr.id }); else S.done = k;
     }
   };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} linkSoon(); };
   const active = () => !!(playing && playing.thread === Q && cur);
   const at = (u) => S.list.findIndex((e) => e.u === u);
   const trOf = (e) => byId.get(e.id) || (cur && e.u === cur.u ? cur.tr : null);
   const ok = (e) => !e.gone && !!trOf(e);
-  const index = () => { byId = new Map(); for (const t of threads) if (t.kind !== "tag") for (const tr of t.tracks) byId.set(tr.id, tr); };
+  const index = () => { byId = new Map(); for (const t of threads) if (t.kind !== "tag") for (const tr of t.tracks) if (tr.platform !== "bandcamp") byId.set(tr.id, tr); };
+  const canAdd = (tr) => playable(tr) && tr.platform !== "bandcamp"; // (Bandcamp's player can't be told to play or say when it ends: it plays by itself, outside the playlist)
   const purge = (now) => {
     let changed = false;
     S.list = S.list.filter((e, k) => {
@@ -104,6 +105,8 @@ const PL = window.PL = (() => {
   }
   function adoptAll(tagged) { // (the shown ones and the rest of them)
     load(); index();
+    const many = S.rest.filter((x) => ok(x) && (!tagged || userTagged(trOf(x)))).length;
+    if (isLinked() && !sure("rest" + tagged, many)) { const b = document.activeElement; panel.querySelectorAll(".pl-from-btns .pl-word").forEach((x) => { if (x === b || x.textContent === (tagged ? "Add with tags" : "Add all")) x.textContent = `Add ${many}?`; }); setTimeout(() => draw(true), 4000); return; }
     for (const e of S.rest.filter((x) => ok(x) && (!tagged || userTagged(trOf(x))))) take(e.u);
     moved = true; save(); draw();
   }
@@ -115,7 +118,7 @@ const PL = window.PL = (() => {
     const from = t.kind === "tag" || t.mix ? t.name || "the list" : "the thread";
     const skip = new Set(S.list.slice(S.done).filter((e) => !e.gone).map((e) => e.id)), out = [];
     skip.add(tr0.id);
-    for (const tr of [...t.tracks.slice(i + 1), ...t.tracks.slice(0, Math.max(0, i))]) { if (!tr.id || skip.has(tr.id) || !playable(tr)) continue; skip.add(tr.id); out.push({ u: newU(), id: tr.id }); }
+    for (const tr of [...t.tracks.slice(i + 1), ...t.tracks.slice(0, Math.max(0, i))]) { if (!tr.id || skip.has(tr.id) || !canAdd(tr)) continue; skip.add(tr.id); out.push({ u: newU(), id: tr.id }); }
     return { from, out };
   }
   /* a phone: one tap adds the track at the end (another takes it out again, as + Playlist); two taps play it right away, and so
@@ -142,6 +145,7 @@ const PL = window.PL = (() => {
   function pressed(t, i) {
     const tr = t.tracks[i];
     if (busy || t.kind === "queue" || !tr || !tr.id || !document.body.classList.contains("pl-playlist")) return false;
+    if (tr.platform === "bandcamp") return false;
     if (!playable(tr)) return active(); // (nothing to hear: the music goes on)
     load(); index();
     if (phone()) { tap(t, i, tr); return true; }
@@ -252,7 +256,7 @@ const PL = window.PL = (() => {
   /* ---- the button at each track ---- */
   const svg = (d) => { const s = el("span", { class: "pl-i", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; return s; };
   const CHECK = '<path d="m3.5 8.5 3 3 6-7"/>';
-  const NAMES = { off: ["+ Playlist", "Add to playlist"], on: ["✓ Playlist", "Remove from the playlist"], now: ["▸ Playing", "Playing, add to the playlist again"], played: ["✓ Played", "Played, add to the playlist again"] };
+  const NAMES = { off: ["+ Playlist", "Add to playlist"], on: ["✓ Playlist", "Remove from the playlist"], now: ["Playing", "Playing, add to the playlist again"], played: ["✓ Played", "Played, add to the playlist again"] };
   const states = () => { // (each track's: on while it's still to come, now while it plays, played after that)
     const m = new Map(), k = S.done + (active() ? 1 : 0);
     S.list.forEach((e, i) => { if (!e.gone && m.get(e.id) !== "on") m.set(e.id, i < k ? "played" : "on"); });
@@ -261,15 +265,15 @@ const PL = window.PL = (() => {
   };
   const label = (b, st = "off") => { b.dataset.st = st; b.setAttribute("aria-label", NAMES[st][1]); };
   function addBtn(tr) {
-    if (!playable(tr)) return null;
+    if (!canAdd(tr)) return null;
     const b = el("button", { type: "button", class: "linkbtn pl-add", "data-tid": tr.id, onclick: (e) => { e.stopPropagation(); press(byId.get(tr.id) || tr); } },
-      ...Object.keys(NAMES).map((k) => el("span", { "data-is": k }, NAMES[k][0]))); // (all take their room, so nothing shifts)
+      ...Object.keys(NAMES).map((k) => el("span", { "data-is": k }, k === "now" ? el("i", { class: "pl-bars", "aria-hidden": "true" }) : null, NAMES[k][0]))); // (all take their room, so nothing shifts)
     label(b, states().get(tr.id));
     return b;
   }
 
   /* Tags: + Playlist on a tag's box: all its tracks, in the order (and years) its list has; again: takes them out */
-  const inTag = (t) => tagPlaylist(t).tracks.filter((tr) => tr.id && playable(tr));
+  const inTag = (t) => tagPlaylist(t).tracks.filter((tr) => tr.id && canAdd(tr));
   const tagIn = (t, st) => { const l = inTag(t); return l.length > 0 && l.every((tr) => st.get(tr.id) === "on"); };
   const labelTag = (b, st) => { const t = threads.find((x) => x.kind === "tag" && x.name === b.dataset.tag), on = !!t && tagIn(t, st); b.classList.toggle("on", on); b.textContent = on ? "✓ Playlist" : "+ Playlist"; };
   function tagBtn(t, line) { // (line: on the tag's own page, at the end of the line with Shuffle)
@@ -277,6 +281,7 @@ const PL = window.PL = (() => {
       e.preventDefault(); e.stopPropagation();
       if (Date.now() - lastAdd < 400) return; lastAdd = Date.now();
       load(); index();
+      if (isLinked() && !tagIn(t, states()) && !sure("tag " + t.name, inTag(t).length)) { b.textContent = `Add ${inTag(t).length}?`; setTimeout(() => labelTag(b, states()), 4000); lastAdd = 0; return; }
       const st = states(), l = inTag(t), k0 = S.done + (active() ? 1 : 0);
       if (tagIn(t, st)) { const ids = new Set(l.map((x) => x.id)); S.list.forEach((x, k) => { if (k >= k0 && ids.has(x.id) && !x.gone) x.gone = Date.now(); }); }
       else {
@@ -320,7 +325,7 @@ const PL = window.PL = (() => {
   // sel: (a phone: the row whose words show, after a tap on it; elsewhere the pointer does that)
   function select(u) { sel = sel === u ? null : u; for (const n of panel.querySelectorAll(".pl-row")) n.classList.toggle("sel", n.dataset.u === sel); }
   // where a row is in the list by itself (the one playing may be held at the top or bottom, so: from the row before it)
-  const topOf = (n) => { const l = n.parentNode, p = n.previousElementSibling; return p && p.offsetHeight ? p.getBoundingClientRect().bottom + 2 : l.getBoundingClientRect().top - l.scrollTop; };
+  const topOf = (n) => { const l = n.parentNode, p = n.previousElementSibling; return l.getBoundingClientRect().top - l.scrollTop + (p && p.offsetHeight ? p.offsetTop - (p.offsetParent === l ? 0 : l.offsetTop) + p.offsetHeight + 2 : 0); }; // (by its place in the page, not where it's drawn: rows may be on the move)
   function toNow() {
     const l = panel.querySelector(".pl-list"), n = l && l.querySelector(".pl-row.now"); if (!n) return;
     l.scrollTo({ top: l.scrollTop + topOf(n) - l.getBoundingClientRect().top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -475,7 +480,7 @@ const PL = window.PL = (() => {
     const before = soft ? looks(states1) : new Map(); shown = states1;
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
       rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null, empty ? el("p", { class: "pl-empty" }, "Nothing here yet. Tap a track to add it, tap it twice to play it.") : null);
-    panel.replaceChildren(el("div", { class: "pl-head" }, level() <= 3 && !ph ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byTags), "aria-label": "Playlist, tags under the tracks", onclick: flip }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
+    panel.replaceChildren(el("div", { class: "pl-head" }, level() <= 3 && !ph ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byTags), "aria-label": "Playlist, tags under the tracks", onclick: flip }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"), linkBtn(), el("span", { class: "pl-sum" },
       coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "",
       cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), list); // (Undo comes where Clear was)
     panel.hidden = false;
@@ -503,8 +508,8 @@ const PL = window.PL = (() => {
     } else if (r) { // (one just added)
       const n = list.querySelector(`[data-u="${r}"]`);
       if (n) { // (added at the end: the list stays where it is; pressed on a page: not behind the one playing)
-        const h = list.querySelector(".pl-row.now"), under = (h ? h.getBoundingClientRect().bottom + 2 : over.top) - n.getBoundingClientRect().top; if (under > 1) list.scrollTop -= under;
-        const y = topOf(headOf(list)) - over.top; if (y > 1 && !panel.matches(":hover")) list.scrollTop += y; // (it was at what has been played: back to the one playing)
+        const head = headOf(list), y = topOf(head) - over.top, isNext = n.previousElementSibling === head || n === head;
+        if (isNext || (y > 1 && !panel.matches(":hover"))) list.scrollTop += y; // (it comes next: up to the one playing, so it shows right under it. Also back from what has been played)
         n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); }
     }
     if (!was.size || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -573,6 +578,81 @@ const PL = window.PL = (() => {
     q.replaceChildren(...(all ? [el("span", { class: "pl-at", "data-all": all }, fmtTime(t || 0)), ` / ${all}`] : []));
     n.querySelector(".pl-prog i").style.width = (dur > 0 ? Math.min(100, (t / dur) * 100) : 0) + "%";
   }
+
+  /* ---- Link (only with the key): the playlist is mirrored to an unlisted YouTube playlist (worker/src/youtube.js), so another
+     computer can play it at tiny.cc/nrgcc. A press asks first, on and off. It goes off by itself after six hours ---- */
+  const LINK = "nrgfm-yt", BIG = 30; // (BIG: that many tracks at once are asked about, YouTube allows about 200 changes a day)
+  let link = {}; try { link = JSON.parse(localStorage.getItem(LINK) || "{}"); } catch {} // {connected, until, ids: what was sent last}
+  let asked = null, note = "", syncT = null, syncing = false, waiting = null; // (asked: Link pressed once; note: what's wrong or going on)
+  const isLinked = () => level() === 1 && link.until > Date.now() / 1000;
+  const keep = () => { try { localStorage.setItem(LINK, JSON.stringify(link)); } catch {} };
+  let sureOf = null; const sure = (k, n) => { if (n <= BIG || (sureOf && sureOf.k === k && Date.now() - sureOf.at < 4000)) { sureOf = null; return true; } sureOf = { k, at: Date.now() }; return false; };
+  const ytIds = () => S.list.map((e) => trOf(e)).filter((tr) => tr && tr.yt && playable(tr)).map((tr) => tr.yt); // (one just removed stays in until its Undo is gone)
+  async function ytApi(path, body) {
+    for (let k = 0; !ACT_URL && k < 40; k++) await new Promise((r) => setTimeout(r, 250));
+    const r = await fetch(ACT_URL + "/youtube/" + path + (body ? "" : "?who=" + encodeURIComponent(DEVICE_ID)), { method: body ? "POST" : "GET", headers: { Authorization: "Bearer " + getToken(), "Content-Type": "text/plain" }, body: body && JSON.stringify({ who: DEVICE_ID, ...body }) });
+    const d = await r.json().catch(() => ({})); if (!r.ok && !d.error) d.error = String(r.status); return d;
+  }
+  const linkLabel = () => (syncing === "first" ? "Linking…" : waiting ? "Waiting for Google…" : asked ? (isLinked() ? "Unlink?" : ytIds().length > BIG ? `Link ${ytIds().length} tracks?` : "Link it?") : isLinked() ? (note || "Linked") : note || "Link");
+  function linkBtn() {
+    if (level() !== 1) return null;
+    return el("button", { type: "button", class: "pl-word pl-link" + (isLinked() ? " on" : "") + (asked ? " ask" : ""), onclick: (e) => { e.stopPropagation(); pressLink(); } }, linkLabel());
+  }
+  const showLink = () => panel.querySelectorAll(".pl-link").forEach((b) => b.replaceWith(linkBtn() || ""));
+  function pressLink() {
+    if (waiting) { clearInterval(waiting); waiting = null; showLink(); return; }
+    if (!asked) { note = ""; asked = setTimeout(() => { asked = null; showLink(); }, 4000); showLink(); return; }
+    clearTimeout(asked); asked = null;
+    if (isLinked()) { link.until = 0; link.ids = ""; keep(); showLink(); ytApi("link", { on: false }).catch(() => {}); return; }
+    if (link.connected) linkOn(); else connect();
+  }
+  async function connect() { // (once: Google asks whether nrgfm may change the playlist; the page for it is opened at once, or the browser would stop it)
+    const w = window.open("about:blank", "_blank");
+    const end = (t) => { clearInterval(waiting); waiting = null; note = t || ""; showLink(); };
+    waiting = -1; showLink();
+    try {
+      const d = await ytApi("connect", {}); if (!d.url) { if (w) w.close(); end(d.error === "secrets" ? "The Google keys are missing" : "Link failed"); return; }
+      if (w) w.location.href = d.url; else location.href = d.url;
+      const t0 = Date.now();
+      waiting = setInterval(async () => {
+        if (Date.now() - t0 > 600000) { end(); return; }
+        const s = await ytApi("status").catch(() => ({})); if (s.connected && waiting) { end(); link.connected = true; keep(); linkOn(); }
+      }, 3000);
+    } catch { if (w) w.close(); end("No connection"); }
+  }
+  async function linkOn() {
+    syncing = "first"; note = ""; showLink();
+    try {
+      const d = await ytApi("link", { on: true });
+      if (d.need) { link.connected = false; note = "Press again to sign in"; } // (the access was taken back)
+      else if (d.on) { link.until = d.until; link.ids = ""; } else note = "Link failed";
+    } catch { note = "No connection"; }
+    keep();
+    if (!isLinked()) { syncing = false; showLink(); return; }
+    await linkSync();
+  }
+  function linkSoon() { if (!isLinked()) return; clearTimeout(syncT); syncT = setTimeout(linkSync, 2500); }
+  async function linkSync() { // (a few changes at a time, until there are none left)
+    clearTimeout(syncT); if (syncing === true) { linkSoon(); return; }
+    if (!isLinked()) { syncing = false; showLink(); return; }
+    if (!threads.length) { linkSoon(); return; }
+    index(); const first = syncing === "first"; if (!first) syncing = true;
+    let fails = 0;
+    try {
+      while (isLinked()) {
+        const ids = ytIds(), key = ids.join(" "); if (key === link.ids) break;
+        let d; try { d = await ytApi("sync", { ids }); } catch { d = { error: "net" }; }
+        if (d.off) { link.until = 0; link.ids = ""; keep(); break; } // (linked from another browser since, or six hours have passed)
+        if (d.need) { link.until = 0; link.connected = false; note = "Press again to sign in"; keep(); break; }
+        if (d.full) { note = "Linked, YouTube's limit for today is reached"; break; }
+        if (d.busy || d.error) { if (++fails > 5) { note = "Linked, but YouTube doesn't answer"; clearTimeout(syncT); syncT = setTimeout(linkSync, 60000); break; } await new Promise((r) => setTimeout(r, 2000 * fails)); continue; }
+        fails = 0; note = ""; if (!d.left) { link.ids = key; keep(); }
+      }
+    } finally { syncing = false; showLink(); }
+  }
+  setInterval(() => { if (link.until && !isLinked()) { link.until = 0; link.ids = ""; note = ""; keep(); showLink(); } }, 30000);
+  addEventListener("storage", (e) => { if (e.key === LINK) { try { link = JSON.parse(e.newValue || "{}"); } catch {} showLink(); } });
+  setTimeout(() => { if (level() === 1) ytApi("status").then((d) => { if (d.connected === undefined) return; link.connected = d.connected; link.until = d.mine ? d.until : 0; if (!d.mine) link.ids = ""; keep(); showLink(); linkSoon(); }).catch(() => {}); }, 1500);
 
   /* ---- drag a row (by its grip) to another place in what comes ---- */
   let dropped = 0;

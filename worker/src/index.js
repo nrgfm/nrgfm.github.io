@@ -23,6 +23,7 @@
    POST /lookup/del  (key)  {id}: deleted for good (the image too). Everything marked done is deleted every night (cron)
    POST /lookup/key  (key)  a new upload key for the phone (the old one stops working); shown once
    "key": the site's GitHub key (Authorization: Bearer …), accepted when it can write to the nrgfm repository. */
+import { youtube } from "./youtube.js";
 const REPO = "nrgfm/nrgfm.github.io";
 const ORIGINS = ["https://nrgfm.github.io", "http://localhost:8765", "http://127.0.0.1:8765"];
 const YEAR = 365 * 86400;
@@ -254,6 +255,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/";
     try {
+      const y = await youtube(req, env, url, path, isOwner, json, rand); // (the playlist's Link, youtube.js)
+      if (y) return y;
       if (path === "/play" && req.method === "POST") {
         const p = await req.json().catch(() => ({}));
         const id = str(p.id, 64), who = str(p.who, 64);

@@ -1706,6 +1706,7 @@ function showPlayBtn() {
   const on = wantPlay !== null ? wantPlay : soundOn;
   $("#playBtn").textContent = on ? "Pause" : "Play";
   $("#playBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  document.body.classList.toggle("is-paused", !on); // (the bars at the track playing stand still)
 }
 function requestPlay(on) {
   wantPlay = on; clearTimeout(wantTimer);
@@ -2259,6 +2260,13 @@ function closeDock() {
   syncDockSpace();
 }
 $("#closeBtn").onclick = closeDock;
+/* a phone: what's seldom needed lies over the top of the video, behind ··· (Copy info, Copy link, Source, Flag, Eject) */
+const moreHome = ["#infoBtn", "#copyBtn", "#sourceBtn", "#flagBtn", "#closeBtn"].map((q) => { const n = $(q); return { n, mark: n.parentNode.insertBefore(document.createComment(""), n) }; });
+function placeMore() { for (const { n, mark } of moreHome) phone() ? $("#moreBox").append(n) : mark.after(n); if (!phone()) openMore(false); }
+function openMore(on) { $("#dock").classList.toggle("more-open", on); $("#moreBtn").setAttribute("aria-expanded", String(on)); }
+$("#moreBtn").onclick = () => openMore(!$("#dock").classList.contains("more-open"));
+document.addEventListener("click", (e) => { if (!e.target.closest("#moreBtn, #infoBtn, #copyBtn, #flagBtn")) openMore(false); });
+matchMedia("(max-width: 640px)").addEventListener("change", placeMore); placeMore();
 
 function syncDockSpace() {
   const d = $("#dock");
