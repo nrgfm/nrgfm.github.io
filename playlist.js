@@ -283,7 +283,7 @@ const PL = window.PL = (() => {
   const tagsShown = () => byTags && level() <= 3; // (without a login no tags are shown anywhere)
   const flip = () => { byTags = !byTags; try { localStorage.setItem("nrgfm-pl-sub", byTags ? "tags" : "length"); } catch {} draw(true); };
   function row(e, st, no) { // (st: played, now, next or rest; no: its number among those to come)
-    const tr = trOf(e), x = info(tr), u = e.u, tags = tagsShown(), len = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && !isAutoTag(g)).join(", ") : lenOf(tr) ? fmtTime(lenOf(tr)) : "", now = st === "now";
+    const tr = trOf(e), x = info(tr), u = e.u, tags = tagsShown(), len = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && !isAutoTag(g)).map((g) => el("span", { class: "pl-tg" }, g)) : lenOf(tr) ? fmtTime(lenOf(tr)) : "", now = st === "now";
     const sub = e.gone ? [el("span", {}, "Removed"), word("Undo", () => undo(u)), count(e.gone)]
       : now ? el("span", { class: tags ? "pl-tags" : "pl-time" }, len)
       : [el("span", { class: "pl-len" }, len), el("span", { class: "pl-words" }, st === "rest" ? [word("Add", () => adopt(u)), word("Remove", () => remove(u))] : [word("Play next", () => next(u)), // (a played one can only be played again)

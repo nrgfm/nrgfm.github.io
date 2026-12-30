@@ -122,3 +122,6 @@ body.pl-random.can-add #menu [data-view="random"] { display: none; }
 body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-playlist .pl-tag.on { display: block; }
 .tg-card:is(:hover, .kb-on) .pl-tag { background: var(--surface); }
 .pl-tag.on { color: var(--jade); }
+/* the tags under the tracks look as they do everywhere: dotted, apart from each other (only smaller) */
+.pl-panel .pl-row .pl-sub .pl-tg { display: inline; margin-right: 8px; color: color-mix(in srgb, var(--text) 50%, transparent); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
