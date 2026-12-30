@@ -371,7 +371,6 @@ const PL = window.PL = (() => {
   const above = (l) => { const n = headOf(l); return n ? topOf(n) - l.getBoundingClientRect().top : 0; }; // (how much of what has been played shows)
   function rest1() {
     const l = listOf(); if (!l || panel.hidden || drag || touching) return;
-    if (pins.length && folded(l) && l.scrollTop < 2) unpin();
     if (folded(l)) { if (ph() && l.scrollTop < NEAR) unfold(); return; }
     const y = above(l);
     if (y > 1 && y <= NEAR && l.querySelector(".pl-row.played") && (ph() || matchMedia("(hover: hover)").matches)) { toNow(); return; } // (only a sliver of the last one played: back, and folded when it's there)
@@ -456,15 +455,29 @@ const PL = window.PL = (() => {
       if (f.badge) { const b = f.badge; b.classList.add("off"); if (f.a.startsWith("played")) b.style.opacity = .75; th.append(b); b.animate([{}, { opacity: 0 }], { ...o, fill: "both" }).onfinish = () => b.remove(); }
     }
   }
-  /* A track pressed on the page while the list is scrolled down: the list stays where it is, and the track is held right under the
-     one playing (as if that had grown), until the list is scrolled up to it: there it simply goes on in its place */
-  let pins = [];
-  function pin(list) {
-    const head = list.querySelector(".pl-row.now"); let n = head && head.nextElementSibling, top = head ? head.offsetHeight + 2 : 0; const ok1 = [];
-    while (n && ok1.length < pins.length && n.matches(".next") && pins.includes(n.dataset.u)) { n.classList.add("pin"); n.style.top = top + "px"; top += n.offsetHeight + 2; ok1.push(n.dataset.u); n = n.nextElementSibling; }
-    pins = ok1;
+  /* A track pressed on the page while the list is scrolled down: the list stays where it is, and the track shows up under the one
+     playing (a copy: the row itself is in its place further up), with time to remove it again, and fades away. The pointer on it holds it */
+  let toast = null; // {u, box, t}
+  const STAY = 3000, AWAY = 600;
+  const offToast = () => { if (!toast) return; clearTimeout(toast.t); toast.box.remove(); toast = null; };
+  function away(ms) {
+    if (!toast) return; clearTimeout(toast.t); const box = toast.box;
+    toast.t = setTimeout(() => { if (box.matches(":hover")) { away(600); return; } const a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: AWAY, easing: "ease", fill: "forwards" });
+      box.addEventListener("pointerenter", () => { if (toast && toast.box === box) { a.cancel(); away(600); } }, { once: true });
+      a.onfinish = () => { if (toast && toast.box === box) offToast(); }; }, ms);
   }
-  function unpin() { pins = []; for (const n of panel.querySelectorAll(".pl-row.pin")) { n.classList.remove("pin"); n.style.top = ""; } }
+  function showToast(list, fresh) { // (made anew with the list, so it says what it is now: also removed, with its Undo)
+    if (!toast) return;
+    const e = S.list.find((x) => x.u === toast.u), now = list.querySelector(".pl-row.now"), k = e ? S.list.indexOf(e) : -1;
+    if (!e || !now || k <= S.done) { offToast(); return; }
+    const old = toast.box, n = row(e, "next", e.gone ? 0 : S.list.slice(S.done + 1, k + 1).filter(ok).length); n.removeAttribute("data-u");
+    const box = el("div", { class: "pl-list pl-toast", style: `left:${list.offsetLeft}px;width:${list.clientWidth}px;top:${list.offsetTop + now.offsetHeight + 2}px` }, n);
+    box.addEventListener("wheel", (ev) => { list.scrollTop += ev.deltaY; }, { passive: true });
+    toast.box = box; if (old) old.remove(); panel.append(box);
+    if (fresh) for (const q of [".pl-th", ".browse-text"]) n.querySelector(q).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" });
+    if (fresh) n.animate([{ background: "var(--surface-2)" }, { background: "var(--bg)" }], { duration: 900, easing: "ease-out" });
+    away(STAY);
+  }
   const REST_MAX = 40; // (that many of what follows are shown; the archive can have thousands)
   const first = (l) => l.querySelector(".pl-row.next") || l.querySelector(".pl-row.rest");
   const headBtn = () => { const b = $("#addBtn"), t = document.body.classList.contains("pl-random") ? "Random" : "Add track"; if (b.textContent !== t) b.textContent = t; }; // (Playlist mode: Random in its place)
@@ -480,7 +493,7 @@ const PL = window.PL = (() => {
     const follows = S.rest.filter((e) => trOf(e)), rest = follows.slice(0, REST_MAX), withTags = level() <= 3 ? follows.filter((e) => userTagged(trOf(e))).length : 0, some = withTags > 0 && withTags < follows.length; // (some: only when it makes a difference)
     document.body.classList.toggle("pl-random", wide && !ph && m === "playlist"); headBtn();
     const empty = !rows.length && !rest.length && !cleared;
-    if (!wide || m !== "playlist" || (ph ? !open : empty)) { panel.hidden = true; swap(); return; }
+    if (!wide || m !== "playlist" || (ph ? !open : empty)) { panel.hidden = true; offToast(); swap(); return; }
     const old = panel.querySelector(".pl-list"), y = old ? old.scrollTop : 0, was = new Map();
     if (!panel.hidden && !still) for (const r of panel.querySelectorAll("[data-u]")) was.set(r.dataset.u, r.getBoundingClientRect().top);
     const leaving = old && !panel.hidden && !still && Date.now() - glide < 100 // (another track plays: what the rows looked like just before)
@@ -511,7 +524,7 @@ const PL = window.PL = (() => {
     if (cur && real.u === cur.u && real.dur > 0) time(real.t, real.dur); else time(lastTime, expectDur); // (as it was shown last)
     fade(list, before, !!leaving);
     const sent = moved; moved = false;
-    const r = reveal, over = list.getBoundingClientRect(); reveal = null;
+    const r = reveal, over = list.getBoundingClientRect(); let popped = false; reveal = null;
     if (r === "first") { // (the page just opened, or the playlist came back: past what has been played)
       const n = first(list);
       if (n) list.scrollTop += topOf(n) - over.top; else list.scrollTop = list.scrollHeight;
@@ -523,10 +536,10 @@ const PL = window.PL = (() => {
       if (n) { // (added at the end: the list stays where it is; pressed on a page: not behind the one playing)
         const head = headOf(list), y = topOf(head) - over.top;
         if (y > 1 && !panel.matches(":hover")) list.scrollTop += y; // (it was at what has been played: back to the one playing)
-        else if (y < -1 && n.previousElementSibling === head && n !== head) { pins = [r, ...pins.filter((u) => u !== r)].slice(0, 3); for (const q of [".pl-th", ".browse-text"]) n.querySelector(q).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" }); }
-        n.animate([{ background: "var(--surface-2)" }, { background: pins[0] === r ? "var(--bg)" : "transparent" }], { duration: 900, easing: "ease-out" }); }
+        else if (y < -1 && n.previousElementSibling === head && n !== head) { offToast(); toast = { u: r, box: null, t: 0 }; popped = true; }
+        n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); }
     }
-    pin(list);
+    showToast(list, popped);
     if (!was.size || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (leaving || sent) still0 = Date.now() + (leaving ? GROW : SLIDE);
     if (leaving) grow(list, was, leaving); else slide(list, was, null, { duration: SLIDE, easing: "ease-out" });
@@ -677,7 +690,7 @@ const PL = window.PL = (() => {
     const g = e.target.closest("[data-grip]"), r = g && g.closest(".pl-row"), list = r && r.closest(".pl-list");
     if (!list || e.button !== 0) return;
     e.preventDefault();
-    if (r.matches(".pin")) list.scrollTop = 0; unpin(); // (held at the top: up to where it really is, the same spot)
+    offToast();
     const rows = [...list.children].filter((n) => n.matches(".pl-row.next")), k = rows.indexOf(r);
     const off = list.getBoundingClientRect().top - list.scrollTop;
     const pos = rows.map((n) => { const b = n.getBoundingClientRect(); return { top: b.top - off, h: b.height }; });

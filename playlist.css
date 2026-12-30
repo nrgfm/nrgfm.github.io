@@ -96,9 +96,11 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-ghosts { position: absolute; overflow: hidden; pointer-events: none; z-index: 4; } /* the one before it, on its way out */
 .pl-ghosts .pl-row { position: absolute; bottom: auto; margin: 0; }
 
-/* just pressed on the page while the list is scrolled down: held under the one playing */
-.pl-list .pl-row.pin { position: sticky; z-index: 2; background: var(--bg); box-shadow: 0 -2px 0 var(--bg), 0 2px 0 var(--bg), 0 12px 12px -10px #000; }
-.pl-panel .pl-list.sliding .pl-row.pin { background: var(--bg); }
+/* just pressed on the page while the list is scrolled down: a copy of it under the one playing, for a moment */
+.pl-panel .pl-toast { position: absolute; z-index: 5; margin: 0; padding: 0; overflow: visible; }
+.pl-panel .pl-toast .pl-row { background: var(--bg); box-shadow: 0 -2px 0 var(--bg), 0 2px 0 var(--bg), 0 12px 12px -10px #000; }
+.pl-panel .pl-toast .pl-row:not(.gone):hover { background: var(--surface); }
+.pl-toast .pl-words > .pl-word:is(:first-child, .pl-move) { display: none; } /* (it's next already: only Remove) */
 
 /* removed, for ten seconds: greyed out where it was */
 .pl-row.gone, .pl-row.gone:is(:hover, .hov) { background: none; }
