@@ -47,7 +47,10 @@ async function yt(env, q, method, path, body) {
     if (r.ok) return r.status === 204 ? {} : r.json();
     const d = await r.json().catch(() => ({})), e = (d.error && d.error.errors && d.error.errors[0] && d.error.errors[0].reason) || String(r.status);
     if (/quotaExceeded|dailyLimitExceeded/.test(e)) { q.n = DAY_UNITS; throw { full: true }; }
-    if (r.status === 401) { access = null; throw { error: "YouTube refused the access", status: 401 }; }
+    const text = String((d.error && d.error.message) || "").replace(/<[^>]+>/g, "").slice(0, 200);
+    await set(env, "yt_err", JSON.stringify({ ts: now(), what: method + " " + path.split("?")[0], status: r.status, reason: e, text })); // (the last thing that went wrong)
+    if (/youtubeSignupRequired|accessNotConfigured|insufficientPermissions|channelClosed|channelSuspended|accountClosed|forbidden$/i.test(e) && path.startsWith("playlists") || /youtubeSignupRequired|accessNotConfigured|insufficientPermissions/.test(e)) throw { error: e, text, stop: true }; // (trying again doesn't help)
+    if (r.status === 401) { access = null; throw { error: "YouTube refused the access", text, stop: k > 0 }; }
     if ((r.status === 409 || r.status >= 500 || /rateLimit/i.test(e)) && k < 1) { await wait(800); continue; } // (it says so now and then when changes come quickly)
     throw { status: r.status, reason: e };
   }
@@ -113,11 +116,11 @@ async function sync(env, who, ids) {
       if (!list) {
         if (q.full()) return { full: true };
         list = (await yt(env, q, "POST", "playlists?part=snippet,status", { snippet: { title: "nrgfm" }, status: { privacyStatus: "unlisted" } })).id;
-        await set(env, "yt_list", list); await set(env, "yt_items", "[]");
+        await set(env, "yt_list", list); await set(env, "yt_made", String(now())); await set(env, "yt_items", "[]"); await wait(1500);
       }
       have = parse(await get(env, "yt_items"), null);
       if (!have) {
-        try { have = await listItems(env, q, list); } catch (e) { if (e.status === 404) { await del(env, "yt_list"); return { left: 1 }; } throw e; } // (deleted on YouTube: a new one is made)
+        try { have = await listItems(env, q, list); } catch (e) { if (e.status !== 404) throw e; if (+(await get(env, "yt_made")) > now() - 300) return { error: "playlistNotFound" }; await del(env, "yt_list"); return { left: 1 }; } // (deleted on YouTube: a new one is made)
       }
       const skip = new Set(parse(await get(env, "yt_skip"), [])), want = ids.filter((v) => !skip.has(v)), ops = plan(have, want);
       left = ops.length;
@@ -126,7 +129,7 @@ async function sync(env, who, ids) {
         try { have = apply(have, o, await change(env, q, list, o)); left--; } catch (e) {
           if (e.full || e.need || e.error) throw e;
           if (o.op === "add" && (e.status === 404 || e.status === 403 || e.status === 400) && e.reason !== "playlistNotFound") { skip.add(o.v); await set(env, "yt_skip", JSON.stringify([...skip].slice(-500))); } // (gone, or can't be in a playlist)
-          else have = null; // (it isn't as thought: read again next time)
+          else { have = null; return { error: e.reason, left }; } // (it isn't as thought: read again next time)
           return { left: Math.max(1, left) };
         }
       }
@@ -186,7 +189,8 @@ export async function youtube(req, env, url, path, isOwner, json, rand) {
     }
   } catch (e) {
     if (e && e.need) return json(req, { need: true });
-    if (e && (e.error || e.reason)) return json(req, { error: e.error || e.reason }, 502);
+    if (e && (e.error || e.reason)) return json(req, { error: e.error || e.reason, text: e.text, stop: !!e.stop }, 502);
+    await set(env, "yt_err", JSON.stringify({ ts: now(), what: path, reason: "bug", text: String((e && e.message) || e).slice(0, 200) }));
     throw e;
   }
   return json(req, { error: "not found" }, 404);

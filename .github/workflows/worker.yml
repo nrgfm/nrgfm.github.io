@@ -64,6 +64,9 @@ jobs:
           # the playlist's Link (Google sign-in for the owner's YouTube)
           if [ -n "$YT_ID" ] && [ -n "$YT_SECRET" ]; then printf %s "$YT_ID" | tr -d '[:space:]' | $W secret put YT_ID; printf %s "$YT_SECRET" | tr -d '[:space:]' | $W secret put YT_SECRET; echo "YouTube secrets: set"; else echo "::warning::No YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET secrets: the playlist's Link doesn't work."; fi
           $W secret delete GEMINI_KEY2 --force >/dev/null 2>&1 || true  # (the second key isn't used any more)
+      - name: The playlist's Link, how it's doing
+        working-directory: worker
+        run: npx --yes wrangler@4 d1 execute nrgfm-activity --remote --command "SELECT k, CASE WHEN k IN ('yt_err','yt_units') THEN v ELSE length(v) END AS v FROM settings WHERE k LIKE 'yt%'" || true   # (only the last error and the units; of the rest just that it's there)
       - name: Save the address
         env:
           GH_TOKEN: ${{ github.token }}

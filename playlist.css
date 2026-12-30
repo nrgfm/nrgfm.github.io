@@ -23,7 +23,8 @@ body.is-paused .pl-bars, body.is-paused .track::after, body.is-paused .thumb::af
 @media (prefers-reduced-motion: reduce) { .pl-bars, .track::after, .thumb::after { animation: none !important; } }
 
 /* Link: the playlist also on YouTube */
-.pl-link { margin: 0 auto 0 12px; }
+.pl-note { margin: 0 0 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.pl-note[hidden] { display: none; }
 .pl-link.on { color: var(--jade); }
 .pl-link.ask { color: var(--text); }
 

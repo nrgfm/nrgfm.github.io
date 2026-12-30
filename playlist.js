@@ -480,9 +480,9 @@ const PL = window.PL = (() => {
     const before = soft ? looks(states1) : new Map(); shown = states1;
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
       rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null, empty ? el("p", { class: "pl-empty" }, "Nothing here yet. Tap a track to add it, tap it twice to play it.") : null);
-    panel.replaceChildren(el("div", { class: "pl-head" }, level() <= 3 && !ph ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byTags), "aria-label": "Playlist, tags under the tracks", onclick: flip }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"), linkBtn(), el("span", { class: "pl-sum" },
-      coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "",
-      cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), list); // (Undo comes where Clear was)
+    panel.replaceChildren(el("div", { class: "pl-head" }, level() <= 3 && !ph ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byTags), "aria-label": "Playlist, tags under the tracks", onclick: flip }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
+      coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${level() === 1 || cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "", linkBtn(), level() === 1 && (cleared || clearable().length) ? " · " : null,
+      cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), el("p", { class: "pl-note", hidden: !note }, note), list); // (Undo comes where Clear was)
     panel.hidden = false;
     placeSidePanel(panel);
     if (list.scrollHeight > list.clientHeight + 1 || (ph && list.querySelector(".pl-row.played"))) { // (room below, so the one playing, or the first to come, can be at the top)
@@ -593,12 +593,13 @@ const PL = window.PL = (() => {
     const r = await fetch(ACT_URL + "/youtube/" + path + (body ? "" : "?who=" + encodeURIComponent(DEVICE_ID)), { method: body ? "POST" : "GET", headers: { Authorization: "Bearer " + getToken(), "Content-Type": "text/plain" }, body: body && JSON.stringify({ who: DEVICE_ID, ...body }) });
     const d = await r.json().catch(() => ({})); if (!r.ok && !d.error) d.error = String(r.status); return d;
   }
-  const linkLabel = () => (syncing === "first" ? "Linking…" : waiting ? "Waiting for Google…" : asked ? (isLinked() ? "Unlink?" : ytIds().length > BIG ? `Link ${ytIds().length} tracks?` : "Link it?") : isLinked() ? (note || "Linked") : note || "Link");
+  const linkLabel = () => (syncing === "first" ? "Linking…" : waiting ? "Waiting for Google…" : asked ? (ytIds().length > BIG && !isLinked() ? `Confirm ${ytIds().length} tracks` : "Confirm") : isLinked() ? "Linked" : "Link");
   function linkBtn() {
     if (level() !== 1) return null;
     return el("button", { type: "button", class: "pl-word pl-link" + (isLinked() ? " on" : "") + (asked ? " ask" : ""), onclick: (e) => { e.stopPropagation(); pressLink(); } }, linkLabel());
   }
-  const showLink = () => panel.querySelectorAll(".pl-link").forEach((b) => b.replaceWith(linkBtn() || ""));
+  const showLink = () => { panel.querySelectorAll(".pl-link").forEach((b) => b.replaceWith(linkBtn() || "")); panel.querySelectorAll(".pl-note").forEach((n) => { n.textContent = note; n.hidden = !note; }); };
+  const WHY = { youtubeSignupRequired: "This Google account has no YouTube channel yet. Make one on youtube.com, then press Link again.", accessNotConfigured: "YouTube Data API v3 isn't enabled in the Google project.", insufficientPermissions: "The YouTube box wasn't ticked. Press Link again." };
   function pressLink() {
     if (waiting) { clearInterval(waiting); waiting = null; showLink(); return; }
     if (!asked) { note = ""; asked = setTimeout(() => { asked = null; showLink(); }, 4000); showLink(); return; }
@@ -644,8 +645,9 @@ const PL = window.PL = (() => {
         let d; try { d = await ytApi("sync", { ids }); } catch { d = { error: "net" }; }
         if (d.off) { link.until = 0; link.ids = ""; keep(); break; } // (linked from another browser since, or six hours have passed)
         if (d.need) { link.until = 0; link.connected = false; note = "Press again to sign in"; keep(); break; }
-        if (d.full) { note = "Linked, YouTube's limit for today is reached"; break; }
-        if (d.busy || d.error) { if (++fails > 5) { note = "Linked, but YouTube doesn't answer"; clearTimeout(syncT); syncT = setTimeout(linkSync, 60000); break; } await new Promise((r) => setTimeout(r, 2000 * fails)); continue; }
+        if (d.full) { note = "YouTube's limit for today is reached. It goes on tomorrow."; break; }
+        if (d.stop) { note = WHY[d.error] || "YouTube says: " + (d.text || d.error); link.until = 0; if (/Signup|Permissions/.test(d.error)) link.connected = false; keep(); ytApi("link", { on: false }).catch(() => {}); break; }
+        if (d.busy || d.error) { if (++fails > 2) { note = d.busy ? "" : "YouTube doesn't take the tracks (" + (d.text || d.error) + "). Trying again in a minute."; clearTimeout(syncT); syncT = setTimeout(linkSync, 60000); break; } await new Promise((r) => setTimeout(r, 2000 * fails)); continue; }
         fails = 0; note = ""; if (!d.left) { link.ids = key; keep(); }
       }
     } finally { syncing = false; showLink(); }
