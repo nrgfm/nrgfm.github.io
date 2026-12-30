@@ -193,7 +193,7 @@ body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-eve
   :is(.track, .head-row):has(.pl-add[data-st="played"]) { --m: var(--m-played); }
   :is(.track, .head-row):has(.pl-add[data-st="now"]) { --m: var(--m-now); }
   .track:has(> .row-links > .pl-add[data-st="on"])::before, .head-row:has(.pl-add[data-st="on"]) .thumb::before { content: none; }
-  .track:has(> .row-links > .pl-add[data-st="on"])::after, .head-row:has(.pl-add[data-st="on"]) .thumb::after { content: attr(data-nth); box-sizing: border-box; width: auto; min-width: 22px; padding: 0 5px; border-radius: 11px; background: var(--jade); -webkit-mask: none; mask: none; color: var(--jade-ink); font-size: 12.5px; font-weight: 700; height: 22px; line-height: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+  .track:has(> .row-links > .pl-add[data-st="on"])::after, .head-row:has(.pl-add[data-st="on"]) .thumb::after { content: attr(data-nth); box-sizing: border-box; width: auto; min-width: 22px; padding: 0 5px; border-radius: 11px; background: var(--jade); -webkit-mask: none; mask: none; color: var(--jade-ink); font-size: 12.5px; font-weight: 700; height: 22px; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
   .head-row .thumb::before, .head-row .thumb::after { position: absolute; left: 4px; bottom: 4px; z-index: 1; }
   .track:has(> .row-links > .pl-add) > .chip { grid-area: 1 / 1; } .track:has(> .row-links > .pl-add) > .play { grid-area: 1 / 2; }
   .track { --ch: 45px; } .tg-tracks .track { --ch: 63px; }
