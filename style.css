@@ -2053,16 +2053,13 @@ body:is([data-view="lookup"], [data-view="activity"]) #threads > .view-note { ma
   #closeBtn svg { display: none; } #closeBtn::after { content: "Eject"; }
 }
 
-/* a phone: Prev and Next are pressed in a little and turn blue, and the sign jumps its own way and back */
+/* a phone: Prev and Next light up when pressed, and fade back */
 @media (max-width: 640px) {
   #prevBtn::after, #nextBtn::after { content: none; }
-  #prevBtn, #nextBtn { text-shadow: none !important; transition: color .2s ease, transform .2s ease; -webkit-tap-highlight-color: transparent; }
-  #prevBtn:active:not(:disabled), #nextBtn:active:not(:disabled), #prevBtn.flash:not(:disabled), #nextBtn.flash:not(:disabled) { color: var(--jade) !important; }
-  #prevBtn:active:not(:disabled), #nextBtn:active:not(:disabled) { transform: scale(.86); }
-  #nextBtn.flash::before { animation: go-next .26s cubic-bezier(.3, 0, .3, 1); } #prevBtn.flash::before { animation: go-prev .26s cubic-bezier(.3, 0, .3, 1); }
-  #playBtn { transition: transform .12s ease, filter .2s ease; -webkit-tap-highlight-color: transparent; } #playBtn:active:not(:disabled) { transform: scale(.94); }
+  #prevBtn, #nextBtn { text-shadow: none !important; transition: color .7s ease-out; -webkit-tap-highlight-color: transparent; }
+  #prevBtn:active:not(:disabled), #nextBtn:active:not(:disabled), #prevBtn.flash:not(:disabled), #nextBtn.flash:not(:disabled) { color: var(--jade) !important; transition: none; }
+  #playBtn { -webkit-tap-highlight-color: transparent; }
 }
-@keyframes go-next { 45% { transform: translateX(6px); } } @keyframes go-prev { 45% { transform: translateX(-6px); } }
 
 /* a computer: the Autoplay switch as low as the volume's sign beside it, and in the same white */
 @media (min-width: 641px) {

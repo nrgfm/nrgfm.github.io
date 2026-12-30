@@ -1706,7 +1706,6 @@ function showPlayBtn() {
   const on = wantPlay !== null ? wantPlay : soundOn;
   $("#playBtn").textContent = on ? "Pause" : "Play";
   $("#playBtn").setAttribute("aria-pressed", on ? "true" : "false");
-  document.body.classList.toggle("is-paused", !on); // (the bars at the track playing stand still)
 }
 function requestPlay(on) {
   wantPlay = on; clearTimeout(wantTimer);
@@ -1991,7 +1990,6 @@ function play(t, i) {
   const sc = playing.scope, pos = sc ? sc.indexOf(i) : i, len = sc ? sc.length : t.tracks.length;
   $("#threadBtn").textContent = `${pos + 1} of ${len}` + (phone() ? "" : t.shuffle ? " in shuffle" : t.kind === "queue" ? " in the playlist" : t.kind === "tag" ? " in this tag" : " in this thread");
   closeThread();
-  fitTitle();
   $("#prevBtn").disabled = pos === 0;
   $("#nextBtn").disabled = pos === len - 1 && !sc; // (in Archive the last one goes on to the next post's, as autoplay does)
   wantPlay = null; startedOnce = false; pendingSeek = null; durKnown = false; seeking = false; setPlayState(false); expectDur = lenOf(tr) || 0; seekGuard = null; clearTimeout(reloadTimer); setTime(0, expectDur); durKnown = false; requestPlay(true); setLoading(true); // (the bar has the length we know already, so a drag while loading means something) // (a new track: the button shows Pause at once, its ring turns until it plays)
@@ -2136,17 +2134,6 @@ function fullInfo(tr) {
   return info(tr).title; // info() already puts the artist in front for artist channels
 }
 $("#infoBtn").onclick = (e) => { if (playing) copyText(fullInfo(playing.thread.tracks[playing.index]), e.currentTarget, "Copied"); };
-
-/* phone: shrink the player title so long names fit on one line (down to 11px, then "…") */
-const narrow = window.matchMedia("(max-width: 640px)");
-function fitTitle() {
-  const n = $("#nowTitle");
-  n.style.fontSize = "";
-  if (!narrow.matches || $("#dock").hidden) return;
-  let size = 16;
-  while (n.scrollWidth > n.clientWidth && size > 11) { size -= 0.5; n.style.fontSize = size + "px"; }
-}
-window.addEventListener("resize", fitTitle);
 
 /* volume popup; the level is remembered and applied to every track that loads */
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
