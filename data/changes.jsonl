@@ -3506,3 +3506,4 @@
 {"action": "edit", "thread": "p3024560194227351", "id": "t3078775905472446_0", "title": "Alva Noto – Xerrox Monophaser 2", "url": "https://www.youtube.com/watch?v=xbdwnEc3EcE", "tags": [], "ts": 1798627291}
 {"action": "edit", "thread": "p7539389776077681", "id": "t7540283032655022_0", "title": "Tyler ICU & Tumela_za - Mnike feat. DJ Maphorisa,Nandipha808, Ceeka RSA & Tyron Dee", "url": "https://www.youtube.com/watch?v=tH7mEQTjuME", "tags": ["amapiano"], "ts": 1798627694}
 {"action": "tag", "ids": ["t3078761052140598_0"], "add": ["minimalism", "relaxing"], "remove": [], "ts": 1798629990}
+{"action": "delete", "thread": "p3024560194227351", "id": "t3078775905472446_0", "ts": 1798630006, "url": "https://www.youtube.com/watch?v=xbdwnEc3EcE", "title": "Alva Noto – Xerrox Monophaser 2"}
