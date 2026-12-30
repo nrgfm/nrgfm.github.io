@@ -10,8 +10,8 @@ body.pl-playlist .moved-ghost .edit-btn { display: inline; } /* (Undo after a mo
 body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-content: center; }
 .pl-add > span { grid-area: 1 / 1; }
 .pl-add > span { visibility: hidden; }
-.pl-add[data-st="off"] > [data-is="off"], .pl-add[data-st="on"] > [data-is="on"], .pl-add[data-st="played"] > [data-is="played"] { visibility: visible; }
-.pl-add:is([data-st="on"], [data-st="played"]) { color: var(--jade); }
+.pl-add[data-st="off"] > [data-is="off"], .pl-add[data-st="on"] > [data-is="on"], .pl-add[data-st="now"] > [data-is="now"], .pl-add[data-st="played"] > [data-is="played"] { visibility: visible; }
+.pl-add:not([data-st="off"]) { color: var(--jade); }
 
 /* the lock's Edit mode / Playlist mode: one button, as wide as the longer name */
 .pl-mode { display: inline-grid !important; justify-items: center; }
@@ -129,9 +129,15 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 .pl-panel .pl-row:is(.rest, .played) .pl-sub .pl-tg { color: inherit; } /* (greyed out rows: not dimmed twice) */
 .pl-from-btns .pl-word { font-size: 11.5px; }
 
-/* a tag's own page: + Playlist at the end of the line with Shuffle */
-body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-events: auto; margin-left: auto; padding: 0; background: none; font-size: 14px; }
-.tpg-edit + .pl-tag.pl-tag-line { margin-left: 14px !important; }
+/* a tag's own page: + Playlist right over the tracks' own, Rename over their links */
+.tpg-row2 > .tpg-desc, .tpg-row2 > .tpg-edit { margin-left: auto; }
+body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-events: auto; margin-left: auto; padding: 0; background: none; font-size: 13px; }
+@media (min-width: 641px) {
+  body.pl-playlist .pl-tag.pl-tag-line { margin-right: 74.8px; }
+  body.pl-playlist .pl-tag.pl-tag-line:has(+ .tpg-edit) { margin-right: 0; }
+  body.pl-playlist .pl-tag-line + .tpg-edit { margin-left: -2px; width: 62.8px; }
+  body.pl-playlist .tpg-desc ~ .pl-tag.pl-tag-line { margin-left: 0; }
+}
 
 /* ---- a phone ---- */
 .pl-corner { display: none; }
@@ -166,14 +172,33 @@ body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-eve
   .pl-panel .pl-row.sel { background: var(--surface); }
   .pl-panel .pl-row:is(.played, .rest).sel :is(.side-thumb, .browse-text) { opacity: .75; }
 
-  /* the tracks on the pages: + in a circle once it's in the playlist, a tick once it's been played */
-  .track:has(> .row-links > .pl-add:is([data-st="on"], [data-st="played"]))::after,
-  .head-row:has(.pl-add:is([data-st="on"], [data-st="played"])) .thumb::after {
-    content: "+"; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--jade); background: var(--bg); color: var(--jade);
-    display: grid; place-items: center; font: 500 17px/1 system-ui, sans-serif; padding-bottom: 2px; pointer-events: none; }
-  .track:has(> .row-links > .pl-add[data-st="played"])::after, .head-row:has(.pl-add[data-st="played"]) .thumb::after { content: "\2713\FE0E"; font-size: 12px; font-weight: 700; padding-bottom: 0; }
-  .head-row .thumb::after { position: absolute; left: 4px; bottom: 4px; }
+  /* the tracks on the pages, on their picture: + in a circle once it's in the playlist, a play sign while it plays, a tick once it's been played */
+  :root { --m-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 6.5v9M6.5 11h9'/%3E%3C/svg%3E"); --m-played: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.8 11.4 2.9 2.9 5.6-6.4'/%3E%3C/svg%3E"); --m-now: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='%23000' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7.2v7.6l5.8-3.8z'/%3E%3C/svg%3E"); }
+  .track:has(> .row-links > .pl-add:not([data-st="off"]))::before, .head-row:has(.pl-add:not([data-st="off"])) .thumb::before { content: ""; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--jade); background: var(--bg); pointer-events: none; }
+  .track:has(> .row-links > .pl-add:not([data-st="off"]))::after, .head-row:has(.pl-add:not([data-st="off"])) .thumb::after { content: ""; width: 22px; height: 22px; background: var(--jade); -webkit-mask: var(--m) center / 22px 22px no-repeat; mask: var(--m) center / 22px 22px no-repeat; pointer-events: none; }
+  :is(.track, .head-row):has(.pl-add[data-st="on"]) { --m: var(--m-on); }
+  :is(.track, .head-row):has(.pl-add[data-st="played"]) { --m: var(--m-played); }
+  :is(.track, .head-row):has(.pl-add[data-st="now"]) { --m: var(--m-now); }
+  .track:has(> .row-links > .pl-add[data-st="now"])::before, .head-row:has(.pl-add[data-st="now"]) .thumb::before { background: var(--jade); }
+  .track:has(> .row-links > .pl-add[data-st="now"])::after, .head-row:has(.pl-add[data-st="now"]) .thumb::after { background: var(--bg); }
+  .head-row .thumb::before, .head-row .thumb::after { position: absolute; left: 4px; bottom: 4px; z-index: 1; }
   .track:has(> .row-links > .pl-add) > .chip { grid-area: 1 / 1; } .track:has(> .row-links > .pl-add) > .play { grid-area: 1 / 2; }
   .track { --ch: 45px; } .tg-tracks .track { --ch: 63px; }
-  .track::after { grid-area: 1 / 1; align-self: center; justify-self: start; transform: translate(4px, calc(var(--ch) / 2 - 14px)); }
+  .track::before, .track::after { grid-area: 1 / 1; align-self: center; justify-self: start; transform: translate(4px, calc(var(--ch) / 2 - 15px)); }
+
+  /* the button in the corner */
+  .pl-corner { position: relative; }
+  .pl-n { position: absolute; left: 21px; top: 20px; box-sizing: border-box; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--jade); color: var(--bg); font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; }
+  .pl-n[hidden] { display: none; }
+  .pl-corner.flash { animation: pl-lit .7s ease; }
+  .pl-corner.flash .pl-n { animation: pl-pop .7s ease; }
+  @keyframes pl-lit { 20% { color: var(--jade); } }
+  @keyframes pl-pop { 20% { transform: scale(1.55); box-shadow: 0 0 0 5px color-mix(in srgb, var(--jade) 35%, transparent); } }
+  body.pl-open .top { z-index: 40; } /* (the menu over the playlist) */
+  /* titles as on Threads; the length and then the tags */
+  .pl-panel.pl-panel .pl-row .side-name { font-weight: 200; color: var(--text); }
+  .pl-panel .pl-row .pl-sub .pl-dur { margin-right: 10px; }
+  .pl-panel .pl-row.now .pl-sub { min-width: 0; }
+  .pl-panel .pl-row.now .pl-tags { display: block; }
+  #threadBtn { display: none; } /* (that's in the playlist) */
 }

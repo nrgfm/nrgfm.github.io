@@ -2283,7 +2283,7 @@ const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ""; } c
    Random. A password login lasts 12 hours. Levels 2–4 only change what is shown (the data itself is public). */
 const SESSION_KEY = "nrgfm-session";
 function session() { try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); return s && s.exp * 1000 > Date.now() ? s : null; } catch { return null; } }
-const keyHidden = () => { try { return !!getToken() && localStorage.getItem("nrgfm-key-hidden") === "1"; } catch { return false; } }; // the key's lock "closed": no tags under the tracks (all else stays)
+const keyHidden = () => { try { return !!getToken() && !phone() && localStorage.getItem("nrgfm-key-hidden") === "1"; } catch { return false; } }; // the key's lock "closed": no tags under the tracks (all else stays)
 function level() { return getToken() ? 1 : (session() || {}).level || 4; }
 const canEdit = () => level() <= 2;
 const VIEW_LEVEL = { tagged: 3, tags: 3, tag: 3, history: 3, genres: 3, activity: 1, lookup: 1, mixes: 2, tagsold: 1, tagsrows: 1, threadsold: 1 }; // the highest level that may open each page (others: all)
@@ -2323,7 +2323,7 @@ function drawLock() {
   const lk = $("#lock"), inMenu = phone();
   if (inMenu !== (lk.parentNode === $("#menu"))) inMenu ? $("#menu").append(lk) : $("#addPanel").before(lk); // (a phone: in the menu, as words)
   if (inMenu) b.textContent = on ? "Log out" : "Log in"; else b.innerHTML = LOCK_SVG(on);
-  b.hidden = inMenu && !!getToken(); // (the key: its switches stand there instead)
+  b.hidden = inMenu && !!getToken(); // (the key can't log out)
   $("#lock").classList.toggle("on", on);
   document.body.classList.toggle("tags-off", keyHidden());
   b.setAttribute("aria-label", getToken() ? "Options" : on ? "Log out" : "Log in");
@@ -2333,16 +2333,10 @@ function drawLock() {
    and the side panel (the playlist, or Edit mode: the opened posts and bookmarks, and Edit at the tracks); remembered on this browser */
 function drawLockOpts() {
   let box = $("#lockOpts");
-  if (!getToken()) { if (box) box.remove(); $("#lock").classList.remove("opts-open"); return; }
+  if (!getToken() || phone()) { if (box) box.remove(); $("#lock").classList.remove("opts-open"); return; } // (a phone with the key: nothing there)
   if (!box) { box = el("span", { id: "lockOpts", class: "lock-opts" }); $("#lockPw").before(box); }
   box.onclick = (e) => e.stopPropagation(); // (a switch redraws itself: the click mustn't count as one outside, closing them)
   const tagsOn = !keyHidden();
-  if (phone()) {
-    box.replaceChildren(
-      el("button", { type: "button", class: "menu-word", "aria-pressed": String(tagsOn), onclick: () => { try { localStorage.setItem("nrgfm-key-hidden", tagsOn ? "1" : "0"); } catch {} drawLock(); } }, tagsOn ? "Hide tags" : "Show tags"),
-      el("button", { type: "button", class: "menu-word" + (view === "activity" ? " on" : ""), onclick: () => { toggleMenu(false); setView("activity"); drawLockOpts(); } }, "Admin"));
-    return;
-  }
   box.replaceChildren(
     el("button", { type: "button", class: "btn ghost" + (tagsOn ? " on" : ""), "aria-pressed": String(tagsOn), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
       onclick: () => { try { localStorage.setItem("nrgfm-key-hidden", tagsOn ? "1" : "0"); } catch {} drawLock(); } }, tagsOn ? "Hide tags" : "Show tags"),
@@ -4138,9 +4132,9 @@ function drawTagPanel(show, page) {
     }
     const parts = [el("div", { class: "tpg-row1" }, head, slider ? el("div", { class: "tpg-years" }, slider) : null), descBox,
       el("div", { class: "tp-btns tpg-row2" }, orderBtn("newest", "Newest added"), orderBtn("oldest", "Oldest added"), orderBtn("shuffle", "Shuffle"),
-        key && !phone() && (desc || level() === 1) ? el("span", { class: "tpg-edit" }, desc ? el("button", { class: "when-link", onclick: editDesc }, "Edit description") : null, // (no "Add description"; one already written can still be edited)
-          !isAutoTag(g) && level() === 1 ? el("button", { class: "when-link", onclick: rename }, "Rename") : null) : null,
-        window.PL ? PL.tagBtn(t, true) : null)].filter(Boolean); // (Rename: only with the key)
+        key && !phone() && desc ? el("button", { class: "when-link tpg-desc", onclick: editDesc }, "Edit description") : null, // (no "Add description"; one already written can still be edited)
+        window.PL ? PL.tagBtn(t, true) : null, // (over the tracks' own + Playlist)
+        !phone() && level() === 1 && !isAutoTag(g) ? el("span", { class: "tpg-edit" }, el("button", { class: "when-link", onclick: rename }, "Rename")) : null)].filter(Boolean); // (Rename: only with the key)
     if (desc) descBox.addEventListener("dblclick", () => key && editDesc());
     return parts;
   }

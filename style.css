@@ -2004,13 +2004,12 @@ body[data-view="tags"] .top-sort .menu-sort { top: 35px; font-size: 14.5px; } /*
 /* Identify and Admin: a message alone on the page keeps some room under the line above it */
 body:is([data-view="lookup"], [data-view="activity"]) #threads > .view-note { margin-top: 18px; }
 
-/* a phone: the lock's things are words in the menu (Log in, or Hide tags and Admin with the key); no Identify there */
+/* a phone: Log in is a word in the menu (nothing there with the key), Random at its right end; no Identify */
 @media (max-width: 640px) {
   #menu .lock { display: contents; }
-  #menu #lockBtn, .menu-word { all: unset; display: inline-block; pointer-events: auto; cursor: pointer; color: var(--muted); font-size: 14px; line-height: 1.4; text-decoration-thickness: 1px; text-decoration: underline dotted; text-underline-offset: 3px; }
+  #menu #lockBtn { all: unset; display: inline-block; cursor: pointer; color: var(--muted); font-size: 14px; line-height: 1.4; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   #menu #lockBtn[hidden] { display: none; }
-  #menu .lock-opts { display: contents; }
-  .menu-word.on { color: var(--jade); }
+  #menu a[data-view="random"] { order: 5; margin-left: auto; }
   #menu #lockPw { display: none; position: static; width: 100%; order: 9; margin: 4px 0; padding: 0 14px; opacity: 1; pointer-events: auto; }
   #menu .lock.open #lockPw { display: block; width: 100%; }
   #menu a[data-view="lookup"] { display: none; }
