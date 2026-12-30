@@ -137,10 +137,9 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 /* the tags under the tracks look as they do everywhere: dotted, apart from each other (only smaller) */
 .pl-panel .pl-row .pl-sub .pl-tg { display: inline; }
 .pl-panel .pl-row .pl-sub .pl-dur { display: inline; }
-@media (min-width: 641px) { .pl-panel .pl-row .pl-sub .pl-dur:not(:empty):has(+ .pl-tg)::after { content: " · "; white-space: pre; } }
-.pl-panel .pl-row .pl-sub .pl-tg { margin-right: 8px; color: color-mix(in srgb, var(--text) 50%, transparent); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pl-panel .pl-row .pl-sub .pl-dur:not(:empty):has(+ .pl-tg)::after { content: " · "; white-space: pre; }
+.pl-panel .pl-row .pl-sub .pl-tg { margin-right: 8px; color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
-.pl-panel .pl-row:is(.rest, .played) .pl-sub .pl-tg { color: inherit; } /* (greyed out rows: not dimmed twice) */
 .pl-from-btns .pl-word { font-size: 11.5px; }
 
 /* a tag's own page: + Playlist right over the tracks' own, Rename over their links */
@@ -212,7 +211,6 @@ body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-eve
   body.pl-open .top { z-index: 40; } /* (the menu over the playlist) */
   /* titles as on Threads; the length and then the tags */
   .pl-panel.pl-panel .pl-row .side-name { font-weight: 200; color: var(--text); }
-  .pl-panel .pl-row .pl-sub .pl-dur { margin-right: 10px; }
   .pl-panel .pl-row.now .pl-sub { min-width: 0; }
   .pl-panel .pl-row .pl-sub > :is(.pl-len, .pl-tags) { display: flex; align-items: baseline; overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; text-overflow: clip; scrollbar-width: none; pointer-events: auto; justify-self: stretch; } /* (too long: it can be moved sideways) */
   .pl-panel .pl-row .pl-sub > :is(.pl-len, .pl-tags)::-webkit-scrollbar { display: none; }
