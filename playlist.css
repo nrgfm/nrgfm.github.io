@@ -14,7 +14,7 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-add:not([data-st="off"]) { color: var(--jade); }
 
 /* a play sign */
-.pl-playing { display: inline-block; width: 8px; height: 9px; margin-right: 5px; clip-path: polygon(0 0, 100% 50%, 0 100%); background: currentColor; }
+.pl-playing { display: inline-block; width: 7px; height: 8px; margin-right: 3px; clip-path: polygon(0 0, 100% 50%, 0 100%); background: currentColor; }
 
 /* Link: the playlist also on YouTube */
 .pl-note { margin: 0 0 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
@@ -101,7 +101,7 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-panel .pl-toast .pl-row { background: var(--bg); box-shadow: 0 -2px 0 var(--bg), 0 2px 0 var(--bg), 0 12px 12px -10px #000; }
 .pl-panel .pl-toast .pl-row:hover { background: var(--surface); }
 
-/* removed, for ten seconds: greyed out where it was */
+/* removed, for five seconds: greyed out where it was */
 .pl-row.gone, .pl-row.gone:is(:hover, .hov) { background: none; }
 .pl-row.gone .side-thumb { filter: grayscale(1); opacity: .3; }
 .pl-panel .pl-row.gone .side-name { color: color-mix(in srgb, var(--muted) 55%, var(--bg)); text-decoration: line-through; }
