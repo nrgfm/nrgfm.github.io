@@ -433,8 +433,8 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
       if (view === "threads" && !$("#q").value.trim()) { runSearch(); pageScrollTo(0); } else drawThreadsSort();
     } });
   }
-  // a computer: at the end of the dotted line over the first post (Tags: on the first letter's line); a phone: in the menu, left of uBlock. Not during a search
-  const top = $("#topSort"), busy = !!$("#q").value.trim(), up = (view === "threads" || view === "tagged" || view === "tags") && !phone() && level() <= 3 && !busy;
+  // at the end of the dotted line over the first post (Tags: on the first letter's line). Not during a search
+  const top = $("#topSort"), busy = !!$("#q").value.trim(), up = (view === "threads" || view === "tagged" || view === "tags") && level() <= 3 && !busy;
   if (up ? b.parentNode !== top : !b.parentNode || b.parentNode === top) up ? top.append(b) : $('#menu [data-view="ublock"]').before(b);
   top.hidden = !up;
   b.hidden = (view !== "threads" && view !== "tagged" && view !== "tags") || level() > 3 || busy;
@@ -446,7 +446,7 @@ function drawThreadsSort() { // (the same button on Archive: Date posted or Shuf
   b.setAttribute("aria-label", "Sort: " + name);
   b.replaceChildren(label, el("span", { class: "sort-val" }, name), up ? "" : " ▾");
 }
-matchMedia("(max-width: 640px)").addEventListener("change", () => drawThreadsSort());
+matchMedia("(max-width: 640px)").addEventListener("change", () => { drawThreadsSort(); drawLock(); });
 /* a press that just misses Sort on that line doesn't play the first post, whose box starts right under it */
 $("#threads").addEventListener("click", (e) => {
   const b = $("#topSort > button"); if (!b || $("#topSort").hidden || !e.detail) return; // (detail 0: Enter)
@@ -2320,7 +2320,10 @@ const LOCK_SVG = (open) => `<svg viewBox="0 0 24 24" fill="none" stroke="current
 function drawLock() {
   const b = $("#lockBtn"); if (!b) return;
   const lv = level(), on = lv <= 3;
-  b.innerHTML = LOCK_SVG(on);
+  const lk = $("#lock"), inMenu = phone();
+  if (inMenu !== (lk.parentNode === $("#menu"))) inMenu ? $("#menu").append(lk) : $("#addPanel").before(lk); // (a phone: in the menu, as words)
+  if (inMenu) b.textContent = on ? "Log out" : "Log in"; else b.innerHTML = LOCK_SVG(on);
+  b.hidden = inMenu && !!getToken(); // (the key: its switches stand there instead)
   $("#lock").classList.toggle("on", on);
   document.body.classList.toggle("tags-off", keyHidden());
   b.setAttribute("aria-label", getToken() ? "Options" : on ? "Log out" : "Log in");
@@ -2334,6 +2337,12 @@ function drawLockOpts() {
   if (!box) { box = el("span", { id: "lockOpts", class: "lock-opts" }); $("#lockPw").before(box); }
   box.onclick = (e) => e.stopPropagation(); // (a switch redraws itself: the click mustn't count as one outside, closing them)
   const tagsOn = !keyHidden();
+  if (phone()) {
+    box.replaceChildren(
+      el("button", { type: "button", class: "menu-word", "aria-pressed": String(tagsOn), onclick: () => { try { localStorage.setItem("nrgfm-key-hidden", tagsOn ? "1" : "0"); } catch {} drawLock(); } }, tagsOn ? "Hide tags" : "Show tags"),
+      el("button", { type: "button", class: "menu-word" + (view === "activity" ? " on" : ""), onclick: () => { toggleMenu(false); setView("activity"); drawLockOpts(); } }, "Admin"));
+    return;
+  }
   box.replaceChildren(
     el("button", { type: "button", class: "btn ghost" + (tagsOn ? " on" : ""), "aria-pressed": String(tagsOn), tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1,
       onclick: () => { try { localStorage.setItem("nrgfm-key-hidden", tagsOn ? "1" : "0"); } catch {} drawLock(); } }, tagsOn ? "Hide tags" : "Show tags"),

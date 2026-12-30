@@ -132,3 +132,48 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 /* a tag's own page: + Playlist at the end of the line with Shuffle */
 body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-events: auto; margin-left: auto; padding: 0; background: none; font-size: 14px; }
 .tpg-edit + .pl-tag.pl-tag-line { margin-left: 14px !important; }
+
+/* ---- a phone ---- */
+.pl-corner { display: none; }
+@media (max-width: 640px) {
+  .pl-corner { all: unset; order: 3; margin-left: auto; box-sizing: border-box; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  body.pl-open .pl-corner { color: var(--jade); }
+  .pl-corner:focus-visible { outline: 2px solid var(--jade); }
+  body .tg-card .pl-tag { display: none !important; } /* (it's on the tag's own page) */
+  /* over the page and the player, under the header */
+  .pl-panel.tag-panel { position: fixed; bottom: 0; z-index: 31; padding: 10px 16px 0; background: var(--bg); }
+  .pl-panel .pl-head { height: 34px; align-items: center; font-size: 17px; }
+  .pl-panel :is(.pl-sum, .pl-head .pl-word, .pl-head .pl-count) { font-size: 14px; }
+  .pl-panel .pl-list { flex: 1; margin: 0 -8px; padding-bottom: calc(env(safe-area-inset-bottom) + 16px); -webkit-overflow-scrolling: touch; }
+  .pl-panel .pl-row { padding: 7px 8px; min-height: 60px; box-sizing: border-box; gap: 12px; }
+  .pl-row .side-thumb { width: 46px; height: 46px; }
+  .pl-row.now { padding: 9px 8px; }
+  .pl-row.now .side-thumb { width: 68px; height: 68px; }
+  .pl-panel .pl-row .side-name { font-size: 15px; line-height: 20px; }
+  .pl-panel .pl-row .browse-date { font-size: 13px; line-height: 19px; }
+  .pl-nth { font-size: 11.5px; line-height: 17px; min-width: 17px; }
+  .pl-panel .pl-word { font-size: 14px; }
+  .pl-words .pl-word { padding: 8px 10px 9px; } .pl-words { margin: -8px -10px -9px; }
+  .pl-from { padding: 14px 8px 8px; font-size: 13.5px; }
+  .pl-from-btns .pl-word { font-size: 13.5px; }
+  .pl-empty { margin: 24px 8px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  /* a tap on a row shows its words (a finger leaves :hover behind, so that doesn't count here) */
+  .pl-panel .pl-row:not(.sel, .drag) .pl-words { opacity: 0 !important; pointer-events: none !important; }
+  .pl-panel .pl-row:not(.sel, .drag) .pl-len { opacity: 1 !important; }
+  .pl-panel .pl-row:not(.sel, .now, .drag) { background: none !important; }
+  .pl-panel .pl-row.sel .pl-words { opacity: 1; pointer-events: auto; }
+  .pl-panel .pl-row.sel .pl-len { opacity: 0; }
+  .pl-panel .pl-row.sel { background: var(--surface); }
+  .pl-panel .pl-row:is(.played, .rest).sel :is(.side-thumb, .browse-text) { opacity: .75; }
+
+  /* the tracks on the pages: + in a circle once it's in the playlist, a tick once it's been played */
+  .track:has(> .row-links > .pl-add:is([data-st="on"], [data-st="played"]))::after,
+  .head-row:has(.pl-add:is([data-st="on"], [data-st="played"])) .thumb::after {
+    content: "+"; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--jade); background: var(--bg); color: var(--jade);
+    display: grid; place-items: center; font: 500 17px/1 system-ui, sans-serif; padding-bottom: 2px; pointer-events: none; }
+  .track:has(> .row-links > .pl-add[data-st="played"])::after, .head-row:has(.pl-add[data-st="played"]) .thumb::after { content: "\2713\FE0E"; font-size: 12px; font-weight: 700; padding-bottom: 0; }
+  .head-row .thumb::after { position: absolute; left: 4px; bottom: 4px; }
+  .track:has(> .row-links > .pl-add) > .chip { grid-area: 1 / 1; } .track:has(> .row-links > .pl-add) > .play { grid-area: 1 / 2; }
+  .track { --ch: 45px; } .tg-tracks .track { --ch: 63px; }
+  .track::after { grid-area: 1 / 1; align-self: center; justify-self: start; transform: translate(4px, calc(var(--ch) / 2 - 14px)); }
+}
