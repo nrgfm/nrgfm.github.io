@@ -3494,3 +3494,4 @@
 {"action": "tag", "ids": ["t1797952043_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798541633, "auto": "player"}
 {"action": "edit", "thread": "p1797706297", "id": "t1797952043_0", "title": "Leona Lewis - Bleeding Love (2007)", "url": "https://www.youtube.com/watch?v=3SttVoJ_8N8", "tags": [], "ts": 1798557064}
 {"action": "edit", "thread": "p1797706297", "id": "t1797952096_0", "title": "Leona Lewis - Better in Time (2008)", "url": "https://www.youtube.com/watch?v=Q3moUG217D0", "tags": [], "ts": 1798557086}
+{"action": "edit", "thread": "p1225315227485199", "id": "t1225372720812783_0", "title": "Claude Young - Change of Pace (1997)", "url": "https://www.youtube.com/watch?v=UJitDeIOdHM", "tags": ["electro", "night drive"], "ts": 1798624324}
