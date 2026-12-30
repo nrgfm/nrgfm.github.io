@@ -466,11 +466,15 @@ const PL = window.PL = (() => {
       box.addEventListener("pointerenter", () => { if (toast && toast.box === box) { a.cancel(); away(600); } }, { once: true });
       a.onfinish = () => { if (toast && toast.box === box) offToast(); }; }, ms);
   }
-  function showToast(list, fresh) { // (made anew with the list, so it says what it is now: also removed, with its Undo)
+  function showToast(list, fresh) { // (made anew with the list)
     if (!toast) return;
     const e = S.list.find((x) => x.u === toast.u), now = list.querySelector(".pl-row.now"), k = e ? S.list.indexOf(e) : -1;
-    if (!e || !now || k <= S.done) { offToast(); return; }
-    const old = toast.box, n = row(e, "next", e.gone ? 0 : S.list.slice(S.done + 1, k + 1).filter(ok).length); n.removeAttribute("data-u");
+    if (!e || !now || e.gone || k <= S.done) { // (gone from there: the copy goes too, softly)
+      const box = toast.box; offToast(); if (!box || !now) return;
+      panel.append(box); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease", fill: "forwards" }); setTimeout(() => box.remove(), 450); return; // (there a little longer than seen: a double click on Remove doesn't reach the row under it)
+    }
+    const old = toast.box, n = row(e, "next", S.list.slice(S.done + 1, k + 1).filter(ok).length); n.removeAttribute("data-u");
+    n.querySelector(".pl-words").replaceChildren(word("Remove", () => { load(); const i = at(e.u); if (i > S.done) S.list.splice(i, 1); save(); draw(); })); // (at once, without an Undo)
     const box = el("div", { class: "pl-list pl-toast", style: `left:${list.offsetLeft}px;width:${list.clientWidth}px;top:${list.offsetTop + now.offsetHeight + 2}px` }, n);
     box.addEventListener("wheel", (ev) => { list.scrollTop += ev.deltaY; }, { passive: true });
     toast.box = box; if (old) old.remove(); panel.append(box);

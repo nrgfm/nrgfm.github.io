@@ -99,8 +99,7 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 /* just pressed on the page while the list is scrolled down: a copy of it under the one playing, for a moment */
 .pl-panel .pl-toast { position: absolute; z-index: 5; margin: 0; padding: 0; overflow: visible; }
 .pl-panel .pl-toast .pl-row { background: var(--bg); box-shadow: 0 -2px 0 var(--bg), 0 2px 0 var(--bg), 0 12px 12px -10px #000; }
-.pl-panel .pl-toast .pl-row:not(.gone):hover { background: var(--surface); }
-.pl-toast .pl-words > .pl-word:is(:first-child, .pl-move) { display: none; } /* (it's next already: only Remove) */
+.pl-panel .pl-toast .pl-row:hover { background: var(--surface); }
 
 /* removed, for ten seconds: greyed out where it was */
 .pl-row.gone, .pl-row.gone:is(:hover, .hov) { background: none; }
