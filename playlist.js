@@ -7,7 +7,7 @@ const PL = window.PL = (() => {
   const KEY = "nrgfm-playlist", MODE = "nrgfm-pl-mode", UNDO_MS = 10000;
   try { const t = localStorage.getItem("nrgfm-pl-test"); if (t) { if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, t); localStorage.removeItem("nrgfm-pl-test"); } } catch {} // (the list made while this was being tried out)
   const Q = { id: "queue", kind: "queue", name: "Playlist", tracks: [] }; // (what the player sees as the "thread")
-  let S = { list: [], done: 0, rest: [], from: "" }; // rest: what follows by itself once the list has run out (the same kind of entries), from: where that comes from;
+  let S = { list: [], done: 0, rest: [], from: "", order: [], by: null }; // rest: what follows by itself once the list has run out (the same kind of entries), from: where that comes from;
     // list: {u: its own id here, id: the track's id, gone: when it was removed (can be undone)}
   let cur = null;     // the entry playing: {u, tr}
   let live = [];      // the entries as on screen (resolved, not removed), in step with Q.tracks
@@ -17,7 +17,7 @@ const PL = window.PL = (() => {
 
   /* ---- the list ---- */
   const load = () => {
-    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && Array.isArray(d.list)) S = { list: d.list, done: Math.max(0, Math.min(d.done || 0, d.list.length)), rest: Array.isArray(d.rest) ? d.rest : [], from: d.from || "" }; } catch {}
+    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && Array.isArray(d.list)) S = { list: d.list, done: Math.max(0, Math.min(d.done || 0, d.list.length)), rest: Array.isArray(d.rest) ? d.rest : [], from: d.from || "", order: Array.isArray(d.order) ? d.order : [], by: d.by || null }; } catch {}
     if (active()) { // (another tab changed the list: the one playing here keeps its place)
       const k = S.list.findIndex((e) => e.u === cur.u);
       if (k < 0) S.list.splice(S.done, 0, { u: cur.u, id: cur.tr.id }); else S.done = k;
@@ -30,17 +30,29 @@ const PL = window.PL = (() => {
   const ok = (e) => !e.gone && !!trOf(e);
   const index = () => { byId = new Map(); for (const t of threads) if (t.kind !== "tag") for (const tr of t.tracks) if (tr.platform !== "bandcamp") byId.set(tr.id, tr); };
   const canAdd = (tr) => playable(tr) && tr.platform !== "bandcamp"; // (Bandcamp's player can't be told to play or say when it ends: it plays by itself, outside the playlist)
+  /* A track taken out of the playlist again goes back to where it was in what follows (order: all of that, in its order, also
+     what's in the list meanwhile). If what follows had come with that very track, it's again what followed before (by) */
+  function giveBack(e) {
+    if (S.by && S.by.u === e.u) { S.rest = S.by.rest; S.from = S.by.from; S.order = S.by.order; S.by = null; }
+    const on = new Set(S.list.slice(S.done).filter((x) => !x.gone).map((x) => x.id)); S.rest = S.rest.filter((x) => !on.has(x.id));
+    const at0 = S.order.indexOf(e.id); if (at0 < 0 || on.has(e.id) || S.rest.some((x) => x.id === e.id)) return;
+    const pos = new Map(S.order.map((id, k) => [id, k])), k = S.rest.findIndex((x) => (pos.has(x.id) ? pos.get(x.id) : Infinity) > at0);
+    S.rest.splice(k < 0 ? S.rest.length : k, 0, { u: newU(), id: e.id });
+  }
+  const setRest = (f, u) => { S.by = { u, rest: S.rest.filter((x) => !x.gone), from: S.from, order: S.order }; S.rest = f.out; S.from = f.from; S.order = f.order; }; // (what follows comes from another track now: u)
   const purge = (now) => {
-    let changed = false;
+    let changed = false; const out = [];
     S.list = S.list.filter((e, k) => {
       if (!e.gone) return true;
       if (now - e.gone < UNDO_MS) return true;
-      if (k < S.done) e.drop = true;
+      if (k < S.done) e.drop = true; else if (!e.all) out.push(e); // (all: by Clear)
       changed = true; return !!e.drop;
     });
-    const m = S.rest.length; S.rest = S.rest.filter((e) => !e.gone || now - e.gone < UNDO_MS); if (S.rest.length !== m) changed = true;
+    const m = S.rest.length; for (const e of S.rest) if (e.gone && now - e.gone >= UNDO_MS) S.order = S.order.filter((id) => id !== e.id); // (taken out of what follows: for good)
+    S.rest = S.rest.filter((e) => !e.gone || now - e.gone < UNDO_MS); if (S.rest.length !== m) changed = true;
     const n = S.list.filter((e) => e.drop).length;
     if (n) { S.done -= n; S.list = S.list.filter((e) => !e.drop); }
+    for (const e of out) giveBack(e);
     return changed;
   };
   setInterval(() => {
@@ -116,10 +128,10 @@ const PL = window.PL = (() => {
     const tr0 = t.tracks[i], h = t.shuffle ? homeOf(tr0) : null; // (Archive, also shuffled: the thread the track is in)
     if (h) { t = h; i = h.tracks.findIndex((x) => x.id === tr0.id); }
     const from = t.kind === "tag" || t.mix ? t.name || "the list" : "the thread";
-    const skip = new Set(S.list.slice(S.done).filter((e) => !e.gone).map((e) => e.id)), out = [];
+    const skip = new Set(S.list.slice(S.done).filter((e) => !e.gone).map((e) => e.id)), out = [], order = [];
     skip.add(tr0.id);
-    for (const tr of [...t.tracks.slice(i + 1), ...t.tracks.slice(0, Math.max(0, i))]) { if (!tr.id || skip.has(tr.id) || !canAdd(tr)) continue; skip.add(tr.id); out.push({ u: newU(), id: tr.id }); }
-    return { from, out };
+    for (const tr of [...t.tracks.slice(i + 1), ...t.tracks.slice(0, Math.max(0, i))]) { if (!tr.id || !canAdd(tr)) continue; order.push(tr.id); if (skip.has(tr.id)) continue; skip.add(tr.id); out.push({ u: newU(), id: tr.id }); }
+    return { from, out, order };
   }
   /* a phone: one tap adds the track at the end (another takes it out again, as + Playlist); two taps play it right away, and so
      does one while nothing plays (or it's paused). What's under it in the thread follows, as on a computer */
@@ -127,15 +139,15 @@ const PL = window.PL = (() => {
   function tap(t, i, tr) {
     const twice = again(tr.id), at0 = Date.now(), k0 = S.done + (active() ? 1 : 0), old = S.list.slice(k0).find((x) => x.id === tr.id && !x.gone);
     click = { id: tr.id, at: at0 };
-    const after = () => { const f = follow(t, i); if (f.out.length) { S.rest = f.out; S.from = f.from; } };
+    const after = (u) => { const f = follow(t, i); if (f.out.length) setRest(f, u); };
     if (twice || !active() || ended === cur.u || paused()) {
       let e = (twice && tapped && S.list.find((x) => x.u === tapped)) || S.list.slice(k0).find((x) => x.id === tr.id); tapped = null; // (the first tap added it, or took it out: it plays either way)
       if (!e) { e = { u: newU(), id: tr.id }; S.list.push(e); }
-      delete e.gone; after(); save(); start(e.u, true); return;
+      delete e.gone; after(e.u); save(); start(e.u, true); return;
     }
     if (old) { tapped = old.u; lastAdd = 0; press(tr); return; }
     lastAdd = 0; press(tr); tapped = (S.list.slice(S.done).filter((x) => x.id === tr.id && !x.gone).pop() || {}).u || null;
-    after(); save(); draw();
+    after(tapped); save(); draw();
   }
   /* a track pressed on a page (Playlist mode): it comes next; with nothing playing from the playlist (or paused), or pressed twice, it plays right away.
      Returns true when it was dealt with here */
@@ -154,7 +166,7 @@ const PL = window.PL = (() => {
     const e = old > -1 ? S.list.splice(old, 1)[0] : { u: newU(), id: tr.id };
     S.list.splice(k0, 0, e);
     const f = twice ? { out: [] } : follow(t, i);
-    if (f.out.length) { S.rest = f.out; S.from = f.from; } else S.rest = S.rest.filter((x) => x.id !== tr.id); // (a post with one track has nothing to follow: what was there stays)
+    if (f.out.length) setRest(f, e.u); else S.rest = S.rest.filter((x) => x.id !== tr.id); // (a post with one track has nothing to follow: what was there stays)
     save();
     if (!on || twice || ended === cur.u || paused()) { start(e.u, true); return true; }
     if (old > -1) moved = true;
@@ -180,7 +192,7 @@ const PL = window.PL = (() => {
   const entry = (u) => S.list[at(u)] || S.rest.find((e) => e.u === u);
   function remove(u) { load(); const e = entry(u); if (!e) return; e.gone = Date.now(); save(); draw(); }
   function undo(u) { load(); const e = entry(u); if (!e || Date.now() - e.gone < 350) return; // (not by a double click on Remove)
-    delete e.gone; save(); draw(); }
+    delete e.gone; delete e.all; save(); draw(); }
   function next(u) { // to the front of what comes
     load();
     const k = at(u); if (k < 0) return;
@@ -205,7 +217,7 @@ const PL = window.PL = (() => {
     if (Date.now() - swapped < 400) return; swapped = Date.now();
     load();
     const l = clearable(), now = Date.now(); if (!l.length) return;
-    for (const e of l) e.gone = now;
+    for (const e of l) { e.gone = now; e.all = 1; }
     cleared = { ts: now, us: l.map((e) => e.u) };
     save(); draw();
   }
@@ -213,7 +225,7 @@ const PL = window.PL = (() => {
     if (Date.now() - swapped < 400) return; swapped = Date.now();
     load();
     const us = new Set(cleared.us); cleared = null;
-    for (const e of S.list) if (us.has(e.u)) delete e.gone;
+    for (const e of S.list) if (us.has(e.u)) { delete e.gone; delete e.all; }
     save(); draw();
   }
 
@@ -474,7 +486,7 @@ const PL = window.PL = (() => {
       panel.append(box); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease", fill: "forwards" }); setTimeout(() => box.remove(), 450); return; // (there a little longer than seen: a double click on Remove doesn't reach the row under it)
     }
     const old = toast.box, n = row(e, "next", S.list.slice(S.done + 1, k + 1).filter(ok).length); n.removeAttribute("data-u");
-    n.querySelector(".pl-words").replaceChildren(word("Remove", () => { load(); const i = at(e.u); if (i > S.done) S.list.splice(i, 1); save(); draw(); })); // (at once, without an Undo)
+    n.querySelector(".pl-words").replaceChildren(word("Remove", () => { load(); const i = at(e.u); if (i > S.done) giveBack(S.list.splice(i, 1)[0]); save(); draw(); })); // (at once, without an Undo)
     const box = el("div", { class: "pl-list pl-toast", style: `left:${list.offsetLeft}px;width:${list.clientWidth}px;top:${list.offsetTop + now.offsetHeight + 2}px` }, n);
     box.addEventListener("wheel", (ev) => { list.scrollTop += ev.deltaY; }, { passive: true });
     toast.box = box; if (old) old.remove(); panel.append(box);
