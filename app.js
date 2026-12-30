@@ -1963,6 +1963,10 @@ function archiveScope(t, i) {
 function play(t, i) {
   if (window.PL && t.kind === "queue" && PL.pick(i)) return; // (a track of the playlist: it first moves to its place there)
   if (i < 0 || i >= t.tracks.length) return;
+  if (playing && playing.thread.kind === "queue" && t.kind !== "queue" && t.tracks[i].id && t.tracks[i].id === (playing.thread.tracks[playing.index] || {}).id) { // already playing from the playlist: it isn't started over (paused: it plays on)
+    const b = $("#playBtn"); if (!b.disabled && b.textContent !== "Pause") b.click();
+    return;
+  }
   const keep = playing && playing.thread === t && playing.scope && playing.scope.includes(i); // (Prev/Next or the list inside the same Archive post)
   playing = { thread: t, index: i, scope: keep ? playing.scope : archiveScope(t, i) };
   if ((t.mix || t.shuffle || (t.kind === "tag" && view === "tag")) && !autoplay) { autoplay = true; $("#autoBtn").setAttribute("aria-pressed", "true"); $("#autoBtn").textContent = "Autoplay on"; } // a Genres playlist plays on
@@ -3035,6 +3039,7 @@ async function freshData(version) {
   const top = headerBottom(), anchor = [...document.querySelectorAll("#threads [id^='th-']")].find((n) => n.getBoundingClientRect().bottom > top + 4);
   const anchorId = anchor && anchor.id, anchorAt = anchor ? anchor.getBoundingClientRect().top : 0;
   const nowTr = playing && playing.thread.tracks[playing.index], nowThread = playing && playing.thread.id;
+  const own = playing && !threads.includes(playing.thread); // (the playlist, a tag's list in its own order, a shuffle: no post of the archive)
   if (m) meta = m;
   if (x) extra = withGemini(x, ai || {});
   if (version) dataVersion = version;
@@ -3043,11 +3048,14 @@ async function freshData(version) {
   threads.push(...makeTagThreads());
   sortThreads();
   gIndex = null;
-  if (playing && nowTr) { // the player keeps playing: the same track in the new data
+  if (own) { // such a list goes on as it is, with its tracks as they are now
+    const fresh = new Map(); for (const t of threads) if (t.kind !== "tag") for (const tr of t.tracks) fresh.set(tr.id, tr);
+    playing.thread.tracks = playing.thread.tracks.map((tr) => fresh.get(tr.id) || tr);
+  } else if (playing && nowTr) { // the player keeps playing: the same track in the new data
     const t = threads.find((x) => x.id === nowThread && x.tracks.some((y) => y.id === nowTr.id)) || threads.find((x) => isBase(x) && x.tracks.some((y) => y.id === nowTr.id));
     if (t) playing = { ...playing, thread: t, index: t.tracks.findIndex((y) => y.id === nowTr.id) };
   }
-  if (view === "activity" || view === "lookup") return; // (those pages don't show the archive)
+  if (view === "activity" || view === "lookup") { if (window.PL) PL.draw(true); return; } // (those pages don't show the archive)
   if (view === "tags" || view === "tag") refreshTags();
   runSearch();
   if (anchorId) {
@@ -3739,14 +3747,12 @@ let tagInfo = { desc: {} };
 fetch("data/tags.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) { tagInfo = { desc: {}, ...d }; if (tagsView()) renderTagsPage(); } }).catch(() => {});
 const tagPref = (k, def) => { try { return localStorage.getItem("nrgfm-tags-" + k) || def; } catch { return def; } };
 const setTagPref = (k, v) => { try { localStorage.setItem("nrgfm-tags-" + k, v); } catch {} };
-const tp = { active: null, pinned: false, editing: false, order: {}, shuf: {}, years: {}, lens: {}, open: new Set(), hoverT: 0, terms: [], q: "" };
+const tp = { active: null, pinned: false, editing: false, order: {}, shuf: {}, years: {}, open: new Set(), hoverT: 0, terms: [], q: "" };
 const yearOf = (tr) => (extra[tr.url] || {}).y || null;
 const lenOf = (tr) => { // seconds (a section of a long video: its own length)
   const d = (extra[tr.url] || {}).d || 0, s = tr.start || 0, e = tr.end && (!d || tr.end < d) ? tr.end : d;
   return e > s ? e - s : null;
 };
-/* a tag's page: "+30 min" (30 min up to an hour) and "+1 hour" can be left out of its list */
-const LONG = { "+30 min": (d) => d >= 1800 && d < 3600, "+1 hour": (d) => d >= 3600 };
 function tagYears(t) { const ys = t.tracks.map(yearOf).filter(Boolean).sort((a, b) => a - b); return ys; }
 function yearsText(ys) { return !ys.length ? "" : ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "—" + ys[ys.length - 1]; }
 /* the tracks of a tag as they will play: in the year range picked, in the order picked */
@@ -3754,8 +3760,6 @@ function tagPlaylist(t) {
   const [lo, hi] = tp.years[t.name] || [];
   let list = t.tracks.slice(); // most recently tagged first
   if (lo) list = list.filter((tr) => { const y = yearOf(tr); return y && y >= lo && y <= hi; });
-  const off = tp.lens[t.name]; // (the long ones left out)
-  if (off && off.size) list = list.filter((tr) => { const d = lenOf(tr); return !d || ![...off].some((k) => LONG[k](d)); });
   const order = tp.order[t.name] || "newest";
   if (order === "oldest") list.reverse();
   if (order === "shuffle") { // (shuffled once and kept, so drawing the page again doesn't shuffle it anew; Shuffle pressed again does)
@@ -4099,12 +4103,6 @@ function drawTagPanel(show, page) {
     slider = el("div", { class: "tp-range" }, el("div", { class: "tp-range-track" }, fill, a, b), labels);
     sync(false);
   }
-  // a tag's page: a toggle for each kind of long track it has (struck through = left out)
-  const off = tp.lens[g] || new Set();
-  const longBtns = page ? Object.keys(LONG).filter((k) => t.tracks.some((tr) => { const d = lenOf(tr); return d && LONG[k](d); }))
-    .map((k) => el("button", { class: "tpg-len" + (off.has(k) ? " off" : ""), "aria-pressed": String(!off.has(k)),
-      onclick: () => { const o = tp.lens[g] || (tp.lens[g] = new Set()); o.has(k) ? o.delete(k) : o.add(k); runSearch(); } },
-      k, el("span", { class: "gi-n" }, t.tracks.filter((tr) => { const d = lenOf(tr); return d && LONG[k](d); }).length))) : []; // (as the search's field filters)
   const order = tp.order[g] || "newest";
   const orderBtn = (k, name) => el("button", { class: "when-link" + (order === k ? " on" : ""), onclick: () => { if (k === "shuffle") delete tp.shuf[g]; tp.order[g] = k; redraw(); } }, name); // (Shuffle: a new shuffle each press)
   const list = el("div", { class: "tp-p-list" });
@@ -4130,7 +4128,6 @@ function drawTagPanel(show, page) {
     }
     const parts = [el("div", { class: "tpg-row1" }, head, slider ? el("div", { class: "tpg-years" }, slider) : null), descBox,
       el("div", { class: "tp-btns tpg-row2" }, orderBtn("newest", "Newest added"), orderBtn("oldest", "Oldest added"), orderBtn("shuffle", "Shuffle"),
-        longBtns.length ? el("span", { class: "tpg-long" }, longBtns) : null,
         key && !phone() && (desc || level() === 1) ? el("span", { class: "tpg-edit" }, desc ? el("button", { class: "when-link", onclick: editDesc }, "Edit description") : null, // (no "Add description"; one already written can still be edited)
           !isAutoTag(g) && level() === 1 ? el("button", { class: "when-link", onclick: rename }, "Rename") : null) : null)].filter(Boolean); // (Rename: only with the key)
     if (desc) descBox.addEventListener("dblclick", () => key && editDesc());

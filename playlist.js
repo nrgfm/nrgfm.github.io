@@ -65,13 +65,14 @@ const PL = window.PL = (() => {
     }
     go(turnOn);
   }
+  function autoOn() { if (!autoplay) $("#autoBtn").click(); }
   function go(turnOn) { // list[done] plays
     const e = S.list[S.done], tr = e && trOf(e);
     if (!tr) return;
     delete e.gone;
     cur = { u: e.u, tr }; ended = null;
     save(); rebuild();
-    if (turnOn && !autoplay) { autoplay = true; $("#autoBtn").setAttribute("aria-pressed", "true"); $("#autoBtn").textContent = "Autoplay on"; }
+    if (turnOn) autoOn();
     reveal = turnOn ? "now" : "auto"; glide = Date.now(); // (now: pressed in the list; auto: Next, Prev or the one before it ended)
     busy = true; try { play(Q, live.findIndex((x) => x.u === e.u)); } finally { busy = false; }
     draw();
@@ -167,7 +168,7 @@ const PL = window.PL = (() => {
 
   /* ---- Playlist / Edit (level 1; the others always have the playlist) ---- */
   const mode = () => { if (level() !== 1) return "playlist"; try { return localStorage.getItem(MODE) === "edit" ? "edit" : "playlist"; } catch { return "playlist"; } };
-  const setMode = (m) => { try { localStorage.setItem(MODE, m); } catch {} if (m === "playlist") reveal = active() ? "now" : "first"; drawLockOpts(); drawBrowse(); draw(true); };
+  const setMode = (m) => { try { localStorage.setItem(MODE, m); } catch {} if (m === "playlist") { autoOn(); reveal = active() ? "now" : "first"; } drawLockOpts(); drawBrowse(); draw(true); };
   const modeBtns = () => { // (one button, saying what it changes to, as Hide / Show tags beside it)
     const m = mode(), to = m === "edit" ? "playlist" : "edit";
     return el("button", { type: "button", class: "btn ghost pl-mode", "aria-label": to === "edit" ? "Edit mode" : "Playlist mode", tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1, onclick: () => setMode(to) },
@@ -491,6 +492,7 @@ const PL = window.PL = (() => {
   addEventListener("resize", () => draw(true));
   load(); purge(Date.now());
   const api = { panel, mode, modeBtns, addBtn, pick, step, marked, draw, swap, time };
+  if (!phone() && mode() === "playlist") autoOn(); // (Playlist mode on a computer: on from the start)
   setTimeout(() => { drawLock(); if (threads.length) runSearch(); }, 0);
   return api;
 })();
