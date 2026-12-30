@@ -1990,14 +1990,14 @@ button.tag-chip.in.marked { border-color: var(--jade); color: var(--jade); }
 .top-sort { position: relative; z-index: 3; height: 8px; } /* (a little more room under the header) */
 .top-sort[hidden] { display: none; }
 body[data-view="tags"] .top-sort { height: 0; }
-body[data-view="tags"] .top-sort .menu-sort { top: 35px; font-size: 14px; } /* (on the first letter's line; as it was in the menu) */
+body[data-view="tags"] .top-sort .menu-sort { top: 35px; font-size: 14.5px; } /* (on the first letter's line; as it was in the menu) */
 
 @media (min-width: 641px) {
   body[data-view="tagged"] #threads > .tagged-thread.tg-shuffle.tg-shuffle:first-child { padding-top: 16px; } /* (Archive shuffled: the first track under Sort, not behind it) */
   .result-info { margin-top: 9px; }
   body[data-view="tags"] .tg-page > .tg-letter:first-child { margin-top: 18px; }
 }
-.top-sort .menu-sort { position: absolute; right: 1px; /* (just inside the end of Add track) */ top: 100%; transform: translateY(-50%); box-shadow: 6px 0 0 var(--bg); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 16px; white-space: nowrap; }
+.top-sort .menu-sort { position: absolute; right: 1px; /* (just inside the end of Add track) */ top: 100%; transform: translateY(-50%); box-shadow: 6px 0 0 var(--bg); padding: 1px 0 1px 12px; background: var(--bg); color: var(--muted); font-size: 13.5px; line-height: 16px; white-space: nowrap; }
 .top-sort .sort-label svg { vertical-align: -2px; margin-right: 6px; }
 .top-sort .menu-sort:hover { color: var(--text); }
 

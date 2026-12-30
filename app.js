@@ -4130,7 +4130,8 @@ function drawTagPanel(show, page) {
     const parts = [el("div", { class: "tpg-row1" }, head, slider ? el("div", { class: "tpg-years" }, slider) : null), descBox,
       el("div", { class: "tp-btns tpg-row2" }, orderBtn("newest", "Newest added"), orderBtn("oldest", "Oldest added"), orderBtn("shuffle", "Shuffle"),
         key && !phone() && (desc || level() === 1) ? el("span", { class: "tpg-edit" }, desc ? el("button", { class: "when-link", onclick: editDesc }, "Edit description") : null, // (no "Add description"; one already written can still be edited)
-          !isAutoTag(g) && level() === 1 ? el("button", { class: "when-link", onclick: rename }, "Rename") : null) : null)].filter(Boolean); // (Rename: only with the key)
+          !isAutoTag(g) && level() === 1 ? el("button", { class: "when-link", onclick: rename }, "Rename") : null) : null,
+        window.PL ? PL.tagBtn(t, true) : null)].filter(Boolean); // (Rename: only with the key)
     if (desc) descBox.addEventListener("dblclick", () => key && editDesc());
     return parts;
   }

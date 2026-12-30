@@ -11,7 +11,7 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-add > span { grid-area: 1 / 1; }
 .pl-add > span { visibility: hidden; }
 .pl-add[data-st="off"] > [data-is="off"], .pl-add[data-st="on"] > [data-is="on"], .pl-add[data-st="played"] > [data-is="played"] { visibility: visible; }
-.pl-add[data-st="on"] { color: var(--jade); }
+.pl-add:is([data-st="on"], [data-st="played"]) { color: var(--jade); }
 
 /* the lock's Edit mode / Playlist mode: one button, as wide as the longer name */
 .pl-mode { display: inline-grid !important; justify-items: center; }
@@ -128,3 +128,7 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 .pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
 .pl-panel .pl-row:is(.rest, .played) .pl-sub .pl-tg { color: inherit; } /* (greyed out rows: not dimmed twice) */
 .pl-from-btns .pl-word { font-size: 11.5px; }
+
+/* a tag's own page: + Playlist at the end of the line with Shuffle */
+body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-events: auto; margin-left: auto; padding: 0; background: none; font-size: 14px; }
+.tpg-edit + .pl-tag.pl-tag-line { margin-left: 14px !important; }
