@@ -316,13 +316,14 @@ const PL = window.PL = (() => {
     f.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none", offset: .15 }, { opacity: 1, transform: "none", offset: .5 }, { opacity: 0, transform: "scale(1.15)" }], { duration: 800, easing: "ease-out" }).onfinish = () => f.remove();
   }
 
-  /* While a track plays and the list is at it or further down, what has been played is folded away: the list really starts
-     at the one playing, so scrolling up stops there like at any top. A new scroll up from there opens it again. */
+  /* While the list is at the track playing (or the first to come) or further down, what has been played is folded away: the
+     list really starts there and is only as high as it needs to be, so scrolling up stops there like at any top. A new scroll up from there opens it again. */
   const listOf = () => panel.querySelector(".pl-list"), folded = (l) => l.classList.contains("folded");
   const setTop = (l, y) => { if (Math.abs(l.scrollTop - y) > .5) l.scrollTop = y; };
+  const headOf = (l) => l.querySelector(".pl-row.now") || first(l); // (the one playing, or the first to come)
   function fold() {
-    const l = listOf(), n = l && l.querySelector(".pl-row.now");
-    if (!n || panel.hidden || drag || folded(l) || !n.previousElementSibling || !matchMedia("(hover: hover)").matches) return; // (a touch screen: as before)
+    const l = listOf(), n = l && headOf(l);
+    if (!n || panel.hidden || drag || folded(l) || !l.querySelector(".pl-row.played") || !matchMedia("(hover: hover)").matches) return; // (a touch screen: as before)
     const y = l.scrollTop - (topOf(n) - l.getBoundingClientRect().top + l.scrollTop);
     if (y < -1) return; // (looking at what has been played)
     l.classList.add("folded"); setTop(l, Math.max(0, y));
@@ -331,7 +332,7 @@ const PL = window.PL = (() => {
     const l = listOf(); if (!l || !folded(l)) return;
     const y = l.scrollTop;
     l.classList.remove("folded");
-    setTop(l, y + topOf(l.querySelector(".pl-row.now")) - l.getBoundingClientRect().top + l.scrollTop);
+    setTop(l, y + topOf(headOf(l)) - l.getBoundingClientRect().top + l.scrollTop);
   }
   let settle = null;
   const wheel = { at: 0, last: 0, peak: 0, late: false, top: false, drive: false }; // (the scroll going on: when its last event came, how strong it was, whether it began at the top, and whether it's moved from here)
@@ -434,9 +435,12 @@ const PL = window.PL = (() => {
     panel.hidden = false;
     placeSidePanel(panel);
     if (list.scrollHeight > list.clientHeight + 1) { // (room below, so the one playing, or the first to come, can be at the top)
-      const n = list.querySelector(".pl-row.now") || first(list);
+      const n = headOf(list);
       const more = n ? list.clientHeight - (list.getBoundingClientRect().top - list.scrollTop + list.scrollHeight - topOf(n)) - 2 : 0;
-      if (more > 0) list.append(el("div", { class: "pl-room", style: `height:${more}px` }));
+      if (more > 0) {
+        const room = el("div", { class: "pl-room", style: `height:${more}px` }); list.append(room);
+        const short = topOf(n) - list.getBoundingClientRect().top + list.scrollTop - (list.scrollHeight - list.clientHeight); if (short > 0) room.style.height = more + Math.ceil(short) + "px";
+      }
     }
     list.scrollTop = y;
     swap();
@@ -452,8 +456,8 @@ const PL = window.PL = (() => {
       if (d > 0 && !(r === "auto" && panel.matches(":hover") && d > 60)) list.scrollTop += d;
     } else if (r) { // (one just added)
       const n = list.querySelector(`[data-u="${r}"]`);
-      if (n) { const d = n.getBoundingClientRect().bottom - over.bottom; if (d > 0) list.scrollTop += d;
-        const h = list.querySelector(".pl-row.now"), under = (h ? h.getBoundingClientRect().bottom + 2 : over.top) - n.getBoundingClientRect().top; if (under > 1) list.scrollTop -= under; // (not behind the one playing)
+      if (n) { // (added at the end: the list stays where it is; pressed on a page: not behind the one playing)
+        const h = list.querySelector(".pl-row.now"), under = (h ? h.getBoundingClientRect().bottom + 2 : over.top) - n.getBoundingClientRect().top; if (under > 1) list.scrollTop -= under;
         n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); }
     }
     if (!was.size || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
