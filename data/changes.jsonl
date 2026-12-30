@@ -3522,3 +3522,4 @@
 {"action": "tag", "ids": ["t25127907696799284_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798664638, "auto": "player"}
 {"action": "edit", "thread": "p25126978556892198", "id": "t27944657488457610_0", "title": "Jussi-Pekka - Breeze", "url": "https://www.youtube.com/watch?v=1JQN1kPv1NI", "tags": ["deep house"], "ts": 1798664698}
 {"action": "tag", "ids": ["t27954466554143370_0"], "add": ["deep house"], "remove": [], "ts": 1798665008}
+{"action": "tag", "ids": ["t26873613518895351_0"], "add": ["trance"], "remove": [], "ts": 1798665378}
