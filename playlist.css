@@ -14,11 +14,10 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-add:not([data-st="off"]) { color: var(--jade); }
 
 /* three bars that move while a track plays (and stand still when it's paused) */
-:root { --bars: linear-gradient(var(--b), var(--b)) 0 100% / 3px 40% no-repeat, linear-gradient(var(--b), var(--b)) 50% 100% / 3px 90% no-repeat, linear-gradient(var(--b), var(--b)) 100% 100% / 3px 60% no-repeat; }
-.pl-bars { --b: currentColor; display: inline-block; width: 13px; height: 12px; margin-right: 6px; vertical-align: -1px; background: linear-gradient(var(--b), var(--b)) 0 100% / 3px 40% no-repeat, linear-gradient(var(--b), var(--b)) 50% 100% / 3px 90% no-repeat, linear-gradient(var(--b), var(--b)) 100% 100% / 3px 60% no-repeat; animation: pl-bars 1.1s ease-in-out infinite; }
+.pl-bars { --w: 3px; --b: currentColor; display: inline-block; width: 13px; height: 12px; margin-right: 6px; vertical-align: -1px; background: linear-gradient(var(--b), var(--b)) 0 100% / 3px 40% no-repeat, linear-gradient(var(--b), var(--b)) 50% 100% / 3px 90% no-repeat, linear-gradient(var(--b), var(--b)) 100% 100% / 3px 60% no-repeat; animation: pl-bars 1.1s ease-in-out infinite; }
 @keyframes pl-bars {
-  0%, 100% { background-size: 3px 40%, 3px 90%, 3px 60%; } 20% { background-size: 3px 95%, 3px 45%, 3px 80%; } 40% { background-size: 3px 60%, 3px 75%, 3px 30%; }
-  60% { background-size: 3px 85%, 3px 35%, 3px 100%; } 80% { background-size: 3px 35%, 3px 100%, 3px 50%; }
+  0%, 100% { background-size: var(--w) 40%, var(--w) 90%, var(--w) 60%; } 20% { background-size: var(--w) 95%, var(--w) 45%, var(--w) 80%; } 40% { background-size: var(--w) 60%, var(--w) 75%, var(--w) 30%; }
+  60% { background-size: var(--w) 85%, var(--w) 35%, var(--w) 100%; } 80% { background-size: var(--w) 35%, var(--w) 100%, var(--w) 50%; }
 }
 body.is-paused .pl-bars, body.is-paused .track::after, body.is-paused .thumb::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .pl-bars, .track::after, .thumb::after { animation: none !important; } }
@@ -194,7 +193,7 @@ body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-eve
   :is(.track, .head-row):has(.pl-add[data-st="on"]) { --m: var(--m-on); }
   :is(.track, .head-row):has(.pl-add[data-st="played"]) { --m: var(--m-played); }
   :is(.track, .head-row):has(.pl-add[data-st="now"]) { --m: var(--m-now); }
-  .track:has(> .row-links > .pl-add[data-st="now"])::after, .head-row:has(.pl-add[data-st="now"]) .thumb::after { -webkit-mask: none; mask: none; --b: var(--jade-ink); background: var(--bars); animation: pl-bars 1.1s ease-in-out infinite; }
+  .track:has(> .row-links > .pl-add[data-st="now"])::after, .head-row:has(.pl-add[data-st="now"]) .thumb::after { -webkit-mask: none; mask: none; --w: 2px; --b: var(--jade-ink); box-sizing: border-box; padding: 5px 6px 6px; background: linear-gradient(var(--b), var(--b)) 0 100% / 3px 40% no-repeat content-box, linear-gradient(var(--b), var(--b)) 50% 100% / 3px 90% no-repeat content-box, linear-gradient(var(--b), var(--b)) 100% 100% / 3px 60% no-repeat content-box; animation: pl-bars 1.1s ease-in-out infinite; }
   .head-row .thumb::before, .head-row .thumb::after { position: absolute; left: 4px; bottom: 4px; z-index: 1; }
   .track:has(> .row-links > .pl-add) > .chip { grid-area: 1 / 1; } .track:has(> .row-links > .pl-add) > .play { grid-area: 1 / 2; }
   .track { --ch: 45px; } .tg-tracks .track { --ch: 63px; }
