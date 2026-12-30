@@ -3516,3 +3516,4 @@
 {"action": "tag", "ids": ["t4345210855495605_0"], "add": ["intelligent dnb"], "remove": [], "ts": 1798637775}
 {"action": "tag", "ids": ["t3393687190647981_0"], "add": ["trap"], "remove": [], "ts": 1798649398}
 {"action": "tag", "ids": ["t3312416402108394_0"], "add": ["experimental", "idm"], "remove": [], "ts": 1798650083}
+{"action": "tag", "ids": ["t3322523377764363_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798652466, "auto": "player"}
