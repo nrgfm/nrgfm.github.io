@@ -3498,3 +3498,5 @@
 {"action": "delete", "thread": "p3024560194227351", "id": "t3024560194227351_1", "ts": 1798626669, "url": "https://www.youtube.com/watch?v=XueED8GcTGs](https://www.youtube.com/watch?v=XueED8GcTGs"}
 {"action": "tag", "ids": ["t3078757618807608_0"], "add": ["minimalism", "emotional"], "remove": [], "ts": 1798626789}
 {"action": "delete", "thread": "p3024560194227351", "id": "t3078782768805093_0", "ts": 1798626827, "url": "https://www.youtube.com/watch?v=KqTpGl5EsN"}
+{"action": "tag", "ids": ["t3078775905472446_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798627130, "auto": "player"}
+{"action": "tag", "ids": ["t3078761052140598_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798627130, "auto": "player"}
