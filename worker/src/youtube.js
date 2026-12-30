@@ -151,7 +151,8 @@ const page = (t, status = 200) => new Response(`<!doctype html><meta charset="ut
 export async function youtube(req, env, url, path, isOwner, json, rand) {
   if (path === "/cc") {
     const list = await get(env, "yt_list");
-    return list ? new Response(null, { status: 302, headers: { Location: "https://www.youtube.com/playlist?list=" + list, "Cache-Control": "no-store" } }) : page("No playlist has been linked yet.", 404);
+    const top = (parse(await get(env, "yt_items"), null) || [])[0]; // (straight into its first track, the one playing on nrgfm; nothing in it: the playlist's page)
+    return list ? new Response(null, { status: 302, headers: { Location: "https://www.youtube.com/" + (top ? `watch?v=${top.v}&list=${list}&index=1` : "playlist?list=" + list), "Cache-Control": "no-store" } }) : page("No playlist has been linked yet.", 404);
   }
   if (!path.startsWith("/youtube/")) return null;
   const back = url.origin + "/youtube/callback";

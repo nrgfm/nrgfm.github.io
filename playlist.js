@@ -267,7 +267,7 @@ const PL = window.PL = (() => {
   function addBtn(tr) {
     if (!canAdd(tr)) return null;
     const b = el("button", { type: "button", class: "linkbtn pl-add", "data-tid": tr.id, onclick: (e) => { e.stopPropagation(); press(byId.get(tr.id) || tr); } },
-      ...Object.keys(NAMES).map((k) => el("span", { "data-is": k }, k === "now" ? el("i", { class: "pl-bars", "aria-hidden": "true" }) : null, NAMES[k][0]))); // (all take their room, so nothing shifts)
+      ...Object.keys(NAMES).map((k) => el("span", { "data-is": k }, k === "now" ? el("i", { class: "pl-playing", "aria-hidden": "true" }) : null, NAMES[k][0]))); // (all take their room, so nothing shifts)
     label(b, states().get(tr.id));
     return b;
   }
@@ -475,13 +475,14 @@ const PL = window.PL = (() => {
       ? { clip: old.getBoundingClientRect(), now: old.querySelector(".pl-row.now"), shape: new Map([...old.querySelectorAll(".pl-row")].filter((n) => n.matches(".now") || n.dataset.u === cur.u).map((n) => [n.dataset.u, shape(n)])) } : null;
     const st = (e) => { const k = S.list.indexOf(e); return k < S.done ? "played" : k === S.done && act ? "now" : "next"; };
     const coming = rows.filter((e) => st(e) === "next" && !e.gone);
+    const sum = coming.length || cleared || !act ? coming : [S.list[S.done]]; // (nothing to come: the one playing)
     let no = 0;
     const states1 = new Map([...rows.map((e) => [e.u, st(e) + (e.gone ? " gone" : "")]), ...rest.map((e) => [e.u, "rest" + (e.gone ? " gone" : "")])]), soft = !panel.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const before = soft ? looks(states1) : new Map(); shown = states1;
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
       rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null, empty ? el("p", { class: "pl-empty" }, "Nothing here yet. Tap a track to add it, tap it twice to play it.") : null);
     panel.replaceChildren(el("div", { class: "pl-head" }, level() <= 3 && !ph ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byTags), "aria-label": "Playlist, tags under the tracks", onclick: flip }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
-      coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${level() === 1 || cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "", linkBtn(), level() === 1 && (cleared || clearable().length) ? " · " : null,
+      sum.length ? `${sum.length} ${sum.length === 1 ? "track" : "tracks"} · ${mins(sum.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${level() === 1 || cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "", linkBtn(), level() === 1 && (cleared || clearable().length) ? " · " : null,
       cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), el("p", { class: "pl-note", hidden: !note }, note), list); // (Undo comes where Clear was)
     panel.hidden = false;
     placeSidePanel(panel);
@@ -587,7 +588,7 @@ const PL = window.PL = (() => {
   const isLinked = () => level() === 1 && link.until > Date.now() / 1000;
   const keep = () => { try { localStorage.setItem(LINK, JSON.stringify(link)); } catch {} };
   let sureOf = null; const sure = (k, n) => { if (n <= BIG || (sureOf && sureOf.k === k && Date.now() - sureOf.at < 4000)) { sureOf = null; return true; } sureOf = { k, at: Date.now() }; return false; };
-  const ytIds = () => S.list.map((e) => trOf(e)).filter((tr) => tr && tr.yt && playable(tr)).map((tr) => tr.yt); // (one just removed stays in until its Undo is gone)
+  const ytIds = () => S.list.slice(S.done).map((e) => trOf(e)).filter((tr) => tr && tr.yt && playable(tr)).map((tr) => tr.yt); // (from the one playing on; one just removed stays in until its Undo is gone)
   async function ytApi(path, body) {
     for (let k = 0; !ACT_URL && k < 40; k++) await new Promise((r) => setTimeout(r, 250));
     const r = await fetch(ACT_URL + "/youtube/" + path + (body ? "" : "?who=" + encodeURIComponent(DEVICE_ID)), { method: body ? "POST" : "GET", headers: { Authorization: "Bearer " + getToken(), "Content-Type": "text/plain" }, body: body && JSON.stringify({ who: DEVICE_ID, ...body }) });
@@ -731,6 +732,8 @@ const PL = window.PL = (() => {
     if (on) { toggleMenu(false); reveal = active() ? "now" : "first"; }
     document.body.classList.toggle("pl-open", on); draw(true);
   }
+  /* under the open playlist the player's bar: the video goes under it, unseen (it's still there, or the music would stop) */
+  new ResizeObserver(() => document.body.style.setProperty("--bar-h", $("#dock .bar").offsetHeight + "px")).observe($("#dock .bar"));
   $("#plBtn").onclick = () => setOpen(!open);
   $("#menu").addEventListener("click", (e) => { if (e.target.closest("[data-view], .menu-word.on, #lockOpts")) setOpen(false); });
   $("#q").addEventListener("focus", () => setOpen(false));
