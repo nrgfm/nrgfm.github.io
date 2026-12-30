@@ -347,12 +347,12 @@ const PL = window.PL = (() => {
   const listOf = () => panel.querySelector(".pl-list"), folded = (l) => l.classList.contains("folded");
   const setTop = (l, y) => { if (Math.abs(l.scrollTop - y) > .5) l.scrollTop = y; };
   const headOf = (l) => l.querySelector(".pl-row.now") || first(l); // (the one playing, or the first to come)
-  const ph = () => phone() && open; let touching = false;
+  const ph = () => phone() && open; let touching = false, undrawn = false;
   function fold() {
     const l = listOf(), n = l && headOf(l);
     if (!n || panel.hidden || drag || folded(l) || !l.querySelector(".pl-row.played") || touching || !(ph() || matchMedia("(hover: hover)").matches)) return;
     const y = l.scrollTop - (topOf(n) - l.getBoundingClientRect().top + l.scrollTop);
-    if (y < -1) return; // (looking at what has been played)
+    if (y < -1 || (ph() && y < NEAR)) return; // (looking at what has been played; a phone: see touchstart)
     l.classList.add("folded"); setTop(l, Math.max(0, y));
   }
   function unfold() {
@@ -367,10 +367,12 @@ const PL = window.PL = (() => {
   let settle = null;
   const NEAR = 24; // (this close to the track playing counts as being there: it's held at the top anyway, so it can't be seen)
   const w = { at: 0, peak: 0, low: 0, since: 0, late: false, top: false, drive: false };
-  const later = () => { clearTimeout(settle); settle = setTimeout(rest1, 160); }; // (once the list lies still)
+  const later = () => { clearTimeout(settle); settle = setTimeout(rest1, phone() ? 90 : 160); }; // (once the list lies still)
   const above = (l) => { const n = headOf(l); return n ? topOf(n) - l.getBoundingClientRect().top : 0; }; // (how much of what has been played shows)
   function rest1() {
-    const l = listOf(); if (!l || panel.hidden || drag || touching || folded(l)) return;
+    const l = listOf(); if (!l || panel.hidden || drag || touching) return;
+    if (pins.length && folded(l) && l.scrollTop < 2) unpin();
+    if (folded(l)) { if (ph() && l.scrollTop < NEAR) unfold(); return; }
     const y = above(l);
     if (y > 1 && y <= NEAR && l.querySelector(".pl-row.played") && (ph() || matchMedia("(hover: hover)").matches)) { toNow(); return; } // (only a sliver of the last one played: back, and folded when it's there)
     fold();
@@ -393,18 +395,19 @@ const PL = window.PL = (() => {
     l.scrollTop += dy;
     if (e.cancelable) e.preventDefault(); else w.drive = false; // (can't be stopped: the browser takes it from here)
   }, { passive: false });
-  // fingers: put down while the list is at its top, what has been played comes in above it (nothing moves yet), so this scroll can go there
-  panel.addEventListener("touchstart", (e) => {
-    const l = e.target.closest(".pl-list"); if (!l || e.target.closest("[data-grip]")) return;
-    touching = true; clearTimeout(settle);
-    if (folded(l) && l.scrollTop < NEAR) unfold(); else fold1(l);
+  /* fingers: nothing in the list may change while one is down or the list still runs, or the browser drops the scroll. So it's
+     done beforehand, once it lies still: at the track playing, what has been played is already there above it (the next swipe goes
+     there); further down it's folded away (a swipe up stops at the track playing) */
+  panel.addEventListener("touchstart", (e) => { if (!e.target.closest(".pl-list")) return; touching = true; clearTimeout(settle); }, { passive: true });
+  for (const ev of ["touchend", "touchcancel"]) addEventListener(ev, (e) => {
+    if (!touching || e.touches.length) return; touching = false; later();
+    if (undrawn) { undrawn = false; setTimeout(() => { if (!touching) draw(true); }, 60); } // (what changed meanwhile)
   }, { passive: true });
-  const fold1 = (l) => { if (!folded(l) && above(l) < 1) { touching = false; fold(); touching = true; } }; // (further down: the top is at the track playing)
-  for (const ev of ["touchend", "touchcancel"]) addEventListener(ev, (e) => { if (!touching || e.touches.length) return; touching = false; later(); }, { passive: true });
   panel.addEventListener("keydown", (e) => { const l = listOf(); if (["ArrowUp", "PageUp", "Home"].includes(e.key) && l && folded(l) && l.scrollTop < 1) unfold(); });
 
   function draw(still) {
     if (drag) return;
+    if (touching && ph()) { undrawn = true; return; }
     unfold(); paint(still); fold(); hover();
   }
   /* The rows are made anew each time, and the browser only notices after a moment that the pointer is on one: until then
@@ -453,6 +456,15 @@ const PL = window.PL = (() => {
       if (f.badge) { const b = f.badge; b.classList.add("off"); if (f.a.startsWith("played")) b.style.opacity = .75; th.append(b); b.animate([{}, { opacity: 0 }], { ...o, fill: "both" }).onfinish = () => b.remove(); }
     }
   }
+  /* A track pressed on the page while the list is scrolled down: the list stays where it is, and the track is held right under the
+     one playing (as if that had grown), until the list is scrolled up to it: there it simply goes on in its place */
+  let pins = [];
+  function pin(list) {
+    const head = list.querySelector(".pl-row.now"); let n = head && head.nextElementSibling, top = head ? head.offsetHeight + 2 : 0; const ok1 = [];
+    while (n && ok1.length < pins.length && n.matches(".next") && pins.includes(n.dataset.u)) { n.classList.add("pin"); n.style.top = top + "px"; top += n.offsetHeight + 2; ok1.push(n.dataset.u); n = n.nextElementSibling; }
+    pins = ok1;
+  }
+  function unpin() { pins = []; for (const n of panel.querySelectorAll(".pl-row.pin")) { n.classList.remove("pin"); n.style.top = ""; } }
   const REST_MAX = 40; // (that many of what follows are shown; the archive can have thousands)
   const first = (l) => l.querySelector(".pl-row.next") || l.querySelector(".pl-row.rest");
   const headBtn = () => { const b = $("#addBtn"), t = document.body.classList.contains("pl-random") ? "Random" : "Add track"; if (b.textContent !== t) b.textContent = t; }; // (Playlist mode: Random in its place)
@@ -509,10 +521,12 @@ const PL = window.PL = (() => {
     } else if (r) { // (one just added)
       const n = list.querySelector(`[data-u="${r}"]`);
       if (n) { // (added at the end: the list stays where it is; pressed on a page: not behind the one playing)
-        const head = headOf(list), y = topOf(head) - over.top, isNext = n.previousElementSibling === head || n === head;
-        if (isNext || (y > 1 && !panel.matches(":hover"))) list.scrollTop += y; // (it comes next: up to the one playing, so it shows right under it. Also back from what has been played)
-        n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); }
+        const head = headOf(list), y = topOf(head) - over.top;
+        if (y > 1 && !panel.matches(":hover")) list.scrollTop += y; // (it was at what has been played: back to the one playing)
+        else if (y < -1 && n.previousElementSibling === head && n !== head) { pins = [r, ...pins.filter((u) => u !== r)].slice(0, 3); for (const q of [".pl-th", ".browse-text"]) n.querySelector(q).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" }); }
+        n.animate([{ background: "var(--surface-2)" }, { background: pins[0] === r ? "var(--bg)" : "transparent" }], { duration: 900, easing: "ease-out" }); }
     }
+    pin(list);
     if (!was.size || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (leaving || sent) still0 = Date.now() + (leaving ? GROW : SLIDE);
     if (leaving) grow(list, was, leaving); else slide(list, was, null, { duration: SLIDE, easing: "ease-out" });
@@ -663,6 +677,7 @@ const PL = window.PL = (() => {
     const g = e.target.closest("[data-grip]"), r = g && g.closest(".pl-row"), list = r && r.closest(".pl-list");
     if (!list || e.button !== 0) return;
     e.preventDefault();
+    if (r.matches(".pin")) list.scrollTop = 0; unpin(); // (held at the top: up to where it really is, the same spot)
     const rows = [...list.children].filter((n) => n.matches(".pl-row.next")), k = rows.indexOf(r);
     const off = list.getBoundingClientRect().top - list.scrollTop;
     const pos = rows.map((n) => { const b = n.getBoundingClientRect(); return { top: b.top - off, h: b.height }; });
@@ -718,13 +733,13 @@ const PL = window.PL = (() => {
   }
   /* ---- a phone: the button in the corner changes between the page and the playlist, which lies over everything under the header ---- */
   let open = false;
-  let had = null; // (how many it said last)
+  let had = null, lit = null; // (how many it said last)
   function corner() { // (how many are to come, in a dot; it lights up when tracks are added)
     const b = $("#plBtn"), n = S.list.filter((e, k) => k >= S.done + (active() ? 1 : 0) && ok(e)).length;
     if (!b.firstChild) b.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5h12M3 11.5h10M3 16.5h9"/></svg><span class="pl-n"></span>';
     b.setAttribute("aria-pressed", String(open)); b.setAttribute("aria-label", open ? "Back to the page" : `Playlist, ${n} to come`);
     const d = b.lastChild; d.textContent = n ? String(n) : ""; d.hidden = !n;
-    if (had !== null && n > had && phone()) { b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); }
+    if (had !== null && n > had && phone()) { b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); clearTimeout(lit); lit = setTimeout(() => b.classList.remove("flash"), 720); }
     if (byId.size) had = n;
   }
   function setOpen(on) {
