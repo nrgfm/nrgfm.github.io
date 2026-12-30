@@ -36,24 +36,31 @@ const PL = window.PL = (() => {
   const lastOf = () => S.list.slice(S.done).filter(ok).pop();
   function derive() {
     if (!threads.length || !byId.size) return;
-    const last = lastOf(), was = JSON.stringify([S.rest, S.from, S.src]);
-    if (!last) { if (!S.list.some((e) => e.gone) && !S.rest.some((e) => e.gone)) S.rest = []; }
+    const all = S.list.slice(S.done).filter(ok).reverse(), was = JSON.stringify([S.rest, S.from, S.src]);
+    if (!all.length) { if (!S.list.some((e) => e.gone) && !S.rest.some((e) => e.gone)) S.rest = []; }
     else {
-      const skip = new Set([...S.list.slice(S.done), // (one just removed too: it's grey once its Undo is gone)
-         ...S.list.slice(0, S.done).filter((e) => (e.p || 0) >= (last.t || 0))].map((e) => e.id)); skip.add(last.id);
-      const old = new Map(S.rest.map((e) => [e.id, e]));
-      const of = (ids, key) => { const i = ids.indexOf(last.id), no = new Set(S.no[key] || []), seen = new Set(skip); return [...ids.slice(i + 1), ...ids.slice(0, Math.max(0, i))].filter((id) => !seen.has(id) && !no.has(id) && byId.has(id) && seen.add(id)); };
-      const o = last.src && S.orders[last.src]; let ids = o && o.ids.includes(last.id) ? of(o.ids, last.src) : [];
-      if (ids.length) { S.src = last.src; S.from = o.name; }
-      else { const h = homeOf(trOf(last)); S.src = ""; S.from = "the thread"; ids = h ? of(h.tracks.filter((tr) => tr.id && canAdd(tr)).map((tr) => tr.id), "") : []; }
-      S.rest = ids.map((id) => { const e = old.get(id) || { u: newU(), id }; if (e.all) { delete e.all; delete e.gone; } return e; });
+      const inList = S.list.slice(S.done).map((e) => e.id), old = new Map(S.rest.map((e) => [e.id, e])); // (one just removed too: it's grey once its Undo is gone)
+      let found = false;
+      for (const last of all) { // (from a post with only this track, nothing can follow: then what the one before it brings)
+        const skip = new Set([...inList, ...S.list.slice(0, S.done).filter((e) => (e.p || 0) >= (last.t || 0)).map((e) => e.id)]);
+        const of = (ids, key) => { const i = ids.indexOf(last.id), no = new Set(S.no[key] || []), seen = new Set(skip); return [...ids.slice(i + 1), ...ids.slice(0, Math.max(0, i))].filter((id) => !seen.has(id) && !no.has(id) && byId.has(id) && seen.add(id)); };
+        const o = last.src && S.orders[last.src], h = homeOf(trOf(last)), home = h ? h.tracks.filter((tr) => tr.id && canAdd(tr)).map((tr) => tr.id) : [], tag = o && o.ids.includes(last.id) && o.ids.length > 1;
+        if (!tag && home.length < 2) continue;
+        let ids = tag ? of(o.ids, last.src) : []; const isTag = tag && (ids.length || home.length < 2);
+        if (!isTag) ids = of(home, "");
+        S.src = isTag ? last.src : ""; S.from = isTag ? o.name : "the thread"; found = true;
+        S.rest = ids.map((id) => { const e = old.get(id) || { u: newU(), id }; if (e.all) { delete e.all; delete e.gone; } return e; });
+        break;
+      }
+      if (!found) { const on = new Set(inList); S.rest = S.rest.filter((e) => !on.has(e.id)); } // (nor before it: what was there stays)
     }
     if (JSON.stringify([S.rest, S.from, S.src]) !== was) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
   }
   /* where a track was pressed: a tag's list is kept as it was then (order, years) */
-  function srcOf(t) {
-    if (t.shuffle || !(t.kind === "tag" || t.mix)) { const h = t.shuffle ? null : t; if (h) forget("", h); return ""; }
-    const key = "tag:" + (t.name || ""); S.orders[key] = { name: t.name || "the list", ids: t.tracks.filter((tr) => tr.id && canAdd(tr)).map((tr) => tr.id) }; delete S.no[key];
+  function srcOf(t, id) {
+    if (t.shuffle || !(t.kind === "tag" || t.mix)) { if (!t.shuffle) forget("", t); return ""; }
+    let l = t; if (!t.mix && threads.includes(t)) { const x = tagPlaylist(t); if (x.tracks.some((tr) => tr.id === id)) l = x; } // (as its page shows it)
+    const key = "tag:" + (t.name || ""); S.orders[key] = { name: t.name || "the list", ids: l.tracks.filter((tr) => tr.id && canAdd(tr)).map((tr) => tr.id) }; delete S.no[key];
     const used = new Set([key, ...S.list.map((e) => e.src)]); for (const k of Object.keys(S.orders)) if (!used.has(k)) { delete S.orders[k]; delete S.no[k]; }
     return key;
   }
@@ -111,10 +118,11 @@ const PL = window.PL = (() => {
   }
   function step(d, auto) { // Next / Prev / the track ended
     load();
+    if (d < 0 && !active()) return;
     if (d > 0) {
-      let e = S.list.slice(S.done + 1).find((x) => ok(x) && (!auto || playable(trOf(x))));
+      let e = S.list.slice(S.done + (active() ? 1 : 0)).find((x) => ok(x) && (!auto || playable(trOf(x))));
       if (!e) e = S.rest.find((x) => ok(x) && playable(trOf(x))); // (the list has run out: on with what follows)
-      if (e) start(e.u); else if (auto) ended = cur.u; // (at the end: it stops)
+      if (e) start(e.u); else if (auto && cur) ended = cur.u; // (at the end: it stops)
       return;
     }
     let k = S.done - 1; while (k >= 0 && !ok(S.list[k])) k--;
@@ -147,7 +155,7 @@ const PL = window.PL = (() => {
   function tap(t, i, tr) {
     const twice = again(tr.id), at0 = Date.now(), k0 = S.done + (active() ? 1 : 0), old = S.list.slice(k0).find((x) => x.id === tr.id && !x.gone);
     click = { id: tr.id, at: at0 };
-    const src = srcOf(t), mark = (e) => { if (e) { e.t = Date.now(); if (src) e.src = src; else delete e.src; } };
+    const src = srcOf(t, tr.id), mark = (e) => { if (e) { e.t = Date.now(); if (src) e.src = src; else delete e.src; } };
     if (twice || !active() || ended === cur.u || paused()) {
       let e = (twice && tapped && S.list.find((x) => x.u === tapped)) || S.list.slice(k0).find((x) => x.id === tr.id); tapped = null; // (the first tap added it, or took it out: it plays either way)
       if (!e) { e = { u: newU(), id: tr.id }; S.list.push(e); }
@@ -170,36 +178,37 @@ const PL = window.PL = (() => {
     load(); index();
     if (phone()) { tap(t, i, tr); return true; }
     const twice = again(tr.id); click = { id: tr.id, at: Date.now() };
+    const goesOn = left1() && !paused() && S.list.slice(S.done).some(ok); // (outside the playlist, with others waiting in it already)
     const on = active(), k0 = S.done + (on ? 1 : 0), old = S.list.findIndex((e, k) => k >= k0 && e.id === tr.id && !e.gone);
     const e = old > -1 ? S.list.splice(old, 1)[0] : { u: newU(), id: tr.id };
     S.list.splice(k0, 0, e);
-    const src = srcOf(t); e.t = Date.now(); if (src) e.src = src; else delete e.src;
+    const src = srcOf(t, tr.id); e.t = Date.now(); if (src) e.src = src; else delete e.src;
     save();
-    if (!on || twice || ended === cur.u || paused()) { start(e.u, true); return true; }
+    if ((!on && !goesOn) || twice || (on && ended === cur.u) || paused()) { start(e.u, true); return true; }
     if (old > -1) moved = true;
     reveal = e.u; draw();
     return true;
   }
-  function add(tr) {
+  function add(tr, t) {
     load();
     const u = newU();
-    S.list.push({ u, id: tr.id, t: Date.now() });
+    const src = t ? srcOf(t, tr.id) : ""; S.list.push({ u, id: tr.id, t: Date.now(), ...(src ? { src } : {}) });
     save(); reveal = u; draw();
   }
-  function press(tr) { // the button at a track: takes it out if it's still to come, otherwise adds it
+  function press(tr, t) { // (t: the tag or thread it's shown in) the button at a track: takes it out if it's still to come, otherwise adds it
     if (Date.now() - lastAdd < 400) return; // (a double click does only the one)
     lastAdd = Date.now();
     load();
     const mine = S.list.slice(S.done + (active() ? 1 : 0)).filter((e) => e.id === tr.id), there = mine.filter((e) => !e.gone);
     if (there.length) for (const e of there) e.gone = Date.now(); // (every time it's in there; Undo is in the list)
     else if (mine.length) delete mine[mine.length - 1].gone; // (just taken out: back to its place)
-    else { add(tr); return; }
+    else { add(tr, t); return; }
     save(); draw();
   }
   const entry = (u) => S.list[at(u)] || S.rest.find((e) => e.u === u);
   function remove(u) { load(); const e = entry(u); if (!e) return; e.gone = Date.now(); save(); draw(); }
   function undo(u) { load(); const e = entry(u); if (!e || Date.now() - e.gone < 350) return; // (not by a double click on Remove)
-    delete e.gone; delete e.all; save(); draw(); }
+    delete e.gone; delete e.all; back(u); save(); draw(); }
   function next(u) { // to the front of what comes
     load();
     const k = at(u); if (k < 0) return;
@@ -218,7 +227,7 @@ const PL = window.PL = (() => {
     save(); draw(true);
   }
   /* Clear: as Remove pressed at every track (played ones too), but not the one playing, unless it's the only one left: then that goes
-     as well (the player closes), and what follows with it, as when nothing plays. Each can be kept with its own Undo; the Undo at
+     as well (the music goes on in the player, outside the playlist), and what follows with it, as when nothing plays. Each can be kept with its own Undo; the Undo at
      the top brings back all that are still on their way out */
   const alone = () => !active() || !S.list.slice(S.done + 1).some(ok);
   const clearable = () => { const all = alone(); return [...S.list.filter((e, k) => !e.gone && (all || k !== S.done)), ...(all ? S.rest.filter((e) => !e.gone) : [])]; };
@@ -226,15 +235,23 @@ const PL = window.PL = (() => {
     if (Date.now() - swapped < 400) return; swapped = Date.now();
     load();
     const l = clearable(), now = Date.now(); if (!l.length) return;
-    if (active() && alone()) { ended = null; busy = true; try { closeDock(); } finally { busy = false; } cur = null; }
+    const keep = active() && alone() ? cur : null;
+    if (keep) { ended = null; L.tracks = [keep.tr]; playing.thread = L; playing.index = 0; cur = null; }
     for (const e of l) { e.gone = now; e.all = 1; }
-    cleared = { ts: now, us: l.map((e) => e.u) };
+    cleared = { ts: now, us: l.map((e) => e.u), keep };
     save(); draw();
+  }
+  const L = { id: "queue-left", kind: "queue", name: "", tracks: [] }; // (what the player plays then: that one track)
+  const left1 = () => !!(playing && playing.thread === L);
+  function back(u) { // its Undo: it's the one playing again
+    const k = cleared && cleared.keep; if (!k || k.u !== u || !left1()) return;
+    const i = at(u); if (i < 0) return;
+    const [e] = S.list.splice(i, 1); if (i < S.done) S.done--; S.list.splice(S.done, 0, e); cur = k; playing.thread = Q; cleared.keep = null;
   }
   function unclear() {
     if (Date.now() - swapped < 400) return; swapped = Date.now();
     load();
-    const us = new Set(cleared.us); cleared = null;
+    const us = new Set(cleared.us), k = cleared.keep; if (k) back(k.u); cleared = null;
     for (const e of [...S.list, ...S.rest]) if (us.has(e.u)) { delete e.gone; delete e.all; }
     save(); draw();
   }
@@ -245,6 +262,7 @@ const PL = window.PL = (() => {
     derive();
     live = S.list.filter(ok);
     Q.tracks = live.map(trOf);
+    if (left1()) { $("#threadBtn").textContent = ""; $("#prevBtn").disabled = true; $("#nextBtn").disabled = !S.list.slice(S.done).some(ok); }
     if (!active()) return;
     const i = live.findIndex((e) => e.u === cur.u); if (i < 0) return;
     cur.tr = Q.tracks[i]; playing.index = i;
@@ -283,13 +301,13 @@ const PL = window.PL = (() => {
   const states = () => { // (each track's: on while it's still to come, now while it plays, played after that)
     const m = new Map(), k = S.done + (active() ? 1 : 0);
     S.list.forEach((e, i) => { if (!e.gone && m.get(e.id) !== "on") m.set(e.id, i < k ? "played" : "on"); });
-    if (active()) m.set(cur.tr.id, "now");
+    if (active()) m.set(cur.tr.id, "now"); else if (left1() && !m.has(L.tracks[0].id)) m.set(L.tracks[0].id, "now");
     return m;
   };
   const label = (b, st = "off") => { b.dataset.st = st; b.setAttribute("aria-label", NAMES[st][1]); };
   function addBtn(tr) {
     if (!canAdd(tr)) return null;
-    const b = el("button", { type: "button", class: "linkbtn pl-add", "data-tid": tr.id, onclick: (e) => { e.stopPropagation(); press(byId.get(tr.id) || tr); } },
+    const b = el("button", { type: "button", class: "linkbtn pl-add", "data-tid": tr.id, onclick: (e) => { e.stopPropagation(); const n = b.closest("[data-k]"), a = n && trackAt(n.dataset.k); press(byId.get(tr.id) || tr, a && a.t); } },
       ...Object.keys(NAMES).map((k) => el("span", { "data-is": k }, k === "now" ? el("i", { class: "pl-playing", "aria-hidden": "true" }) : null, NAMES[k][0]))); // (all take their room, so nothing shifts)
     label(b, states().get(tr.id));
     return b;
@@ -324,14 +342,10 @@ const PL = window.PL = (() => {
   let sel = null;
   const word = (name, fn) => el("button", { type: "button", class: "pl-word", onclick: (e) => { e.stopPropagation(); sel = null; fn(); } }, name);
 
-  /* under each track its length, or its tags: pressing "Playlist" at the top changes between them (remembered) */
-  let byTags = false; try { byTags = localStorage.getItem("nrgfm-pl-sub") === "tags"; } catch {}
-  const tagsShown = () => byTags && level() <= 3; // (without a login no tags are shown anywhere)
-  const flip = () => { byTags = !byTags; try { localStorage.setItem("nrgfm-pl-sub", byTags ? "tags" : "length"); } catch {} draw(true); };
   function row(e, st, no) { // (st: played, now, next or rest; no: its number among those to come)
-    const tr = trOf(e), x = info(tr), u = e.u, ph = phone(), dur = lenOf(tr) ? fmtTime(lenOf(tr)) : "", tags = ph ? level() <= 3 : tagsShown(), tg = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && !isAutoTag(g)).map((g) => el("span", { class: "pl-tg" }, g)) : [], len = !tags ? dur : ph ? [el("span", { class: "pl-dur" }, dur), ...tg] : tg, now = st === "now"; // (a phone: the length and the tags)
+    const tr = trOf(e), x = info(tr), u = e.u, ph = phone(), dur = lenOf(tr) ? fmtTime(lenOf(tr)) : "", tags = level() <= 3, tg = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && !isAutoTag(g)).map((g) => el("span", { class: "pl-tg" }, g)) : [], len = tags ? [el("span", { class: "pl-dur" }, dur), ...tg] : dur, now = st === "now"; // (the length and the tags; without a login no tags are shown anywhere)
     const sub = e.gone ? [el("span", {}, "Removed"), word("Undo", () => undo(u)), count(e.gone)]
-      : now ? (ph ? el("span", { class: "pl-tags" }, el("span", { class: "pl-time pl-dur" }, dur), tg) : el("span", { class: tags ? "pl-tags" : "pl-time" }, len))
+      : now ? el("span", { class: "pl-tags" }, el("span", { class: "pl-time pl-dur" }, dur), tg)
       : [el("span", { class: "pl-len" }, len), el("span", { class: "pl-words" }, st === "rest" ? [word("Add", () => adopt(u)), word("Remove", () => remove(u))] : [word("Play next", () => next(u)), // (a played one can only be played again)
           st === "next" ? [word("Remove", () => remove(u)), el("span", { class: "pl-word pl-move", "data-grip": "" }, "Move")] : null].flat())];
     const press = () => (now ? toggle() : start(u, true)); // (the one playing: pause, and play on)
@@ -532,7 +546,7 @@ const PL = window.PL = (() => {
     const before = soft ? looks(states1) : new Map(); shown = states1;
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
       rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null, empty ? el("p", { class: "pl-empty" }, "Nothing here yet. Tap a track to add it, tap it twice to play it.") : null);
-    panel.replaceChildren(el("div", { class: "pl-head" }, level() <= 3 && !ph ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byTags), "aria-label": "Playlist, tags under the tracks", onclick: flip }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
+    panel.replaceChildren(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
       sum.length ? `${sum.length} ${sum.length === 1 ? "track" : "tracks"} · ${mins(sum.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${lb || cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "", ...(cleared && !coming.length ? [] : [lb, lb && (cleared || clearable().length) ? " · " : null]),
       cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), el("p", { class: "pl-note", hidden: !note }, note), list); // (Undo comes where Clear was)
     panel.hidden = false;

@@ -118,9 +118,6 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-row.rest :is(.side-thumb, .browse-text) { opacity: .42; transition: opacity .18s ease; }
 :where(.pl-list:not(.sliding)) .pl-row.rest:is(:hover, .hov) :is(.side-thumb, .browse-text) { opacity: .7; transition-duration: .05s; }
 .pl-from { flex: none; padding: 9px 6px 5px; font-size: 12px; line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl-title { all: unset; cursor: pointer; }
-.pl-title:hover b { color: var(--text); }
-.pl-title:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
 .pl-panel .pl-row .pl-sub > :is(.pl-len, .pl-tags) { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Playlist mode: nothing to add tracks with on the pages (that's in Edit mode); Random in Add track's place, as wide */
 body.pl-playlist .add-here { display: none; }
@@ -138,8 +135,13 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 .tg-card:is(:hover, .kb-on) .pl-tag { background: var(--surface); }
 .pl-tag.on { color: var(--jade); }
 /* the tags under the tracks look as they do everywhere: dotted, apart from each other (only smaller) */
-.pl-panel .pl-row .pl-sub .pl-tg { display: inline; margin-right: 8px; color: color-mix(in srgb, var(--text) 50%, transparent); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
+.pl-panel .pl-row .pl-sub .pl-tg { display: inline; }
+.pl-panel .pl-row .pl-sub .pl-dur { display: inline; }
+@media (min-width: 641px) { .pl-panel .pl-row .pl-sub .pl-tg::before { content: " · "; white-space: pre; } .pl-panel .pl-row .pl-sub .pl-dur:empty + .pl-tg::before { content: none; } }
+@media (max-width: 640px) {
+  .pl-panel .pl-row .pl-sub .pl-tg { margin-right: 8px; color: color-mix(in srgb, var(--text) 50%, transparent); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
+}
 .pl-panel .pl-row:is(.rest, .played) .pl-sub .pl-tg { color: inherit; } /* (greyed out rows: not dimmed twice) */
 .pl-from-btns .pl-word { font-size: 11.5px; }
 
@@ -232,3 +234,4 @@ body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-eve
   .pl-panel .pl-list { padding-bottom: 12px; }
   body:has(#dock[hidden]) .pl-panel .pl-list { padding-bottom: calc(env(safe-area-inset-bottom) + 16px); }
 }
+#threadBtn:empty { display: none; } /* (a track that plays on after Clear isn't in a list) */
