@@ -49,6 +49,7 @@ async function yt(env, q, method, path, body) {
     if (/quotaExceeded|dailyLimitExceeded/.test(e)) { q.n = DAY_UNITS; throw { full: true }; }
     const text = String((d.error && d.error.message) || "").replace(/<[^>]+>/g, "").slice(0, 200);
     await set(env, "yt_err", JSON.stringify({ ts: now(), what: method + " " + path.split("?")[0], status: r.status, reason: e, text })); // (the last thing that went wrong)
+    if (/youtubeSignupRequired|insufficientPermissions/.test(e)) { await del(env, "yt_token"); await del(env, "yt_link"); access = null; } // (an account without a channel: Google asks again which one)
     if (/youtubeSignupRequired|accessNotConfigured|insufficientPermissions|channelClosed|channelSuspended|accountClosed|forbidden$/i.test(e) && path.startsWith("playlists") || /youtubeSignupRequired|accessNotConfigured|insufficientPermissions/.test(e)) throw { error: e, text, stop: true }; // (trying again doesn't help)
     if (r.status === 401) { access = null; throw { error: "YouTube refused the access", text, stop: k > 0 }; }
     if ((r.status === 409 || r.status >= 500 || /rateLimit/i.test(e)) && k < 1) { await wait(800); continue; } // (it says so now and then when changes come quickly)
@@ -174,7 +175,7 @@ export async function youtube(req, env, url, path, isOwner, json, rand) {
     if (path === "/youtube/status") { const l = await linkOf(env); return json(req, { connected: !!(await get(env, "yt_token")), on: !!l, mine: !!l && l.who === who, until: l ? l.until : 0, list: await get(env, "yt_list") }); }
     if (path === "/youtube/connect" && req.method === "POST") {
       const s = rand(24); await set(env, "yt_state", JSON.stringify({ s, exp: now() + 900 }));
-      return json(req, { url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: env.YT_ID, redirect_uri: back, response_type: "code", scope: "https://www.googleapis.com/auth/youtube", access_type: "offline", prompt: "consent", state: s }) });
+      return json(req, { url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: env.YT_ID, redirect_uri: back, response_type: "code", scope: "https://www.googleapis.com/auth/youtube", access_type: "offline", prompt: "select_account consent", state: s }) });
     }
     if (path === "/youtube/link" && req.method === "POST") {
       if (!who) return json(req, { error: "who" }, 400);

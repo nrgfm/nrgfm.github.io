@@ -599,7 +599,7 @@ const PL = window.PL = (() => {
     return el("button", { type: "button", class: "pl-word pl-link" + (isLinked() ? " on" : "") + (asked ? " ask" : ""), onclick: (e) => { e.stopPropagation(); pressLink(); } }, linkLabel());
   }
   const showLink = () => { panel.querySelectorAll(".pl-link").forEach((b) => b.replaceWith(linkBtn() || "")); panel.querySelectorAll(".pl-note").forEach((n) => { n.textContent = note; n.hidden = !note; }); };
-  const WHY = { youtubeSignupRequired: "This Google account has no YouTube channel yet. Make one on youtube.com, then press Link again.", accessNotConfigured: "YouTube Data API v3 isn't enabled in the Google project.", insufficientPermissions: "The YouTube box wasn't ticked. Press Link again." };
+  const WHY = { youtubeSignupRequired: "The Google account you chose has no YouTube channel. Press Link again and choose the one with your channel, or make a channel on youtube.com first.", accessNotConfigured: "YouTube Data API v3 isn't enabled in the Google project.", insufficientPermissions: "The YouTube box wasn't ticked. Press Link again." };
   function pressLink() {
     if (waiting) { clearInterval(waiting); waiting = null; showLink(); return; }
     if (!asked) { note = ""; asked = setTimeout(() => { asked = null; showLink(); }, 4000); showLink(); return; }
