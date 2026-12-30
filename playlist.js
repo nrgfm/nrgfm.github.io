@@ -395,9 +395,6 @@ const PL = window.PL = (() => {
     l.scrollTop += dy;
     if (e.cancelable) e.preventDefault(); else w.drive = false; // (can't be stopped: the browser takes it from here)
   }, { passive: false });
-  panel.addEventListener("touchmove", (e) => { // (beside the list, or with nothing in it to scroll: the page behind doesn't take the swipe)
-    const l = e.target.closest(".pl-list"); if (phone() && e.cancelable && (!l || l.scrollHeight <= l.clientHeight)) e.preventDefault();
-  }, { passive: false });
   /* fingers: nothing in the list may change while one is down or the list still runs, or the browser drops the scroll. So it's
      done beforehand, once it lies still: at the track playing, what has been played is already there above it (the next swipe goes
      there); further down it's folded away (a swipe up stops at the track playing) */
@@ -748,10 +745,16 @@ const PL = window.PL = (() => {
   function setOpen(on) {
     if (on === open) return; open = on; sel = null;
     if (on) { toggleMenu(false); reveal = active() ? "now" : "first"; }
-    document.body.classList.toggle("pl-open", on); draw(true);
+    document.body.classList.toggle("pl-open", on); liftBar(on); draw(true);
   }
-  /* under the open playlist the player's bar: the video goes under it, unseen (it's still there, or the music would stop) */
-  new ResizeObserver(() => document.body.style.setProperty("--bar-h", $("#dock .bar").offsetHeight + "px")).observe($("#dock .bar"), { box: "border-box" });
+  /* Under the open playlist: the player's bar, and only that. It's lifted out of the player for as long; the video stays where it is,
+     behind the playlist (not over it, unseen: an iPhone gives the swipes to it all the same) */
+  const dock = $("#dock"), bar = dock.querySelector(".bar"), room = el("div", { class: "bar-room" }), under = el("section", { class: "dock pl-dock", hidden: true, "aria-label": "Player" });
+  floatLayer.append(under);
+  const same = () => { under.className = dock.className + " pl-dock"; under.hidden = !open || dock.hidden; };
+  new MutationObserver(same).observe(dock, { attributes: true, attributeFilter: ["class", "hidden"] });
+  new ResizeObserver(() => { document.body.style.setProperty("--bar-h", bar.offsetHeight + "px"); room.style.height = bar.offsetHeight + "px"; }).observe(bar, { box: "border-box" });
+  function liftBar(on) { if (on) { room.style.height = bar.offsetHeight + "px"; bar.replaceWith(room); under.append(bar); } else if (room.isConnected) room.replaceWith(bar); same(); }
   $("#plBtn").onclick = () => setOpen(!open);
   $("#menu").addEventListener("click", (e) => { if (e.target.closest("[data-view], .menu-word.on, #lockOpts")) setOpen(false); });
   $("#q").addEventListener("focus", () => setOpen(false));

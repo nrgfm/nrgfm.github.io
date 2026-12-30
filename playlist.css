@@ -223,10 +223,10 @@ body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-eve
   .pl-panel.tag-panel { bottom: 0; padding-bottom: var(--bar-h, 0px); } /* (down to the edge, under the bar: nothing of the page shows) */
   body:has(#dock[hidden]) .pl-panel.tag-panel { padding-bottom: 0; }
   html.inner-scroll body.pl-open, body.pl-open { overflow: hidden; } /* (the page behind stands still: it took the swipes meant for the list) */
-  body.pl-open .dock { z-index: 35; background: none; }
-  body.pl-open .dock .media-row { order: 0; opacity: 0; pointer-events: none; }
-  body.pl-open .dock .media-row * { pointer-events: none !important; }
-  body.pl-open .dock .bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .pl-dock { z-index: 35; }
+  .pl-dock .bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .bar-room { order: 1; flex: none; }
+  .pl-panel .pl-head, .pl-panel .pl-note { touch-action: none; }
   body.pl-open .more-box { top: auto; bottom: 100%; border-top: 1px solid var(--line); background: var(--surface-2); }
   .pl-panel .pl-list { padding-bottom: 12px; }
   body:has(#dock[hidden]) .pl-panel .pl-list { padding-bottom: calc(env(safe-area-inset-bottom) + 16px); }
