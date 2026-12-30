@@ -525,7 +525,11 @@ const PL = window.PL = (() => {
     if (ended && !active()) { load(); const k = at(ended); ended = null; if (k === S.done) { S.done++; save(); } } // (the last one played to its end, and the player went on to something else or was closed)
     rebuild();
     const st0 = states(); corner();
-    document.querySelectorAll(".pl-add").forEach((b) => label(b, st0.get(b.dataset.tid)));
+    const nth = new Map(); S.list.slice(S.done + (active() ? 1 : 0)).filter(ok).forEach((e, k) => { if (!nth.has(e.id)) nth.set(e.id, k + 1); });
+    document.querySelectorAll(".pl-add").forEach((b) => {
+      label(b, st0.get(b.dataset.tid));
+      const h = b.closest(".head-row"), n = h ? h.querySelector(".thumb") : b.closest(".track"); if (n) n.dataset.nth = nth.get(b.dataset.tid) || ""; // (a phone: its number in the playlist, on its picture)
+    });
     document.querySelectorAll(".pl-tag").forEach((b) => labelTag(b, st0));
     const ph = phone(), wide = ph || innerWidth >= 966, m = mode();
     document.body.classList.toggle("pl-playlist", wide && m === "playlist");

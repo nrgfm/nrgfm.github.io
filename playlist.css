@@ -188,15 +188,14 @@ body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-eve
   .pl-panel .pl-row.sel { background: var(--surface); }
   .pl-panel .pl-row:is(.played, .rest).sel :is(.side-thumb, .browse-text) { opacity: .75; }
 
-  /* the tracks on the pages, on their picture: + in a circle once it's in the playlist, a play sign while it plays, a tick once it's been played */
+  /* the tracks on the pages, on their picture: its number once it's in the playlist, a play sign while it plays, a tick once it's been played */
   :root { --m-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 6.5v9M6.5 11h9'/%3E%3C/svg%3E"); --m-played: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.8 11.4 2.9 2.9 5.6-6.4'/%3E%3C/svg%3E"); --m-now: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='%23000' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7.2v7.6l5.8-3.8z'/%3E%3C/svg%3E"); }
   .track:has(> .row-links > .pl-add:not([data-st="off"]))::before, .head-row:has(.pl-add:not([data-st="off"])) .thumb::before { content: ""; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: var(--jade); pointer-events: none; }
   .track:has(> .row-links > .pl-add:not([data-st="off"]))::after, .head-row:has(.pl-add:not([data-st="off"])) .thumb::after { content: ""; width: 22px; height: 22px; background: var(--jade-ink); -webkit-mask: var(--m) center / 22px 22px no-repeat; mask: var(--m) center / 22px 22px no-repeat; pointer-events: none; }
-  :is(.track, .head-row):has(.pl-add[data-st="on"]) { --m: var(--m-on); }
   :is(.track, .head-row):has(.pl-add[data-st="played"]) { --m: var(--m-played); }
   :is(.track, .head-row):has(.pl-add[data-st="now"]) { --m: var(--m-now); }
-  .track:has(> .row-links > .pl-add[data-st="on"])::before, .head-row:has(.pl-add[data-st="on"]) .thumb::before { background: var(--bg); }
-  .track:has(> .row-links > .pl-add[data-st="on"])::after, .head-row:has(.pl-add[data-st="on"]) .thumb::after { background: var(--jade); }
+  .track:has(> .row-links > .pl-add[data-st="on"])::before, .head-row:has(.pl-add[data-st="on"]) .thumb::before { content: none; }
+  .track:has(> .row-links > .pl-add[data-st="on"])::after, .head-row:has(.pl-add[data-st="on"]) .thumb::after { content: attr(data-nth); box-sizing: border-box; width: auto; min-width: 22px; padding: 0 5px; border-radius: 11px; background: var(--jade); -webkit-mask: none; mask: none; color: var(--jade-ink); font-size: 12.5px; font-weight: 700; height: 22px; line-height: 24px; text-align: center; font-variant-numeric: tabular-nums; }
   .head-row .thumb::before, .head-row .thumb::after { position: absolute; left: 4px; bottom: 4px; z-index: 1; }
   .track:has(> .row-links > .pl-add) > .chip { grid-area: 1 / 1; } .track:has(> .row-links > .pl-add) > .play { grid-area: 1 / 2; }
   .track { --ch: 45px; } .tg-tracks .track { --ch: 63px; }
