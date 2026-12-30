@@ -1967,6 +1967,7 @@ function play(t, i) {
     const b = $("#playBtn"); if (!b.disabled && b.textContent !== "Pause") b.click();
     return;
   }
+  if (window.PL && PL.pressed(t, i)) return; // (Playlist mode: it comes next in the playlist)
   const keep = playing && playing.thread === t && playing.scope && playing.scope.includes(i); // (Prev/Next or the list inside the same Archive post)
   playing = { thread: t, index: i, scope: keep ? playing.scope : archiveScope(t, i) };
   if ((t.mix || t.shuffle || (t.kind === "tag" && view === "tag")) && !autoplay) { autoplay = true; $("#autoBtn").setAttribute("aria-pressed", "true"); $("#autoBtn").textContent = "Autoplay on"; } // a Genres playlist plays on
@@ -2926,7 +2927,8 @@ function toggleAddForm(thread, li) {
   form.querySelector("input").focus({ preventScroll: true });
   revealWhole(form); // the card in view
 }
-$("#addBtn").onclick = toggleHeaderForm;
+$("#addBtn").onclick = () => (document.body.classList.contains("pl-random") ? setView("random") : toggleHeaderForm()); // (Playlist mode on a computer: it's Random there)
+const pageShown = () => shown;
 
 function toggleEditForm(t, i, row) {
   if (!canEdit()) { openSetup(); return; }

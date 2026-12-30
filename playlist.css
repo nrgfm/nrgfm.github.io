@@ -99,3 +99,16 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-row.drag { z-index: 2; background: var(--surface-2); box-shadow: 0 6px 16px rgba(0, 0, 0, .45); }
 .pl-row.drag .pl-move { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .pl-row, .pl-row * { transition: none !important; } }
+
+/* what follows by itself once the list has run out: greyed out, under a line of its own */
+.pl-row.rest :is(.side-thumb, .browse-text) { opacity: .42; transition: opacity .18s ease; }
+:where(.pl-list:not(.sliding)) .pl-row.rest:is(:hover, .hov) :is(.side-thumb, .browse-text) { opacity: .7; transition-duration: .05s; }
+.pl-from { flex: none; padding: 9px 6px 5px; font-size: 12px; line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-title { all: unset; cursor: pointer; }
+.pl-title:hover b { color: var(--text); }
+.pl-title:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.pl-panel .pl-row .pl-sub > :is(.pl-len, .pl-tags) { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Playlist mode: nothing to add tracks with on the pages (that's in Edit mode); Random in Add track's place, as wide */
+body.pl-playlist .add-here { display: none; }
+body.pl-random #addBtn { min-width: 108px; }
+.pl-row.rest.gone .browse-text { opacity: 1; }
