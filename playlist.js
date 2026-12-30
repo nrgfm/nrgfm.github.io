@@ -102,35 +102,40 @@ const PL = window.PL = (() => {
     const k = S.rest.findIndex((e) => e.u === u); if (k < 0) return false;
     S.list.push(S.rest.splice(k, 1)[0]); return true;
   }
+  function adoptAll(tagged) { // (the shown ones and the rest of them)
+    load(); index();
+    for (const e of S.rest.filter((x) => ok(x) && (!tagged || userTagged(trOf(x))))) take(e.u);
+    moved = true; save(); draw();
+  }
   function adopt(u) { load(); if (!take(u)) return; moved = true; save(); draw(); }
-  const posts = () => pageShown(); // (the page's own list: "shown" here is the rows' state)
   /* what follows a track where it was pressed: the ones under it there, then the ones above it */
   function follow(t, i) {
-    let seq = t.tracks.map((_, k) => [t, k]), from = t.shuffle ? "the shuffle" : t.kind === "tag" || t.mix ? t.name || "the list" : "the thread";
-    if (view === "tagged" && !t.shuffle && isBase(t)) { // (Archive: down its whole list, as autoplay does there)
-      const all = [];
-      for (const x of posts()) if (x.t && isBase(x.t) && x.t.kind !== "shufpart") x.t.tracks.forEach((tr, k) => { if (userTagged(tr) || (x.t === t && k === i)) all.push([x.t, k]); });
-      if (all.some(([x, k]) => x === t && k === i)) { seq = all; from = "the archive"; }
-    }
-    const k0 = seq.findIndex(([x, k]) => x === t && k === i), skip = new Set(S.list.slice(S.done).filter((e) => !e.gone).map((e) => e.id)), out = [];
-    skip.add(t.tracks[i].id);
-    for (const [x, k] of [...seq.slice(k0 + 1), ...seq.slice(0, k0)]) { const tr = x.tracks[k]; if (!tr.id || skip.has(tr.id) || !playable(tr)) continue; skip.add(tr.id); out.push({ u: newU(), id: tr.id }); }
+    const tr0 = t.tracks[i], h = t.shuffle ? homeOf(tr0) : null; // (Archive, also shuffled: the thread the track is in)
+    if (h) { t = h; i = h.tracks.findIndex((x) => x.id === tr0.id); }
+    const from = t.kind === "tag" || t.mix ? t.name || "the list" : "the thread";
+    const skip = new Set(S.list.slice(S.done).filter((e) => !e.gone).map((e) => e.id)), out = [];
+    skip.add(tr0.id);
+    for (const tr of [...t.tracks.slice(i + 1), ...t.tracks.slice(0, Math.max(0, i))]) { if (!tr.id || skip.has(tr.id) || !playable(tr)) continue; skip.add(tr.id); out.push({ u: newU(), id: tr.id }); }
     return { from, out };
   }
-  /* a track pressed on a page (Playlist mode): it comes next; with nothing playing from the playlist it plays right away.
+  /* a track pressed on a page (Playlist mode): it comes next; with nothing playing from the playlist (or paused), or pressed twice, it plays right away.
      Returns true when it was dealt with here */
+  let click = { id: null, at: 0 };
+  const again = (id) => click.id === id && Date.now() - click.at < 450; // (the second press of a double click)
+  const paused = () => { const b = $("#playBtn"); return !b.disabled && b.textContent !== "Pause" && !b.classList.contains("loading"); };
   function pressed(t, i) {
     const tr = t.tracks[i];
     if (busy || t.kind === "queue" || !tr || !tr.id || !document.body.classList.contains("pl-playlist")) return false;
     if (!playable(tr)) return active(); // (nothing to hear: the music goes on)
     load(); index();
+    const twice = again(tr.id); click = { id: tr.id, at: Date.now() };
     const on = active(), k0 = S.done + (on ? 1 : 0), old = S.list.findIndex((e, k) => k >= k0 && e.id === tr.id && !e.gone);
     const e = old > -1 ? S.list.splice(old, 1)[0] : { u: newU(), id: tr.id };
     S.list.splice(k0, 0, e);
-    const f = follow(t, i);
+    const f = twice ? { out: [] } : follow(t, i);
     if (f.out.length) { S.rest = f.out; S.from = f.from; } else S.rest = S.rest.filter((x) => x.id !== tr.id); // (a post with one track has nothing to follow: what was there stays)
     save();
-    if (!on || ended === cur.u) { start(e.u, true); return true; }
+    if (!on || twice || ended === cur.u || paused()) { start(e.u, true); return true; }
     if (old > -1) moved = true;
     reveal = e.u; draw();
     return true;
@@ -211,7 +216,17 @@ const PL = window.PL = (() => {
 
   /* ---- Playlist / Edit (level 1; the others always have the playlist) ---- */
   const mode = () => { if (level() !== 1) return "playlist"; try { return localStorage.getItem(MODE) === "edit" ? "edit" : "playlist"; } catch { return "playlist"; } };
-  const setMode = (m) => { try { localStorage.setItem(MODE, m); } catch {} if (m === "playlist") { autoOn(); reveal = active() ? "now" : "first"; } drawLockOpts(); drawBrowse(); draw(true); };
+  const setMode = (m) => { try { localStorage.setItem(MODE, m); } catch {} if (m === "playlist") { autoOn(); reveal = active() ? "now" : "first"; } hold(() => { drawLockOpts(); drawBrowse(); draw(true); }); };
+  function hold(change) { // the post on screen stays where it is while things above it come and go
+    const top = contentTop(), n = [...document.querySelectorAll("#threads [data-k], #threads .tg-card, #threads > *")].find((x) => { const b = x.getBoundingClientRect(); return b.height && b.top >= top - 2; }), y = n && n.getBoundingClientRect().top;
+    change();
+    if (n && pageY() > 0) holdAt(n, () => y);
+  }
+  document.addEventListener("keydown", (e) => { // Tab: between Playlist and Edit mode (not while something is being typed or edited)
+    if (e.key !== "Tab" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || level() !== 1 || phone() || innerWidth < 966) return;
+    if (e.target.closest && e.target.closest("input:not(#q), textarea, select, [contenteditable], form, .edit-wrap, .add-form, dialog")) return;
+    e.preventDefault(); setMode(mode() === "edit" ? "playlist" : "edit");
+  });
   const modeBtns = () => { // (one button, saying what it changes to, as Hide / Show tags beside it)
     const m = mode(), to = m === "edit" ? "playlist" : "edit";
     return el("button", { type: "button", class: "btn ghost pl-mode", "aria-label": to === "edit" ? "Edit mode" : "Playlist mode", tabindex: $("#lock").classList.contains("opts-open") ? 0 : -1, onclick: () => setMode(to) },
@@ -236,6 +251,29 @@ const PL = window.PL = (() => {
     return b;
   }
 
+  /* Tags: + Playlist on a tag's box: all its tracks, in the order (and years) its list has; again: takes them out */
+  const inTag = (t) => tagPlaylist(t).tracks.filter((tr) => tr.id && playable(tr));
+  const tagIn = (t, st) => { const l = inTag(t); return l.length > 0 && l.every((tr) => st.get(tr.id) === "on"); };
+  const labelTag = (b, st) => { const t = threads.find((x) => x.kind === "tag" && x.name === b.dataset.tag), on = !!t && tagIn(t, st); b.classList.toggle("on", on); b.textContent = on ? "✓ Playlist" : "+ Playlist"; };
+  function tagBtn(t) {
+    const b = el("button", { type: "button", class: "linkbtn pl-tag", "data-tag": t.name, "aria-label": "All of " + t.name + " to the playlist", onclick: (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (Date.now() - lastAdd < 400) return; lastAdd = Date.now();
+      load(); index();
+      const st = states(), l = inTag(t), k0 = S.done + (active() ? 1 : 0);
+      if (tagIn(t, st)) { const ids = new Set(l.map((x) => x.id)); S.list.forEach((x, k) => { if (k >= k0 && ids.has(x.id) && !x.gone) x.gone = Date.now(); }); }
+      else {
+        const ids = new Set(l.filter((x) => st.get(x.id) !== "on").map((x) => x.id));
+        S.list = S.list.filter((x, k) => k < k0 || !x.gone || !ids.has(x.id)); // (just taken out: not twice in there)
+        for (const id of ids) S.list.push({ u: newU(), id });
+        S.rest = S.rest.filter((x) => !ids.has(x.id));
+      }
+      save(); draw();
+    } }, "+ Playlist");
+    labelTag(b, states());
+    return b;
+  }
+
   /* ---- the panel ---- */
   const mins = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
   const word = (name, fn) => el("button", { type: "button", class: "pl-word", onclick: (e) => { e.stopPropagation(); fn(); } }, name);
@@ -245,7 +283,7 @@ const PL = window.PL = (() => {
   const tagsShown = () => byTags && level() <= 3; // (without a login no tags are shown anywhere)
   const flip = () => { byTags = !byTags; try { localStorage.setItem("nrgfm-pl-sub", byTags ? "tags" : "length"); } catch {} draw(true); };
   function row(e, st, no) { // (st: played, now, next or rest; no: its number among those to come)
-    const tr = trOf(e), x = info(tr), u = e.u, tags = tagsShown(), len = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && !isAutoTag(g)).join(", ") || "No tags" : lenOf(tr) ? fmtTime(lenOf(tr)) : "", now = st === "now";
+    const tr = trOf(e), x = info(tr), u = e.u, tags = tagsShown(), len = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && !isAutoTag(g)).join(", ") : lenOf(tr) ? fmtTime(lenOf(tr)) : "", now = st === "now";
     const sub = e.gone ? [el("span", {}, "Removed"), word("Undo", () => undo(u)), count(e.gone)]
       : now ? el("span", { class: tags ? "pl-tags" : "pl-time" }, len)
       : [el("span", { class: "pl-len" }, len), el("span", { class: "pl-words" }, st === "rest" ? [word("Add", () => adopt(u)), word("Remove", () => remove(u))] : [word("Play next", () => next(u)), // (a played one can only be played again)
@@ -372,10 +410,11 @@ const PL = window.PL = (() => {
     rebuild();
     const st0 = states();
     document.querySelectorAll(".pl-add").forEach((b) => label(b, st0.get(b.dataset.tid)));
+    document.querySelectorAll(".pl-tag").forEach((b) => labelTag(b, st0));
     const wide = !phone() && innerWidth >= 966, m = mode();
     document.body.classList.toggle("pl-playlist", wide && m === "playlist");
     const act = active(), rows = S.list.filter((e) => trOf(e));
-    const follows = S.rest.filter((e) => trOf(e)), rest = follows.slice(0, REST_MAX);
+    const follows = S.rest.filter((e) => trOf(e)), rest = follows.slice(0, REST_MAX), withTags = level() <= 3 ? follows.filter((e) => userTagged(trOf(e))).length : 0, some = withTags > 0 && withTags < follows.length; // (some: only when it makes a difference)
     document.body.classList.toggle("pl-random", wide && m === "playlist"); headBtn();
     if (!wide || m !== "playlist" || (!rows.length && !rest.length && !cleared)) { panel.hidden = true; swap(); return; }
     const old = panel.querySelector(".pl-list"), y = old ? old.scrollTop : 0, was = new Map();
@@ -388,7 +427,7 @@ const PL = window.PL = (() => {
     const states1 = new Map([...rows.map((e) => [e.u, st(e) + (e.gone ? " gone" : "")]), ...rest.map((e) => [e.u, "rest" + (e.gone ? " gone" : "")])]), soft = !panel.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const before = soft ? looks(states1) : new Map(); shown = states1;
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
-      rest.length ? [el("div", { class: "pl-from" }, "Then from " + S.from), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null);
+      rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null);
     panel.replaceChildren(el("div", { class: "pl-head" }, level() <= 3 ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byTags), "aria-label": "Playlist, tags under the tracks", onclick: flip }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
       coming.length ? `${coming.length} ${coming.length === 1 ? "track" : "tracks"} · ${mins(coming.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))} · ` : cleared ? "Playlist cleared · " : "",
       cleared ? [count(cleared.ts), word("Undo", unclear)] : word("Clear", clear))), list); // (Undo comes where Clear was)
@@ -545,7 +584,7 @@ const PL = window.PL = (() => {
   }
   addEventListener("resize", () => draw(true));
   load(); purge(Date.now());
-  const api = { pressed, panel, mode, modeBtns, addBtn, pick, step, marked, draw, swap, time };
+  const api = { pressed, again, tagBtn, panel, mode, modeBtns, addBtn, pick, step, marked, draw, swap, time };
   if (!phone() && mode() === "playlist") autoOn(); // (Playlist mode on a computer: on from the start)
   setTimeout(() => { drawLock(); if (threads.length) runSearch(); }, 0);
   return api;

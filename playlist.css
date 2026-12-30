@@ -112,3 +112,13 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 body.pl-playlist .add-here { display: none; }
 body.pl-random #addBtn { min-width: 108px; }
 .pl-row.rest.gone .browse-text { opacity: 1; }
+.pl-from-head { display: flex; justify-content: space-between; gap: 12px; }
+.pl-from-head > :first-child { overflow: hidden; text-overflow: ellipsis; }
+.pl-from-btns { flex: none; display: inline-flex; gap: 12px; }
+body.pl-random.can-add #menu [data-view="random"] { display: none; }
+/* Tags: + Playlist at the end of the tag's name, under the pointer (✓ Playlist stays) */
+.tg-card { position: relative; }
+.pl-tag { display: none; position: absolute; right: 14px; top: 12px; padding: 4px 0 4px 10px; font-size: 13px; line-height: 16px; text-decoration: none; background: var(--bg); }
+body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-playlist .pl-tag.on { display: block; }
+.tg-card:is(:hover, .kb-on) .pl-tag { background: var(--surface); }
+.pl-tag.on { color: var(--jade); }

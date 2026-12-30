@@ -1964,7 +1964,7 @@ function play(t, i) {
   if (window.PL && t.kind === "queue" && PL.pick(i)) return; // (a track of the playlist: it first moves to its place there)
   if (i < 0 || i >= t.tracks.length) return;
   if (playing && playing.thread.kind === "queue" && t.kind !== "queue" && t.tracks[i].id && t.tracks[i].id === (playing.thread.tracks[playing.index] || {}).id) { // already playing from the playlist: it isn't started over (paused: it plays on)
-    const b = $("#playBtn"); if (!b.disabled && b.textContent !== "Pause") b.click();
+    const b = $("#playBtn"); if (!PL.again(t.tracks[i].id) && !b.disabled && b.textContent !== "Pause") b.click(); // (not by the second press of a double click)
     return;
   }
   if (window.PL && PL.pressed(t, i)) return; // (Playlist mode: it comes next in the playlist)
@@ -2928,7 +2928,6 @@ function toggleAddForm(thread, li) {
   revealWhole(form); // the card in view
 }
 $("#addBtn").onclick = () => (document.body.classList.contains("pl-random") ? setView("random") : toggleHeaderForm()); // (Playlist mode on a computer: it's Random there)
-const pageShown = () => shown;
 
 function toggleEditForm(t, i, row) {
   if (!canEdit()) { openSetup(); return; }
@@ -3815,7 +3814,7 @@ function renderTagsGrid() {
     const ys = tagYears(t);
     const b = el("a", { class: "tg-card", href: "#/tag/" + encodeURIComponent(t.name), "data-tag": t.name,
       onclick: (e) => { e.preventDefault(); openTagPage(t.name, e); } },
-      el("span", { class: "tg-name" }, showTag(t.name)),
+      el("span", { class: "tg-name" }, showTag(t.name)), window.PL ? PL.tagBtn(t) : null,
       el("span", { class: "tg-meta" }, `${t.tracks.length} ${t.tracks.length === 1 ? "track" : "tracks"}` + (ys.length ? " · " + yearsText(ys) : "")));
     if (!phone()) b.addEventListener("mouseenter", () => { clearTimeout(tp.hoverT); tp.hoverT = setTimeout(() => openTagPanel(t.name, false), 80); });
     return b;
