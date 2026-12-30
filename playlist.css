@@ -118,12 +118,14 @@ body.pl-random #addBtn { min-width: 108px; }
 body.pl-random.can-add #menu [data-view="random"] { display: none; }
 /* Tags: + Playlist at the end of the tag's name, under the pointer (✓ Playlist stays) */
 .tg-card { position: relative; }
-.pl-tag { display: none; position: absolute; right: 14px; top: 12px; padding: 4px 0 4px 10px; font-size: 13px; line-height: 16px; text-decoration: none; background: var(--bg); }
-body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-playlist .pl-tag.on { display: block; }
+.pl-tag { display: none; opacity: 0; pointer-events: none; transition: opacity .2s ease; position: absolute; right: 14px; top: 12px; padding: 4px 0 4px 10px; font-size: 13px; line-height: 16px; text-decoration: none; background: var(--bg); }
+body.pl-playlist .pl-tag { display: block; }
+body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-playlist .pl-tag.on { opacity: 1; pointer-events: auto; transition-duration: .05s; }
 .tg-card:is(:hover, .kb-on) .pl-tag { background: var(--surface); }
 .pl-tag.on { color: var(--jade); }
 /* the tags under the tracks look as they do everywhere: dotted, apart from each other (only smaller) */
 .pl-panel .pl-row .pl-sub .pl-tg { display: inline; margin-right: 8px; color: color-mix(in srgb, var(--text) 50%, transparent); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
 .pl-panel .pl-row:is(.rest, .played) .pl-sub .pl-tg { color: inherit; } /* (greyed out rows: not dimmed twice) */
-.pl-from-btns .pl-word { font-size: 11px; }
+.pl-from-btns .pl-word { font-size: 11.5px; }
+.pl-from-head { padding-right: 18px; } /* (clear of the scroll bar) */
