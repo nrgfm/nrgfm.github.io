@@ -125,3 +125,5 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 /* the tags under the tracks look as they do everywhere: dotted, apart from each other (only smaller) */
 .pl-panel .pl-row .pl-sub .pl-tg { display: inline; margin-right: 8px; color: color-mix(in srgb, var(--text) 50%, transparent); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
+.pl-panel .pl-row:is(.rest, .played) .pl-sub .pl-tg { color: inherit; } /* (greyed out rows: not dimmed twice) */
+.pl-from-btns .pl-word { font-size: 11px; }
