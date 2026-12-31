@@ -2035,6 +2035,8 @@ body:is([data-view="lookup"], [data-view="activity"]) #threads > .view-note { ma
   #volWrap { display: none; }
   #autoBtn { grid-area: auto; justify-self: start; margin-left: -7px; height: 34px; }
   #autoBtn::before { box-sizing: border-box; border: 1.7px solid var(--jade); background-origin: border-box; background-clip: border-box; } /* (off too: the same blue outline as ···) */
+  #autoBtn:not([aria-pressed="true"])::before { background: radial-gradient(circle at center, transparent 8.8px, var(--jade) 9.1px 9.8px, transparent 10.1px) border-box no-repeat 0 0 / 20px 20px; } /* (off: nothing but lines, the circle's too) */
+  #autoBtn:not([aria-pressed="true"])::after { background: var(--jade); }
   .transport { justify-self: center; display: flex; align-items: center; gap: 6px; }
   #prevBtn, #nextBtn, #playBtn { font-size: 0; height: 34px; justify-content: center; padding: 0; }
   #prevBtn, #nextBtn { width: 46px; min-width: 0; }
