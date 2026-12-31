@@ -2583,6 +2583,7 @@ function addForm(thread, edit, row) {
       el("span", { class: "af-msg hint", role: "status" }),
       edit ? el("button", { type: "button", class: "btn ghost danger key-only", onclick: (e) => deleteTrack(form, edit, e.currentTarget) }, "Delete") : null,
       edit ? null : sec.box,
+      edit ? null : yearBtn(),
       edit ? null : arrow,
       el("button", { type: "submit", class: "btn" }, "Save")),
     more);
@@ -2592,6 +2593,7 @@ function addForm(thread, edit, row) {
   }
   if (tr) { form.title.value = tr.title ? flipDotTitle(tr.title) : info(tr).title; form.url.value = tr.url; } // YouTube's "Title · Artist" shown as "Artist – Title", as on the page
   yearGhost(form.title); // (also when adding a track: → at the end of the title brings the year brackets)
+  const yb = form.querySelector(".af-year"); if (yb) form.title.addEventListener("input", () => { yb.disabled = !form.title.value.trim(); }); // (nothing to search for yet)
   form.url.addEventListener("input", () => {
     form.url.setCustomValidity("");
     const clean = withoutPlaylist(form.url.value);
@@ -2879,6 +2881,13 @@ function googleTitle(title) {
   for (let k = 0; k < 6 && tail.test(t); k++) t = t.replace(tail, "");
   t = t.replace(/\s*[|\-–—+:/·]\s*$/, "").replace(/\s{2,}/g, " ").trim();
   return t || String(title || "").trim();
+}
+/* adding a track: Google for its release year, as Cmd + Google does in the edit card */
+function yearBtn() {
+  return el("button", { type: "button", class: "btn ghost af-year", disabled: true, onclick: (e) => {
+    const q = googleTitle(e.currentTarget.closest("form").title.value.trim());
+    if (q) open("https://www.google.com/search?q=" + encodeURIComponent(q + " year"), "_blank", "noopener");
+  } }, "Release year");
 }
 function inBtn(label, search, input) {
   if (!label) return input;
