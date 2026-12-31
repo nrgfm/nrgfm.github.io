@@ -1854,7 +1854,7 @@ const events = { state: sectionState, time: sectionTime, ended: onEnded, error: 
 /* One YouTube player is kept for the whole visit and reused for every YouTube track.
    iPhones only start sound in a player the person has already tapped, so after the first
    play, later tracks (and autoplay through a thread) start by themselves. */
-const yt = { player: null, ready: false, active: false, pending: null, waiters: [], timer: null };
+const yt = { player: null, ready: false, active: false, pending: null, waiters: [], timer: null, warm: false, played: false }; // (warm: made before anything was pressed; played: it has played once, so it may start by itself from then on)
 function ytSlot() { return $("#ytSlot"); }
 function makeYouTube(tr) {
   ytSlot().hidden = false;
@@ -1870,7 +1870,9 @@ function makeYouTube(tr) {
   if (yt.ready) {
     // load straight away, inside the click, so the browser still counts it as the person's action
     try { if (IOS) yt.player.unMute(); } catch {} // iPhone: sound on before loading, still inside the tap
+    if (!yt.played && TOUCH) try { yt.player.playVideo(); } catch {} // (the first one: the tap goes to the player as Play too, before and after the new video)
     yt.player.loadVideoById({ videoId: tr.yt, startSeconds: tr.start || 0 });
+    if (!yt.played && TOUCH) try { yt.player.playVideo(); } catch {}
     try { if (IOS) yt.player.unMute(); else { yt.player.setVolume(volume); volume ? yt.player.unMute() : yt.player.mute(); } } catch {}
     a.ready = Promise.resolve();
     return a;
@@ -1879,36 +1881,40 @@ function makeYouTube(tr) {
   a.ready = loadYT().then(() => new Promise((res) => {
     yt.waiters.push(res);
     if (yt.player) return; // still starting up; it will load yt.pending when ready
-    const host = el("div"); ytSlot().replaceChildren(host);
-    yt.player = new YT.Player(host, {
-      videoId: yt.pending, host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
-      playerVars: { autoplay: 1, mute: 0, rel: 0, playsinline: 1, vq: "hd1080", start: Math.floor(yt.pendingStart || 0) },
-      events: {
-        onReady: () => {
-          yt.ready = true;
-          try { if (IOS) yt.player.unMute(); else { yt.player.setVolume(volume); if (!volume) yt.player.mute(); } } catch {}
-          const vid = yt.player.getVideoData && yt.player.getVideoData().video_id;
-          if (yt.pending && (vid !== yt.pending || yt.reloadAt)) yt.player.loadVideoById({ videoId: yt.pending, startSeconds: yt.pendingStart || 0 });
-          yt.reloadAt = false;
-          yt.timer = setInterval(() => { if (yt.active && yt.player.getCurrentTime) events.time(yt.player.getCurrentTime(), yt.player.getDuration()); }, 250);
-          yt.waiters.splice(0).forEach((f) => f());
-        },
-        onStateChange: (e) => {
-          if (!yt.active) return;
-          if (e.data === YT.PlayerState.PLAYING) {
-            events.state(true);
-            // iPhone: a video started without a tap is muted by the browser; unmute it as soon as it plays
-            try { if (IOS || volume > 0) yt.player.unMute(); } catch {} // (iPhone: always; it can report "not muted" while it is)
-          }
-          else if (e.data === YT.PlayerState.PAUSED) events.state(false);
-          else if (e.data === YT.PlayerState.BUFFERING) setLoading(true); // (loading more while playing: the ring turns again)
-          else if (e.data === YT.PlayerState.ENDED) events.ended();
-        },
-        onError: (e) => { if (yt.active) events.error(e && e.data); },
-      },
-    });
+    newYT(yt.pending, true);
   }));
   return a;
+}
+function newYT(id, auto) {
+  const host = el("div"); ytSlot().replaceChildren(host);
+  yt.player = new YT.Player(host, {
+    videoId: id, host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
+    playerVars: { autoplay: auto ? 1 : 0, mute: 0, rel: 0, playsinline: 1, vq: "hd1080", start: Math.floor(yt.pendingStart || 0) },
+    events: {
+      onReady: () => {
+        yt.ready = true;
+        try { if (IOS) yt.player.unMute(); else { yt.player.setVolume(volume); if (!volume) yt.player.mute(); } } catch {}
+        const vid = yt.player.getVideoData && yt.player.getVideoData().video_id;
+        if (yt.pending && (vid !== yt.pending || yt.reloadAt || !auto)) yt.player.loadVideoById({ videoId: yt.pending, startSeconds: yt.pendingStart || 0 });
+        yt.reloadAt = false;
+        yt.timer = setInterval(() => { if (yt.active && yt.player.getCurrentTime) events.time(yt.player.getCurrentTime(), yt.player.getDuration()); }, 250);
+        yt.waiters.splice(0).forEach((f) => f());
+      },
+      onStateChange: (e) => {
+        if (!yt.active) return;
+        if (e.data === YT.PlayerState.PLAYING) {
+          yt.played = true;
+          events.state(true);
+          // iPhone: a video started without a tap is muted by the browser; unmute it as soon as it plays
+          try { if (IOS || volume > 0) yt.player.unMute(); } catch {} // (iPhone: always; it can report "not muted" while it is)
+        }
+        else if (e.data === YT.PlayerState.PAUSED) events.state(false);
+        else if (e.data === YT.PlayerState.BUFFERING) setLoading(true); // (loading more while playing: the ring turns again)
+        else if (e.data === YT.PlayerState.ENDED) events.ended();
+      },
+      onError: (e) => { if (yt.active) events.error(e && e.data); },
+    },
+  });
 }
 function makeSoundCloud(box, tr, src) {
   const f = el("iframe", { src, allow: "autoplay", title: "Soundcloud player" }); box.append(f);
@@ -2137,6 +2143,18 @@ $("#infoBtn").onclick = (e) => { if (playing) copyText(fullInfo(playing.thread.t
 
 /* volume popup; the level is remembered and applied to every track that loads */
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+/* A phone lets a video start with sound only from a tap, and the tap has to reach a player that's there already. So the player is
+   made as soon as the page has settled, with nothing playing: the first track pressed then starts by itself, without YouTube's own play button */
+const TOUCH = IOS || matchMedia("(hover: none)").matches;
+function warmYT() {
+  if (yt.player || yt.warm || !TOUCH) return;
+  const first = (window.PL && PL.upNext && PL.upNext()) || threads.filter((t) => t.kind !== "tag").flatMap((t) => t.tracks).find((x) => x.yt && playable(x));
+  if (!first || !first.yt) return;
+  yt.warm = true; loadYT().then(() => { if (!yt.player) newYT(first.yt, false); });
+}
+(function whenThere(n) { setTimeout(() => (threads.length ? warmYT() : n < 40 && whenThere(n + 1)), n ? 500 : 900); })(0);
+/* should one be held back all the same (pressed before the player was there): the next touch anywhere starts it */
+document.addEventListener("touchend", () => { try { if (TOUCH && yt.ready && yt.active && !yt.played && wantPlay !== false && [-1, 5].includes(yt.player.getPlayerState())) yt.player.playVideo(); } catch {} }, { passive: true });
 if (IOS) $("#volWrap").hidden = true; // iOS only allows the hardware volume buttons
 function closeVol() { $("#volWrap").classList.remove("open"); $("#volBtn").setAttribute("aria-expanded", "false"); }
 const speaker = (v) => {

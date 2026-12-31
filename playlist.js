@@ -819,7 +819,8 @@ const PL = window.PL = (() => {
   addEventListener("hashchange", () => setOpen(false));
   addEventListener("resize", () => { if (open && !phone()) setOpen(false); draw(true); });
   load(); purge(Date.now());
-  const api = { pressed, again, tagBtn, panel, mode, modeBtns, addBtn, pick, step, marked, draw, swap, time };
+  const upNext = () => { load(); index(); const e = S.list.slice(S.done).find((x) => ok(x) && trOf(x).yt && playable(trOf(x))); return e ? trOf(e) : null; };
+  const api = { upNext, pressed, again, tagBtn, panel, mode, modeBtns, addBtn, pick, step, marked, draw, swap, time };
   if (mode() === "playlist") autoOn(); // (Playlist mode: on from the start)
   setTimeout(() => { corner(); drawLock(); if (threads.length) runSearch(); }, 0);
   return api;
