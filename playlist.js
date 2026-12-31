@@ -178,24 +178,32 @@ const PL = window.PL = (() => {
     moved = true; save(); draw();
   }
   function adopt(u) { load(); if (!take(u)) return; moved = true; save(); draw(); }
-  /* a phone: one tap adds the track at the end (another takes it out again, as + Playlist); two taps play it right away, and so
-     does one while nothing plays (or it's paused). It's the last one then, so its thread follows */
+  /* a track pressed on a page (its title, or anywhere in its box): it's added at the end (another press takes it out again, as + Playlist);
+     pressed twice it plays right away, and so it does while nothing plays (or it's paused) */
   let tapped = null;
   function tap(t, i, tr) {
-    const twice = again(tr.id), at0 = Date.now(), k0 = S.done + (active() ? 1 : 0), old = S.list.slice(k0).find((x) => x.id === tr.id && !x.gone);
+    const twice = again(tr.id), at0 = Date.now(), goesOn = !phone() && left1() && !paused() && S.list.slice(S.done).some(ok), // (outside the playlist, with others waiting in it already)
+      k0 = S.done + (active() ? 1 : 0), old = S.list.slice(k0).find((x) => x.id === tr.id && !x.gone);
     click = { id: tr.id, at: at0 };
-    const src = srcOf(t, tr.id), mark = (e) => { if (e) { e.t = Date.now(); if (src) e.src = src; else delete e.src; } };
-    if (twice || !active() || ended === cur.u || paused()) {
+    const mark = (e) => { const src = srcOf(t, tr.id); e.t = Date.now(); if (src) e.src = src; else delete e.src; };
+    if (twice || (!active() && !goesOn) || (active() && ended === cur.u) || paused()) {
       let e = (twice && tapped && S.list.find((x) => x.u === tapped)) || S.list.slice(k0).find((x) => x.id === tr.id); tapped = null; // (the first tap added it, or took it out: it plays either way)
       if (!e) { e = { u: newU(), id: tr.id }; S.list.push(e); }
       delete e.gone; mark(e); save(); start(e.u, true); return;
     }
     if (old) { tapped = old.u; lastAdd = 0; press(tr); return; }
-    lastAdd = 0; press(tr); const e = S.list.slice(S.done).filter((x) => x.id === tr.id && !x.gone).pop(); tapped = e ? e.u : null;
-    mark(e); save(); draw();
+    lastAdd = 0; press(tr, t); const e = S.list.slice(S.done).filter((x) => x.id === tr.id && !x.gone).pop(); tapped = e ? e.u : null;
   }
-  /* a track pressed on a page (Playlist mode): it comes next; with nothing playing from the playlist (or paused), or pressed twice, it plays right away.
+  /* the same on its picture (Playlist mode): it comes next; with nothing playing from the playlist (or paused), or pressed twice, it plays right away.
      Returns true when it was dealt with here */
+  const PICS = ".chip, .thumb, .mini, .side-thumb, .tp-mini, .tp-thumb"; let pic = false;
+  document.addEventListener("click", (e) => { pic = !!(e.target.closest && e.target.closest(PICS)); setTimeout(() => { pic = false; }, 0); }, true);
+  document.addEventListener("click", (e) => { // (the parts of a track's box that aren't a button: they add it too)
+    if (e.defaultPrevented || !document.body.classList.contains("pl-playlist") || !e.target.isConnected) return;
+    const n = e.target.closest("#threads .head-row[data-k], #threads .track[data-k]"); if (!n || e.target.closest("button, a, input, textarea, select, label, form, .tag, .edit-wrap, .when-link, .chip")) return;
+    if (n.matches(".row-plays") && !e.target.closest(".row-links")) return; // (does so itself)
+    const a = trackAt(n.dataset.k); if (a) play(a.t, a.i);
+  });
   let click = { id: null, at: 0 };
   const again = (id) => click.id === id && Date.now() - click.at < 450; // (the second press of a double click)
   const paused = () => { const b = $("#playBtn"); return !b.disabled && b.textContent !== "Pause" && !b.classList.contains("loading"); };
@@ -205,7 +213,7 @@ const PL = window.PL = (() => {
     if (tr.platform === "bandcamp") return false;
     if (!playable(tr)) return active(); // (nothing to hear: the music goes on)
     load(); index();
-    if (phone()) { tap(t, i, tr); return true; }
+    if (!pic) { tap(t, i, tr); return true; }
     const twice = again(tr.id); click = { id: tr.id, at: Date.now() };
     const goesOn = left1() && !paused() && S.list.slice(S.done).some(ok); // (outside the playlist, with others waiting in it already)
     const on = active(), k0 = S.done + (on ? 1 : 0), old = S.list.findIndex((e, k) => k >= k0 && e.id === tr.id && !e.gone);
@@ -534,11 +542,12 @@ const PL = window.PL = (() => {
       if (f.badge) { const b = f.badge; b.classList.add("off"); if (f.a.startsWith("played")) b.style.opacity = .75; th.append(b); b.animate([{}, { opacity: 0 }], { ...o, fill: "both" }).onfinish = () => b.remove(); }
     }
   }
-  /* A track pressed on the page while the list is scrolled down: the list stays where it is, and the track shows up under the one
-     playing (a copy: the row itself is in its place further up), with time to remove it again, and fades away. The pointer on it holds it */
-  let toast = null; // {u, box, t}
+  /* A track pressed on the page whose place in the list isn't in sight: the list stays where it is, and the track shows up under the one
+     playing (a copy: the row itself is in its place further up), or at the bottom when its place is further down, with time to remove
+     it again or play it next, and fades away. The pointer on it holds it */
+  let toast = null; // {u, box, t, low} (low: at the bottom)
   const STAY = 3000, AWAY = 600;
-  const offToast = () => { if (!toast) return; clearTimeout(toast.t); toast.box.remove(); toast = null; };
+  const offToast = () => { if (!toast) return; clearTimeout(toast.t); if (toast.box) toast.box.remove(); toast = null; };
   function away(ms) {
     if (!toast) return; clearTimeout(toast.t); const box = toast.box;
     toast.t = setTimeout(() => { if (box.matches(":hover")) { away(600); return; } const a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: AWAY, easing: "ease", fill: "forwards" });
@@ -547,16 +556,18 @@ const PL = window.PL = (() => {
   }
   function showToast(list, fresh) { // (made anew with the list)
     if (!toast) return;
-    const e = S.list.find((x) => x.u === toast.u), now = list.querySelector(".pl-row.now"), k = e ? S.list.indexOf(e) : -1;
-    if (!e || !now || e.gone || k <= S.done) { // (gone from there: the copy goes too, softly)
-      const box = toast.box; offToast(); if (!box || !now) return;
+    const e = S.list.find((x) => x.u === toast.u), low = toast.low, now = list.querySelector(".pl-row.now"), k = e ? S.list.indexOf(e) : -1, k0 = S.done + (active() ? 1 : 0);
+    if (!e || (!now && !low) || e.gone || k < k0) { // (gone from there: the copy goes too, softly)
+      const box = toast.box; offToast(); if (!box) return;
       panel.append(box); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease", fill: "forwards" }); setTimeout(() => box.remove(), 450); return; // (there a little longer than seen: a double click on Remove doesn't reach the row under it)
     }
-    const old = toast.box, n = row(e, "next", S.list.slice(S.done + 1, k + 1).filter(ok).length); n.removeAttribute("data-u");
-    n.querySelector(".pl-words").replaceChildren(word("Remove", () => { load(); const i = at(e.u); if (i > S.done) S.list.splice(i, 1); save(); draw(); })); // (at once, without an Undo)
-    const box = el("div", { class: "pl-list pl-toast", style: `left:${list.offsetLeft}px;width:${list.clientWidth}px;top:${list.offsetTop + now.offsetHeight + 2}px` }, n);
+    const old = toast.box, n = row(e, "next", S.list.slice(k0, k + 1).filter(ok).length); n.removeAttribute("data-u");
+    n.querySelector(".pl-words").replaceChildren(...(low ? [word("Play next", () => { const box = toast && toast.box; if (box) { toast.box = null; offToast(); setTimeout(() => box.remove(), 450); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease", fill: "forwards" }); } reveal = e.u; next(e.u); if (box) panel.append(box); })] : []),
+      word("Remove", () => { load(); const i = at(e.u); if (i >= S.done + (active() ? 1 : 0)) S.list.splice(i, 1); save(); draw(); })); // (at once, without an Undo)
+    const box = el("div", { class: "pl-list pl-toast" + (low ? " low" : ""), style: `left:${list.offsetLeft}px;width:${list.clientWidth}px;` + (low ? "" : `top:${list.offsetTop + now.offsetHeight + 2}px`) }, n);
     box.addEventListener("wheel", (ev) => { list.scrollTop += ev.deltaY; }, { passive: true });
     toast.box = box; if (old) old.remove(); panel.append(box);
+    if (low) { const held = now && now.getBoundingClientRect().bottom > list.getBoundingClientRect().bottom - 3 ? now.offsetHeight + 2 : 0; box.style.top = list.offsetTop + list.clientHeight - held - box.offsetHeight + "px"; } // (above the one playing, when that's held at the bottom)
     if (fresh) for (const q of [".pl-th", ".browse-text"]) n.querySelector(q).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" });
     if (fresh) n.animate([{ background: "var(--surface-2)" }, { background: "var(--bg)" }], { duration: 900, easing: "ease-out" });
     away(STAY);
@@ -623,9 +634,10 @@ const PL = window.PL = (() => {
     } else if (r) { // (one just added)
       const n = list.querySelector(`[data-u="${r}"]`);
       if (n) { // (added at the end: the list stays where it is; pressed on a page: not behind the one playing)
-        const head = headOf(list), y = topOf(head) - over.top;
+        const head = headOf(list), y = topOf(head) - over.top; let low = false;
         if (y > 1 && !panel.matches(":hover")) list.scrollTop += y; // (it was at what has been played: back to the one playing)
-        else if (y < -1 && n.previousElementSibling === head && n !== head) { offToast(); toast = { u: r, box: null, t: 0 }; popped = true; }
+        const b = n.getBoundingClientRect(), held = act && head !== n ? head.getBoundingClientRect() : null, up = held && held.top < over.top + 3 ? held.bottom : over.top, down = held && held.bottom > over.bottom - 3 ? held.top : over.bottom, mid = b.top + b.height / 2;
+        if (n !== head && ((low = mid > down) || (held && mid < up))) { offToast(); toast = { u: r, box: null, t: 0, low }; popped = true; } // (its place isn't in sight)
         n.animate([{ background: "var(--surface-2)" }, { background: "transparent" }], { duration: 900, easing: "ease-out" }); }
     }
     showToast(list, popped);
@@ -835,7 +847,8 @@ const PL = window.PL = (() => {
   }
   /* ---- a phone: the button in the corner changes between the page and the playlist, which lies over everything under the header ---- */
   let open = false;
-  new MutationObserver(() => corner()).observe($("#playBtn"), { attributes: true, attributeFilter: ["aria-pressed"] });
+  const pauseMark = () => document.body.classList.toggle("pl-paused", paused()); // (the mark at the one playing: a play or a pause sign)
+  new MutationObserver(() => { corner(); pauseMark(); }).observe($("#playBtn"), { attributes: true, attributeFilter: ["aria-pressed", "class", "disabled"] });
   let had = null, lit = null; // (how many it said last)
   function corner() { // (how many are to come, in a dot; it lights up when tracks are added)
     const b = $("#plBtn"), n = S.list.filter((e, k) => k >= S.done + (active() ? 1 : 0) && ok(e)).length;
