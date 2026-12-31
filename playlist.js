@@ -406,15 +406,17 @@ const PL = window.PL = (() => {
     if (!n || panel.hidden || drag || folded(l) || !l.querySelector(".pl-row.played") || touching || !(ph() || matchMedia("(hover: hover)").matches)) return;
     const y = l.scrollTop - (topOf(n) - l.getBoundingClientRect().top + l.scrollTop);
     if (y < -1 || (ph() && y < NEAR)) return; // (looking at what has been played; a phone: see touchstart)
-    if (ph()) { // near its end the list would get shorter than where it stands, and an iPhone then jumps and scrolls back by itself: not there
-      const over = topOf(n) - l.getBoundingClientRect().top + l.scrollTop, rm = l.querySelector(".pl-room");
-      if (l.scrollTop > l.scrollHeight - over - (rm ? rm.offsetHeight + 4 : 0) - l.clientHeight - 4) return;
+    if (ph()) { // the list gets as much shorter as is hidden. At its end an iPhone would then stand past it, jump and scroll back: so first the same room at the end, and that goes once the list stands in its new place
+      const rm = l.querySelector(".pl-room"), h = topOf(n) - l.getBoundingClientRect().top + l.scrollTop + (rm ? rm.offsetHeight + 2 : 0);
+      l.append(el("div", { class: "pl-fill", style: `height:${Math.max(0, h - 2)}px` })); emptyFill();
     }
     l.classList.add("folded"); setTop(l, Math.max(0, y));
   }
+  let fillT = null;
+  function emptyFill() { clearTimeout(fillT); fillT = setTimeout(() => { if (touching || Date.now() - ran < 150) { emptyFill(); return; } panel.querySelectorAll(".pl-fill").forEach((n) => n.remove()); }, 160); }
   function unfold() {
     const l = listOf(); if (!l || !folded(l)) return;
-    const y = l.scrollTop;
+    const y = l.scrollTop; l.querySelectorAll(".pl-fill").forEach((n) => n.remove());
     l.classList.remove("folded");
     setTop(l, y + topOf(headOf(l)) - l.getBoundingClientRect().top + l.scrollTop);
   }

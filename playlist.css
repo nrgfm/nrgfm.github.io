@@ -35,7 +35,7 @@ body.pl-playlist .row-links { align-items: baseline; flex-wrap: wrap; align-cont
 .pl-list { display: flex; flex-direction: column; gap: 2px; margin: 0 -6px; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 .pl-list { padding-bottom: 3px; /* (the words under a title reach that far below the last row: without it a list that fits counts as too long) */ overflow-anchor: none; overscroll-behavior: contain; }
 .pl-list.folded :is(.pl-row.played, .pl-room) { display: none; } /* (while the list is at the one playing, or further down: it's the top) */
-.pl-room { flex: none; } /* (so the one playing can be at the top) */
+.pl-room, .pl-fill { flex: none; } /* (so the one playing can be at the top) */
 .pl-word { all: unset; cursor: pointer; color: var(--muted); font-size: 12px; text-decoration: underline dotted; text-underline-offset: 3px; }
 .pl-word:hover { color: var(--text); }
 .pl-word:focus-visible { outline: 2px solid var(--jade); }
