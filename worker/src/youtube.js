@@ -7,7 +7,7 @@
                           {left: how many are still to be made} → asked again until 0
    GET  /cc               (anyone) on to the YouTube playlist (nrgfm.github.io/cc and tiny.cc/nrgcc lead here)
    The access (a refresh token) is kept encrypted in the settings table. Everything else about the account stays with Google. */
-const API = "https://www.googleapis.com/youtube/v3/", HOURS = 6, DAY_UNITS = 10000, STEP = 10; // (STEP: a Worker may make 50 requests per call)
+const API = "https://www.googleapis.com/youtube/v3/", HOURS = 6, STEP = 10; // (STEP: a Worker may make 50 requests per call)
 const now = () => Math.floor(Date.now() / 1000);
 const get = async (env, k) => { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = ?1").bind(k).first(); return r ? r.v : null; };
 const set = (env, k, v) => env.DB.prepare("INSERT INTO settings (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, v).run();
@@ -36,8 +36,8 @@ async function token(env) {
 }
 /* the units used today (YouTube's day begins at midnight in California) */
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
-async function units(env) { const u = parse(await get(env, "yt_units"), {}); return u.day === today() ? u.n : 0; }
-class Quota { constructor(env, n) { this.env = env; this.n = n; this.day = today(); } add(c) { this.n += c; } full() { return this.n + 50 > DAY_UNITS; } save() { return set(this.env, "yt_units", JSON.stringify({ day: this.day, n: this.n })); } }
+async function units(env) { const u = parse(await get(env, "yt_units"), {}); return u.day === today() ? u : { n: 0 }; }
+class Quota { constructor(env, u) { this.env = env; this.n = u.n; this.over = !!u.over; this.day = today(); } add(c) { this.n += c; } full() { return this.over; } /* (only once YouTube has said so: this count is a guess) */ save() { return set(this.env, "yt_units", JSON.stringify({ day: this.day, n: this.n, over: this.over })); } }
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 async function yt(env, q, method, path, body) {
   const t = await token(env);
@@ -46,7 +46,7 @@ async function yt(env, q, method, path, body) {
     q.add(method === "GET" ? 1 : 50);
     if (r.ok) return r.status === 204 ? {} : r.json();
     const d = await r.json().catch(() => ({})), e = (d.error && d.error.errors && d.error.errors[0] && d.error.errors[0].reason) || String(r.status);
-    if (/quotaExceeded|dailyLimitExceeded/.test(e)) { q.n = DAY_UNITS; throw { full: true }; }
+    if (/quotaExceeded|dailyLimitExceeded/.test(e)) { q.over = true; throw { full: true }; }
     const text = String((d.error && d.error.message) || "").replace(/<[^>]+>/g, "").slice(0, 200);
     await set(env, "yt_err", JSON.stringify({ ts: now(), what: method + " " + path.split("?")[0], status: r.status, reason: e, text })); // (the last thing that went wrong)
     if (/youtubeSignupRequired|insufficientPermissions/.test(e)) { await del(env, "yt_token"); await del(env, "yt_link"); access = null; } // (an account without a channel: Google asks again which one)
@@ -109,21 +109,36 @@ async function locked(env, fn) { // one at a time
 }
 const linkOf = async (env) => { const l = parse(await get(env, "yt_link"), null); return l && l.until > now() ? l : null; };
 
+async function create(env, q) {
+  const list = (await yt(env, q, "POST", "playlists?part=snippet,status", { snippet: { title: "nrgfm" }, status: { privacyStatus: "unlisted" } })).id;
+  await set(env, "yt_list", list); await set(env, "yt_made", String(now())); await set(env, "yt_items", "[]"); await del(env, "yt_now"); await wait(1500);
+  return list;
+}
 async function sync(env, who, ids) {
   const l = await linkOf(env); if (!l || l.who !== who) return { off: true };
+  await set(env, "yt_want", JSON.stringify(ids)); // (for /cc, also when the limit is reached)
+  if (!ids.length) return { left: 0 }; // (cleared: nothing is taken out one by one, the next tracks make it right)
   return locked(env, async () => {
     const q = new Quota(env, await units(env)); let have = null, left = 0, list = await get(env, "yt_list");
     try {
       if (!list) {
         if (q.full()) return { full: true };
-        list = (await yt(env, q, "POST", "playlists?part=snippet,status", { snippet: { title: "nrgfm" }, status: { privacyStatus: "unlisted" } })).id;
-        await set(env, "yt_list", list); await set(env, "yt_made", String(now())); await set(env, "yt_items", "[]"); await wait(1500);
+        list = await create(env, q);
       }
       have = parse(await get(env, "yt_items"), null);
       if (!have) {
         try { have = await listItems(env, q, list); } catch (e) { if (e.status !== 404) throw e; if (+(await get(env, "yt_made")) > now() - 300) return { error: "playlistNotFound" }; await del(env, "yt_list"); return { left: 1 }; } // (deleted on YouTube: a new one is made)
       }
-      const skip = new Set(parse(await get(env, "yt_skip"), [])), want = ids.filter((v) => !skip.has(v)), ops = plan(have, want);
+      const skip = new Set(parse(await get(env, "yt_skip"), [])), want = ids.filter((v) => !skip.has(v)), was = await get(env, "yt_now");
+      // what has been played since it was linked stays in there, before the one playing (each change counts towards the day's limit)
+      const inWant = new Set(want), played = was ? have.slice(0, have.findIndex((x) => x.v === was) + 1).map((x) => x.v).filter((v) => !inWant.has(v)) : [];
+      let ops = plan(have, [...played, ...want]);
+      if (ops.filter((o) => o.op === "del").length > 3 && want.length + 2 < ops.length) { // (nearly everything is another: a new playlist takes fewer changes than emptying this one)
+        const old = list; if (q.full()) return { full: true, left: ops.length };
+        list = await create(env, q); have = [];
+        try { await yt(env, q, "DELETE", "playlists?id=" + old); } catch (e) { if (e.full) throw e; }
+        ops = plan(have, want);
+      }
       left = ops.length;
       for (const o of ops.slice(0, STEP)) {
         if (q.full()) return { full: true, left };
@@ -134,6 +149,7 @@ async function sync(env, who, ids) {
           return { left: Math.max(1, left) };
         }
       }
+      if (!left && want.length) await set(env, "yt_now", want[0]);
       return { left };
     } catch (e) {
       if (e.full) return { full: true, left };
@@ -151,8 +167,11 @@ const page = (t, status = 200) => new Response(`<!doctype html><meta charset="ut
 export async function youtube(req, env, url, path, isOwner, json, rand) {
   if (path === "/cc") {
     const list = await get(env, "yt_list");
-    const top = (parse(await get(env, "yt_items"), null) || [])[0]; // (straight into its first track, the one playing on nrgfm; nothing in it: the playlist's page)
-    return list ? new Response(null, { status: 302, headers: { Location: "https://www.youtube.com/" + (top ? `watch?v=${top.v}&list=${list}&index=1` : "playlist?list=" + list), "Cache-Control": "no-store" } }) : page("No playlist has been linked yet.", 404);
+    const go = (u) => new Response(null, { status: 302, headers: { Location: "https://www.youtube.com/" + u, "Cache-Control": "no-store" } });
+    const skip = new Set(parse(await get(env, "yt_skip"), [])), want = (parse(await get(env, "yt_want"), null) || []).filter((v) => !skip.has(v)), have = (parse(await get(env, "yt_items"), null) || []).map((x) => x.v), k = have.indexOf(want[0]);
+    if (want.length && list && k >= 0 && want.every((v, n) => have[k + n] === v)) return go(`watch?v=${want[0]}&list=${list}&index=${k + 1}`); // (straight to the track playing on nrgfm)
+    if (want.length) return go("watch_videos?video_ids=" + want.slice(0, 50).join(",")); // (not all in it, as when the day's limit is reached: a list YouTube makes on the spot, 50 at most)
+    return list ? go("playlist?list=" + list) : page("No playlist has been linked yet.", 404);
   }
   if (!path.startsWith("/youtube/")) return null;
   const back = url.origin + "/youtube/callback";
@@ -182,7 +201,7 @@ export async function youtube(req, env, url, path, isOwner, json, rand) {
       if (!who) return json(req, { error: "who" }, 400);
       if (!b.on) { const l = await linkOf(env); if (l && l.who === who) await del(env, "yt_link"); return json(req, { on: false }); }
       await token(env);
-      const until = now() + HOURS * 3600; await set(env, "yt_link", JSON.stringify({ who, until })); await del(env, "yt_items"); // (what's in it is read again)
+      const until = now() + HOURS * 3600; await set(env, "yt_link", JSON.stringify({ who, until })); await del(env, "yt_items"); await del(env, "yt_now"); // (what's in it is read again, and what has been played goes)
       return json(req, { on: true, until });
     }
     if (path === "/youtube/sync" && req.method === "POST") {

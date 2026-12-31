@@ -717,7 +717,7 @@ const PL = window.PL = (() => {
         let d; try { d = await ytApi("sync", { ids }); } catch { d = { error: "net" }; }
         if (d.off) { link.until = 0; link.ids = ""; keep(); break; } // (linked from another browser since, or six hours have passed)
         if (d.need) { link.until = 0; link.connected = false; note = "Press again to sign in"; keep(); break; }
-        if (d.full) { note = "YouTube's limit for today is reached. It goes on tomorrow."; break; }
+        if (d.full) { note = "YouTube's limit for today is reached. tiny.cc/nrgcc still works, with up to 50 tracks."; break; }
         if (d.stop) { note = WHY[d.error] || "YouTube says: " + (d.text || d.error); link.until = 0; if (/Signup|Permissions/.test(d.error)) link.connected = false; keep(); ytApi("link", { on: false }).catch(() => {}); break; }
         if (d.busy || d.error) { if (++fails > 2) { note = d.busy ? "" : "YouTube doesn't take the tracks (" + (d.text || d.error) + "). Trying again in a minute."; clearTimeout(syncT); syncT = setTimeout(linkSync, 60000); break; } await new Promise((r) => setTimeout(r, 2000 * fails)); continue; }
         fails = 0; note = ""; if (!d.left) { link.ids = key; keep(); }

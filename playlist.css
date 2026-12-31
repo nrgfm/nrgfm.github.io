@@ -137,7 +137,7 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 /* the tags under the tracks look as they do everywhere: dotted, apart from each other (only smaller) */
 .pl-panel .pl-row .pl-sub .pl-tg { display: inline; }
 .pl-panel .pl-row .pl-sub .pl-dur { display: inline; }
-.pl-panel .pl-row .pl-sub .pl-dur:not(:empty):has(+ .pl-tg)::after { content: " · "; white-space: pre; }
+.pl-panel .pl-row .pl-sub .pl-dur:not(:empty):has(+ .pl-tg)::after { content: "·"; margin: 0 6px; }
 .pl-panel .pl-row .pl-sub .pl-tg { margin-right: 8px; color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
 .pl-from-btns .pl-word { font-size: 11.5px; }
