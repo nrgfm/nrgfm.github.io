@@ -142,6 +142,10 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 .pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
 .pl-from-btns .pl-word { font-size: 11.5px; }
 
+/* the heading: press for the automatic tags */
+.pl-title { all: unset; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pl-title:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+
 /* the dots in the heading */
 .pl-dot { margin: 0 6px; }
 @media (max-width: 640px) { .pl-dot { margin: 0 5px; } }
@@ -208,6 +212,9 @@ body.pl-playlist .pl-tag.pl-tag-line { position: static; opacity: 1; pointer-eve
   body:not(.pl-open) .pl-corner:not(.flash) .pl-n { background: color-mix(in srgb, var(--text) 88%, var(--bg)); }
   body:not(.pl-open) .pl-corner { color: color-mix(in srgb, var(--text) 88%, var(--bg)); }
   .pl-n[hidden] { display: none; }
+  .pl-n:has(svg) { display: grid; place-items: center; padding: 0; width: 17px; }
+  .pl-n[data-is="play"] svg { transform: translateX(.5px); }
+  #nowTitle { text-align: center; }
   .pl-corner.flash { animation: pl-lit .7s ease; }
   .pl-corner.flash .pl-n { animation: pl-pop .7s ease; }
   @keyframes pl-lit { 20% { color: var(--jade); } }

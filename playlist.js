@@ -24,7 +24,19 @@ const PL = window.PL = (() => {
       if (k < 0) S.list.splice(S.done, 0, { u: cur.u, id: cur.tr.id }); else S.done = k;
     }
   };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} linkSoon(); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} stamp(); linkSoon(); };
+  /* three hours without playing from it or changing it: it clears itself */
+  const IDLE = "nrgfm-pl-at", IDLE_MS = 3 * 3600 * 1000;
+  const stamp = () => { try { localStorage.setItem(IDLE, String(Date.now())); } catch {} };
+  function idle() {
+    if (active() && soundOn) { stamp(); return; }
+    let at0 = 0; try { at0 = +localStorage.getItem(IDLE) || 0; } catch { return; }
+    if (!at0) { stamp(); return; }
+    if (Date.now() - at0 < IDLE_MS || !(S.list.length || S.rest.length)) return;
+    if (active()) letGo();
+    S = { list: [], done: 0, rest: [], from: "", src: "", orders: {}, no: {} }; cleared = null; sel = null; save(); draw(true);
+  }
+  setInterval(idle, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) idle(); });
   const active = () => !!(playing && playing.thread === Q && cur);
   const at = (u) => S.list.findIndex((e) => e.u === u);
   const trOf = (e) => byId.get(e.id) || (cur && e.u === cur.u ? cur.tr : null);
@@ -46,8 +58,7 @@ const PL = window.PL = (() => {
         const of = (ids, key) => { const i = ids.indexOf(last.id), no = new Set(S.no[key] || []), seen = new Set(skip); return [...ids.slice(i + 1), ...ids.slice(0, Math.max(0, i))].filter((id) => !seen.has(id) && !no.has(id) && byId.has(id) && seen.add(id)); };
         const o = last.src && S.orders[last.src], h = homeOf(trOf(last)), home = h ? h.tracks.filter((tr) => tr.id && canAdd(tr)).map((tr) => tr.id) : [], tag = o && o.ids.includes(last.id) && o.ids.length > 1;
         if (!tag && home.length < 2) continue;
-        let ids = tag ? of(o.ids, last.src) : []; const isTag = tag && (ids.length || home.length < 2);
-        if (!isTag) ids = of(home, "");
+        const isTag = !!tag, ids = tag ? of(o.ids, last.src) : of(home, ""); // (all of the tag in the list already: nothing follows, not the thread instead)
         S.src = isTag ? last.src : ""; S.from = isTag ? o.name : "the thread"; found = true;
         S.rest = ids.map((id) => { const e = old.get(id) || { u: newU(), id }; if (e.all) { delete e.all; delete e.gone; } return e; });
         break;
@@ -236,13 +247,14 @@ const PL = window.PL = (() => {
     load();
     const l = clearable(), now = Date.now(); if (!l.length) return;
     const keep = active() && alone() ? cur : null;
-    if (keep) { ended = null; L.tracks = [keep.tr]; playing.thread = L; playing.index = 0; cur = null; }
+    if (keep) letGo();
     for (const e of l) { e.gone = now; e.all = 1; }
     cleared = { ts: now, us: l.map((e) => e.u), keep };
     save(); draw();
   }
   const L = { id: "queue-left", kind: "queue", name: "", tracks: [] }; // (what the player plays then: that one track)
   const left1 = () => !!(playing && playing.thread === L);
+  function letGo() { ended = null; L.tracks = [cur.tr]; playing.thread = L; playing.index = 0; cur = null; }
   function back(u) { // its Undo: it's the one playing again
     const k = cleared && cleared.keep; if (!k || k.u !== u || !left1()) return;
     const i = at(u); if (i < 0) return;
@@ -340,11 +352,15 @@ const PL = window.PL = (() => {
   /* ---- the panel ---- */
   const mins = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
   let sel = null;
+  /* "Playlist" pressed: the automatic tags instead of the ones put on by hand; back after a minute, and when the playlist opens or closes */
+  let autoT = false, autoTime = null;
+  function flipTags(on) { clearTimeout(autoTime); if (on) autoTime = setTimeout(() => { flipTags(false); draw(true); }, 60000); autoT = on; }
+  const heading = () => (level() <= 2 ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(autoT), "aria-label": "Playlist, automatic tags under the tracks", onclick: () => { flipTags(!autoT); draw(true); } }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"));
   const dot = () => el("span", { class: "pl-dot" }, "·");
   const word = (name, fn) => el("button", { type: "button", class: "pl-word", onclick: (e) => { e.stopPropagation(); sel = null; fn(); } }, name);
 
   function row(e, st, no) { // (st: played, now, next or rest; no: its number among those to come)
-    const tr = trOf(e), x = info(tr), u = e.u, ph = phone(), dur = lenOf(tr) ? fmtTime(lenOf(tr)) : "", tags = level() <= 3, tg = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && !isAutoTag(g)).map((g) => el("span", { class: "pl-tg" }, g)) : [], len = tags ? [el("span", { class: "pl-dur" }, dur), ...tg] : dur, now = st === "now"; // (the length and the tags; without a login no tags are shown anywhere)
+    const tr = trOf(e), x = info(tr), u = e.u, ph = phone(), dur = lenOf(tr) ? fmtTime(lenOf(tr)) : "", tags = level() <= 3, tg = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && isAutoTag(g) === autoT).map((g) => el("span", { class: "pl-tg" }, g)) : [], len = tags ? [el("span", { class: "pl-dur" }, dur), ...tg] : dur, now = st === "now"; // (the length and the tags; without a login no tags are shown anywhere)
     const sub = e.gone ? [el("span", {}, "Removed"), word("Undo", () => undo(u)), count(e.gone)]
       : now ? el("span", { class: "pl-tags" }, el("span", { class: "pl-time pl-dur" }, dur), tg)
       : [el("span", { class: "pl-len" }, len), el("span", { class: "pl-words" }, st === "rest" ? [word("Add", () => adopt(u)), word("Remove", () => remove(u))] : [word("Play next", () => next(u)), // (a played one can only be played again)
@@ -384,12 +400,16 @@ const PL = window.PL = (() => {
   const listOf = () => panel.querySelector(".pl-list"), folded = (l) => l.classList.contains("folded");
   const setTop = (l, y) => { if (Math.abs(l.scrollTop - y) > .5) l.scrollTop = y; };
   const headOf = (l) => l.querySelector(".pl-row.now") || first(l); // (the one playing, or the first to come)
-  const ph = () => phone() && open; let touching = false, undrawn = false;
+  const ph = () => phone() && open; let touching = false, undrawn = false, ran = 0; // (ran: when it last moved)
   function fold() {
     const l = listOf(), n = l && headOf(l);
     if (!n || panel.hidden || drag || folded(l) || !l.querySelector(".pl-row.played") || touching || !(ph() || matchMedia("(hover: hover)").matches)) return;
     const y = l.scrollTop - (topOf(n) - l.getBoundingClientRect().top + l.scrollTop);
     if (y < -1 || (ph() && y < NEAR)) return; // (looking at what has been played; a phone: see touchstart)
+    if (ph()) { // near its end the list would get shorter than where it stands, and an iPhone then jumps and scrolls back by itself: not there
+      const over = topOf(n) - l.getBoundingClientRect().top + l.scrollTop, rm = l.querySelector(".pl-room");
+      if (l.scrollTop > l.scrollHeight - over - (rm ? rm.offsetHeight + 4 : 0) - l.clientHeight - 4) return;
+    }
     l.classList.add("folded"); setTop(l, Math.max(0, y));
   }
   function unfold() {
@@ -408,12 +428,13 @@ const PL = window.PL = (() => {
   const above = (l) => { const n = headOf(l); return n ? topOf(n) - l.getBoundingClientRect().top : 0; }; // (how much of what has been played shows)
   function rest1() {
     const l = listOf(); if (!l || panel.hidden || drag || touching) return;
+    if (undrawn) { undrawn = false; ran = 0; draw(true); return; } // (what changed meanwhile)
     if (folded(l)) { if (ph() && l.scrollTop < NEAR) unfold(); return; }
     const y = above(l);
     if (y > 1 && y <= NEAR && l.querySelector(".pl-row.played") && (ph() || matchMedia("(hover: hover)").matches)) { toNow(); return; } // (only a sliver of the last one played: back, and folded when it's there)
     fold();
   }
-  panel.addEventListener("scroll", later, true);
+  panel.addEventListener("scroll", (e) => { if (e.target.matches && e.target.matches(".pl-list")) ran = Date.now(); later(); }, true);
   panel.addEventListener("wheel", (e) => {
     const l = e.target.closest(".pl-list"); if (!l || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     later();
@@ -437,13 +458,12 @@ const PL = window.PL = (() => {
   panel.addEventListener("touchstart", (e) => { if (!e.target.closest(".pl-list")) return; touching = true; clearTimeout(settle); }, { passive: true });
   for (const ev of ["touchend", "touchcancel"]) addEventListener(ev, (e) => {
     if (!touching || e.touches.length) return; touching = false; later();
-    if (undrawn) { undrawn = false; setTimeout(() => { if (!touching) draw(true); }, 60); } // (what changed meanwhile)
   }, { passive: true });
   panel.addEventListener("keydown", (e) => { const l = listOf(); if (["ArrowUp", "PageUp", "Home"].includes(e.key) && l && folded(l) && l.scrollTop < 1) unfold(); });
 
   function draw(still) {
     if (drag) return;
-    if (touching && ph()) { undrawn = true; return; }
+    if (ph() && (touching || Date.now() - ran < 150)) { undrawn = true; later(); return; } // (not while a finger is down or it still runs: see rest1)
     unfold(); paint(still); fold(); hover();
   }
   /* The rows are made anew each time, and the browser only notices after a moment that the pointer is on one: until then
@@ -538,7 +558,7 @@ const PL = window.PL = (() => {
     const follows = S.rest.filter((e) => trOf(e)), rest = follows.slice(0, REST_MAX), withTags = level() <= 3 ? follows.filter((e) => userTagged(trOf(e))).length : 0, some = withTags > 0 && withTags < follows.length; // (some: only when it makes a difference)
     document.body.classList.toggle("pl-random", wide && !ph && m === "playlist"); headBtn();
     const empty = !rows.length && !rest.length && !cleared;
-    if (!wide || m !== "playlist" || (ph ? !open : empty)) { panel.hidden = true; offToast(); swap(); return; }
+    if (!wide || m !== "playlist" || (ph ? !open : empty)) { if (!panel.hidden) flipTags(false); panel.hidden = true; offToast(); swap(); return; }
     const old = panel.querySelector(".pl-list"), y = old ? old.scrollTop : 0, was = new Map();
     if (!panel.hidden && !still) for (const r of panel.querySelectorAll("[data-u]")) was.set(r.dataset.u, r.getBoundingClientRect().top);
     const leaving = old && !panel.hidden && !still && Date.now() - glide < 100 // (another track plays: what the rows looked like just before)
@@ -551,7 +571,7 @@ const PL = window.PL = (() => {
     const before = soft ? looks(states1) : new Map(); shown = states1;
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
       rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null, empty ? el("p", { class: "pl-empty" }, "Nothing here yet. Tap a track to add it, tap it twice to play it.") : null);
-    panel.replaceChildren(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
+    panel.replaceChildren(el("div", { class: "pl-head" }, heading(), el("span", { class: "pl-sum" },
       sum.length ? [`${sum.length} ${sum.length === 1 ? "track" : "tracks"}`, dot(), mins(sum.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0)), lb || cleared || clearable().length ? dot() : null] : cleared ? ["Playlist cleared", dot()] : null, ...(cleared && !coming.length ? [] : [lb, lb && (cleared || clearable().length) ? dot() : null]),
       cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), el("p", { class: "pl-note", hidden: !note }, note), list); // (Undo comes where Clear was)
     panel.hidden = false;
@@ -791,17 +811,20 @@ const PL = window.PL = (() => {
   }
   /* ---- a phone: the button in the corner changes between the page and the playlist, which lies over everything under the header ---- */
   let open = false;
+  new MutationObserver(() => corner()).observe($("#playBtn"), { attributes: true, attributeFilter: ["aria-pressed"] });
   let had = null, lit = null; // (how many it said last)
   function corner() { // (how many are to come, in a dot; it lights up when tracks are added)
     const b = $("#plBtn"), n = S.list.filter((e, k) => k >= S.done + (active() ? 1 : 0) && ok(e)).length;
     if (!b.firstChild) b.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5h12M3 11.5h10M3 16.5h9"/></svg><span class="pl-n"></span>';
     b.setAttribute("aria-pressed", String(open)); b.setAttribute("aria-label", open ? "Back to the page" : `Playlist, ${n} to come`);
-    const d = b.lastChild; d.textContent = n ? String(n) : ""; d.hidden = !n;
+    const d = b.lastChild, one = !n && active(), what = n ? String(n) : one ? (soundOn ? "play" : "pause") : "";
+    if (d.dataset.is !== what) { d.dataset.is = what; d.innerHTML = one ? `<svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor" aria-hidden="true">${what === "play" ? '<path d="M4 2v12l10-6z"/>' : '<path d="M3 2h3.6v12H3zM9.400 2H13v12H9.400z"/>'}</svg>` : what; }
+    d.hidden = !what; // (nothing to come: whether the one playing plays or is paused)
     if (had !== null && n > had && phone()) { b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); clearTimeout(lit); lit = setTimeout(() => b.classList.remove("flash"), 720); }
     if (byId.size) had = n;
   }
   function setOpen(on) {
-    if (on === open) return; open = on; sel = null;
+    if (on === open) return; open = on; sel = null; flipTags(false);
     if (on) { toggleMenu(false); reveal = active() ? "now" : "first"; }
     document.body.classList.toggle("pl-open", on); liftBar(on); draw(true);
   }
@@ -813,6 +836,7 @@ const PL = window.PL = (() => {
   new MutationObserver(same).observe(dock, { attributes: true, attributeFilter: ["class", "hidden"] });
   new ResizeObserver(() => { document.body.style.setProperty("--bar-h", bar.offsetHeight + "px"); room.style.height = bar.offsetHeight + "px"; }).observe(bar, { box: "border-box" });
   function liftBar(on) { if (on) { room.style.height = bar.offsetHeight + "px"; bar.replaceWith(room); under.append(bar); } else if (room.isConnected) room.replaceWith(bar); same(); }
+  $("#sourceBtn").addEventListener("click", () => setOpen(false), true); // (to the post: out of the playlist first)
   $("#plBtn").onclick = () => setOpen(!open);
   $("#menu").addEventListener("click", (e) => { if (e.target.closest("[data-view], .menu-word.on, #lockOpts")) setOpen(false); });
   $("#q").addEventListener("focus", () => setOpen(false));
@@ -822,6 +846,7 @@ const PL = window.PL = (() => {
   const upNext = () => { load(); index(); const e = S.list.slice(S.done).find((x) => ok(x) && trOf(x).yt && playable(trOf(x))); return e ? trOf(e) : null; };
   const api = { upNext, pressed, again, tagBtn, panel, mode, modeBtns, addBtn, pick, step, marked, draw, swap, time };
   if (mode() === "playlist") autoOn(); // (Playlist mode: on from the start)
+  setTimeout(idle, 0);
   setTimeout(() => { corner(); drawLock(); if (threads.length) runSearch(); }, 0);
   return api;
 })();
