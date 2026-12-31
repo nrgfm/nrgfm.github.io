@@ -146,7 +146,6 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 .pl-panel .pl-row.now .pl-scr { flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; white-space: nowrap; text-overflow: clip; scrollbar-width: none; padding: 5px 0; margin: -5px 0; }
 .pl-panel .pl-row.now .pl-scr::-webkit-scrollbar { display: none; }
 .pl-row.now button.pl-tg { all: unset; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.pl-panel .pl-row.now .pl-sub button.pl-tg:hover { color: var(--text); }
 .pl-panel .pl-row.now .pl-sub button.pl-tg[aria-pressed="true"] { color: var(--jade); }
 .pl-row.now button.pl-tg:focus-visible { outline: 2px solid var(--jade); outline-offset: -1px; }
 .pl-from-btns .pl-word { font-size: 11.5px; }

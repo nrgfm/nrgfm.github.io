@@ -2034,6 +2034,7 @@ body:is([data-view="lookup"], [data-view="activity"]) #threads > .view-note { ma
   .opts { display: contents; }
   #volWrap { display: none; }
   #autoBtn { grid-area: auto; justify-self: start; margin-left: -7px; height: 34px; }
+  #autoBtn::before { box-sizing: border-box; border: 1.7px solid var(--jade); background-origin: border-box; background-clip: border-box; } /* (off too: the same blue outline as ···) */
   .transport { justify-self: center; display: flex; align-items: center; gap: 6px; }
   #prevBtn, #nextBtn, #playBtn { font-size: 0; height: 34px; justify-content: center; padding: 0; }
   #prevBtn, #nextBtn { width: 46px; min-width: 0; }
