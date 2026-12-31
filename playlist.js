@@ -4,7 +4,7 @@
    The order in the list: what has been played, the one playing, what comes up. `done` is how many have been played;
    list[done] is the one playing while the playlist is what the player plays (otherwise it's simply the first to come). */
 const PL = window.PL = (() => {
-  const KEY = "nrgfm-playlist", MODE = "nrgfm-pl-mode", UNDO_MS = 5000;
+  const KEY = "nrgfm-playlist-2", KEY1 = "nrgfm-playlist", MODE = "nrgfm-pl-mode", UNDO_MS = 5000;
   try { const t = localStorage.getItem("nrgfm-pl-test"); if (t) { if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, t); localStorage.removeItem("nrgfm-pl-test"); } } catch {} // (the list made while this was being tried out)
   const Q = { id: "queue", kind: "queue", name: "Playlist", tracks: [] }; // (what the player sees as the "thread")
   let S = { list: [], done: 0, rest: [], from: "", src: "", orders: {}, no: {} }; // rest: what follows by itself once the list has run out (the same kind of entries), from: where that comes from;
@@ -18,8 +18,9 @@ const PL = window.PL = (() => {
   floatLayer.append(panel);
 
   /* ---- the list ---- */
+  // (KEY1: where it was before. A tab still open from then keeps writing there, without the tags pressed here; its list is taken over once)
   const load = () => {
-    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && Array.isArray(d.list)) S = { list: d.list, done: Math.max(0, Math.min(d.done || 0, d.list.length)), rest: Array.isArray(d.rest) ? d.rest : [], from: d.from || "", src: d.src || "", orders: d.orders || {}, no: d.no || {}, via: d.via || null }; } catch {}
+    try { const d = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(KEY1) || "null"); if (d && Array.isArray(d.list)) S = { list: d.list, done: Math.max(0, Math.min(d.done || 0, d.list.length)), rest: Array.isArray(d.rest) ? d.rest : [], from: d.from || "", src: d.src || "", orders: d.orders || {}, no: d.no || {}, via: d.via || null }; } catch {}
     if (active()) { // (another tab changed the list: the one playing here keeps its place)
       const k = S.list.findIndex((e) => e.u === cur.u);
       if (k < 0) S.list.splice(S.done, 0, { u: cur.u, id: cur.tr.id }); else S.done = k;
@@ -865,7 +866,7 @@ const PL = window.PL = (() => {
   $("#q").addEventListener("focus", () => setOpen(false));
   addEventListener("hashchange", () => setOpen(false));
   addEventListener("resize", () => { if (open && !phone()) setOpen(false); draw(true); });
-  load(); purge(Date.now());
+  load(); purge(Date.now()); try { if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
   const upNext = () => { load(); index(); const e = S.list.slice(S.done).find((x) => ok(x) && trOf(x).yt && playable(trOf(x))); return e ? trOf(e) : null; };
   const api = { upNext, pressed, again, tagBtn, panel, mode, modeBtns, addBtn, pick, step, marked, draw, swap, time };
   if (mode() === "playlist") autoOn(); // (Playlist mode: on from the start)
