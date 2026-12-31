@@ -4,7 +4,7 @@
  "done": 4238,
  "month": {
   "searches": 200,
-  "cost": 0.406
+  "cost": 0.407
  },
  "state": "ok",
  "model": "gemini-3.5-flash-lite"
