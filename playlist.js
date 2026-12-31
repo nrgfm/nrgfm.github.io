@@ -340,6 +340,7 @@ const PL = window.PL = (() => {
   /* ---- the panel ---- */
   const mins = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
   let sel = null;
+  const dot = () => el("span", { class: "pl-dot" }, "·");
   const word = (name, fn) => el("button", { type: "button", class: "pl-word", onclick: (e) => { e.stopPropagation(); sel = null; fn(); } }, name);
 
   function row(e, st, no) { // (st: played, now, next or rest; no: its number among those to come)
@@ -551,7 +552,7 @@ const PL = window.PL = (() => {
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
       rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null, empty ? el("p", { class: "pl-empty" }, "Nothing here yet. Tap a track to add it, tap it twice to play it.") : null);
     panel.replaceChildren(el("div", { class: "pl-head" }, el("b", {}, "Playlist"), el("span", { class: "pl-sum" },
-      sum.length ? `${sum.length} ${sum.length === 1 ? "track" : "tracks"} · ${mins(sum.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0))}${lb || cleared || clearable().length ? " · " : ""}` : cleared ? "Playlist cleared · " : "", ...(cleared && !coming.length ? [] : [lb, lb && (cleared || clearable().length) ? " · " : null]),
+      sum.length ? [`${sum.length} ${sum.length === 1 ? "track" : "tracks"}`, dot(), mins(sum.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0)), lb || cleared || clearable().length ? dot() : null] : cleared ? ["Playlist cleared", dot()] : null, ...(cleared && !coming.length ? [] : [lb, lb && (cleared || clearable().length) ? dot() : null]),
       cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), el("p", { class: "pl-note", hidden: !note }, note), list); // (Undo comes where Clear was)
     panel.hidden = false;
     placeSidePanel(panel);
