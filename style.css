@@ -2073,6 +2073,6 @@ body:is([data-view="lookup"], [data-view="activity"]) #threads > .view-note { ma
 }
 
 /* adding a track: Release year, beside the arrow */
-.add-form .btn.ghost.af-year { color: var(--muted); white-space: nowrap; }
+.add-form .btn.ghost.af-year { font-weight: 400; color: var(--muted); white-space: nowrap; }
 .add-form .btn.ghost.af-year:hover:not(:disabled) { color: var(--text); border-color: var(--muted); }
 .add-form .btn.ghost.af-year:disabled { opacity: .45; cursor: default; }
