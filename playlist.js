@@ -9,6 +9,7 @@ const PL = window.PL = (() => {
   const Q = { id: "queue", kind: "queue", name: "Playlist", tracks: [] }; // (what the player sees as the "thread")
   let S = { list: [], done: 0, rest: [], from: "", src: "", orders: {}, no: {} }; // rest: what follows by itself once the list has run out (the same kind of entries), from: where that comes from;
     // list: {u: its own id here, id: the track's id, gone: when it was removed (can be undone), t: when it was added, src: the tag it was pressed in (none: its thread), p: when it was played}
+    // via: a tag pressed at the one playing {key, id, t}: what follows comes from it, until a track is added after that;
     // src: the same for what follows; orders: the lists of those tags {name, ids}; no: what was taken out of what follows, by where it comes from
   let cur = null;     // the entry playing: {u, tr}
   let live = [];      // the entries as on screen (resolved, not removed), in step with Q.tracks
@@ -18,7 +19,7 @@ const PL = window.PL = (() => {
 
   /* ---- the list ---- */
   const load = () => {
-    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && Array.isArray(d.list)) S = { list: d.list, done: Math.max(0, Math.min(d.done || 0, d.list.length)), rest: Array.isArray(d.rest) ? d.rest : [], from: d.from || "", src: d.src || "", orders: d.orders || {}, no: d.no || {} }; } catch {}
+    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && Array.isArray(d.list)) S = { list: d.list, done: Math.max(0, Math.min(d.done || 0, d.list.length)), rest: Array.isArray(d.rest) ? d.rest : [], from: d.from || "", src: d.src || "", orders: d.orders || {}, no: d.no || {}, via: d.via || null }; } catch {}
     if (active()) { // (another tab changed the list: the one playing here keeps its place)
       const k = S.list.findIndex((e) => e.u === cur.u);
       if (k < 0) S.list.splice(S.done, 0, { u: cur.u, id: cur.tr.id }); else S.done = k;
@@ -46,6 +47,17 @@ const PL = window.PL = (() => {
   /* What follows by itself is decided by the last track in the list: the ones under it in its thread (or the tag it was pressed in),
      then the ones above it; not those in the list, those played since it was added, or those taken out here */
   const lastOf = () => S.list.slice(S.done).filter(ok).pop();
+  const viaOn = (last) => !!(S.via && S.orders[S.via.key] && last && (last.t || 0) <= S.via.t);
+  function pickTag(g) { // a tag (or a genre) pressed at the one playing; pressed again: as before
+    load(); if (!active()) return;
+    const genre = byGenre, t = genre ? null : threads.find((x) => x.kind === "tag" && x.name === g), key = (genre ? "genre:" : "tag:") + g;
+    if (viaOn(lastOf()) && S.via.key === key) S.via = null;
+    else {
+      const trs = genre ? genreTracks([g]) : t ? tagPlaylist(t).tracks : []; if (!trs.length) return;
+      S.orders[key] = { name: g, ids: trs.filter((tr) => tr.id && canAdd(tr)).map((tr) => tr.id) }; delete S.no[key]; S.via = { key, id: cur.tr.id, t: Date.now() };
+    }
+    save(); draw();
+  }
   function derive() {
     if (!threads.length || !byId.size) return;
     const all = S.list.slice(S.done).filter(ok).reverse(), was = JSON.stringify([S.rest, S.from, S.src]);
@@ -55,7 +67,12 @@ const PL = window.PL = (() => {
       let found = false;
       for (const last of all) { // (from a post with only this track, nothing can follow: then what the one before it brings)
         const skip = new Set([...inList, ...S.list.slice(0, S.done).filter((e) => (e.p || 0) >= (last.t || 0)).map((e) => e.id)]);
-        const of = (ids, key) => { const i = ids.indexOf(last.id), no = new Set(S.no[key] || []), seen = new Set(skip); return [...ids.slice(i + 1), ...ids.slice(0, Math.max(0, i))].filter((id) => !seen.has(id) && !no.has(id) && byId.has(id) && seen.add(id)); };
+        const of = (ids, key, id = last.id) => { const i = ids.indexOf(id), no = new Set(S.no[key] || []), seen = new Set(skip); return [...ids.slice(i + 1), ...ids.slice(0, Math.max(0, i))].filter((id) => !seen.has(id) && !no.has(id) && byId.has(id) && seen.add(id)); };
+        if (last === all[0] && viaOn(last)) {
+          const v = S.via, o = S.orders[v.key]; S.list.slice(0, S.done).forEach((e) => { if ((e.p || 0) >= v.t) skip.add(e.id); }); skip.add(v.id);
+          S.src = v.key; S.from = o.name; found = true;
+          S.rest = of(o.ids, v.key, v.id).map((id) => old.get(id) || { u: newU(), id }); break;
+        }
         const o = last.src && S.orders[last.src], h = homeOf(trOf(last)), home = h ? h.tracks.filter((tr) => tr.id && canAdd(tr)).map((tr) => tr.id) : [], tag = o && o.ids.includes(last.id) && o.ids.length > 1;
         if (!tag && home.length < 2) continue;
         const isTag = !!tag, ids = tag ? of(o.ids, last.src) : of(home, ""); // (all of the tag in the list already: nothing follows, not the thread instead)
@@ -72,7 +89,7 @@ const PL = window.PL = (() => {
     if (t.shuffle || !(t.kind === "tag" || t.mix)) { if (!t.shuffle) forget("", t); return ""; }
     let l = t; if (!t.mix && threads.includes(t)) { const x = tagPlaylist(t); if (x.tracks.some((tr) => tr.id === id)) l = x; } // (as its page shows it)
     const key = "tag:" + (t.name || ""); S.orders[key] = { name: t.name || "the list", ids: l.tracks.filter((tr) => tr.id && canAdd(tr)).map((tr) => tr.id) }; delete S.no[key];
-    const used = new Set([key, ...S.list.map((e) => e.src)]); for (const k of Object.keys(S.orders)) if (!used.has(k)) { delete S.orders[k]; delete S.no[k]; }
+    const used = new Set([key, S.via && S.via.key, ...S.list.map((e) => e.src)]); for (const k of Object.keys(S.orders)) if (!used.has(k)) { delete S.orders[k]; delete S.no[k]; }
     return key;
   }
   const forget = (key, t) => { const ids = new Set(t.tracks.map((tr) => tr.id)); if (S.no[key]) S.no[key] = S.no[key].filter((id) => !ids.has(id)); }; // (a track pressed there again: what was taken out may come back)
@@ -352,17 +369,19 @@ const PL = window.PL = (() => {
   /* ---- the panel ---- */
   const mins = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
   let sel = null;
-  /* "Playlist" pressed: the automatic tags instead of the ones put on by hand; back after a minute, and when the playlist opens or closes */
-  let autoT = false, autoTime = null;
-  function flipTags(on) { clearTimeout(autoTime); if (on) autoTime = setTimeout(() => { flipTags(false); draw(true); }, 60000); autoT = on; }
-  const heading = () => (level() <= 2 ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(autoT), "aria-label": "Playlist, automatic tags under the tracks", onclick: () => { flipTags(!autoT); draw(true); } }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"));
+  /* "Playlist" pressed: the genres instead of the tags; back after a minute, and when the playlist opens or closes */
+  let byGenre = false, byGenreime = null;
+  function flipTags(on) { clearTimeout(byGenreime); if (on) byGenreime = setTimeout(() => { flipTags(false); draw(true); }, 60000); byGenre = on; }
+  const genresAt = (tr) => { const x = extra[tr.url] || {}; return x.gm || (x.g || []).map(sameGenre); };
+  const heading = () => (level() <= 2 ? el("button", { type: "button", class: "pl-title", "aria-pressed": String(byGenre), "aria-label": "Playlist, genres under the tracks", onclick: () => { flipTags(!byGenre); panel.querySelectorAll(".pl-scr").forEach((n) => { n.scrollLeft = 0; }); draw(true); } }, el("b", {}, "Playlist")) : el("b", {}, "Playlist"));
   const dot = () => el("span", { class: "pl-dot" }, "·");
   const word = (name, fn) => el("button", { type: "button", class: "pl-word", onclick: (e) => { e.stopPropagation(); sel = null; fn(); } }, name);
 
   function row(e, st, no) { // (st: played, now, next or rest; no: its number among those to come)
-    const tr = trOf(e), x = info(tr), u = e.u, ph = phone(), dur = lenOf(tr) ? fmtTime(lenOf(tr)) : "", tags = level() <= 3, tg = tags ? shownTags(tr).filter((g) => !isPlaylist(g) && isAutoTag(g) === autoT).map((g) => el("span", { class: "pl-tg" }, g)) : [], len = tags ? [el("span", { class: "pl-dur" }, dur), ...tg] : dur, now = st === "now"; // (the length and the tags; without a login no tags are shown anywhere)
+    const tr = trOf(e), x = info(tr), u = e.u, ph = phone(), dur = lenOf(tr) ? fmtTime(lenOf(tr)) : "", tags = level() <= 3, names = !tags ? [] : byGenre ? [...new Set(genresAt(tr))] : shownTags(tr).filter((g) => !isPlaylist(g) && !isAutoTag(g)), here = st === "now" && active(), via = here && viaOn(lastOf()) ? S.via.key : "",
+      tg = names.map((g) => (here ? el("button", { type: "button", class: "pl-tg", "aria-pressed": String(via === (byGenre ? "genre:" : "tag:") + g), "aria-label": "Then from " + g, onclick: (ev) => { ev.stopPropagation(); pickTag(g); } }, g) : el("span", { class: "pl-tg" }, g))), len = tags ? [el("span", { class: "pl-dur" }, dur), ...tg] : dur, now = st === "now"; // (the length and the tags; without a login no tags are shown anywhere)
     const sub = e.gone ? [el("span", {}, "Removed"), word("Undo", () => undo(u)), count(e.gone)]
-      : now ? el("span", { class: "pl-tags" }, el("span", { class: "pl-time pl-dur" }, dur), tg)
+      : now ? el("span", { class: "pl-tags" }, el("span", { class: "pl-time pl-dur" }, dur), tg.length ? el("span", { class: "pl-scr" }, tg) : null)
       : [el("span", { class: "pl-len" }, len), el("span", { class: "pl-words" }, st === "rest" ? [word("Add", () => adopt(u)), word("Remove", () => remove(u))] : [word("Play next", () => next(u)), // (a played one can only be played again)
           st === "next" ? [word("Remove", () => remove(u)), el("span", { class: "pl-word pl-move", "data-grip": "" }, "Move")] : null].flat())];
     const press = () => (now ? toggle() : start(u, true)); // (the one playing: pause, and play on)
@@ -573,10 +592,12 @@ const PL = window.PL = (() => {
     const before = soft ? looks(states1) : new Map(); shown = states1;
     const list = el("div", { class: "pl-list" }, rows.map((e) => { const s = st(e); return row(e, s, s === "next" && !e.gone ? ++no : 0); }),
       rest.length ? [el("div", { class: "pl-from pl-from-head" }, el("span", {}, "Then from " + S.from), el("span", { class: "pl-from-btns" }, word("Add all", () => adoptAll(false)), some ? word("Add with tags", () => adoptAll(true)) : null)), ...rest.map((e) => row(e, "rest", 0)), follows.length > rest.length ? el("div", { class: "pl-from" }, `and ${(follows.length - rest.length).toLocaleString("en")} more`) : null] : null, empty ? el("p", { class: "pl-empty" }, "Nothing here yet. Tap a track to add it, tap it twice to play it.") : null);
+    const was0 = panel.querySelector(".pl-row.now"), at1 = was0 && was0.querySelector(".pl-scr"), at1Left = at1 ? at1.scrollLeft : 0; // (its tags stay where they were moved to)
     panel.replaceChildren(el("div", { class: "pl-head" }, heading(), el("span", { class: "pl-sum" },
       sum.length ? [`${sum.length} ${sum.length === 1 ? "track" : "tracks"}`, dot(), mins(sum.reduce((a, e) => a + (lenOf(trOf(e)) || 0), 0)), lb || cleared || clearable().length ? dot() : null] : cleared ? ["Playlist cleared", dot()] : null, ...(cleared && !coming.length ? [] : [lb, lb && (cleared || clearable().length) ? dot() : null]),
       cleared ? [count(cleared.ts), word("Undo", unclear)] : clearable().length ? word("Clear", clear) : null)), el("p", { class: "pl-note", hidden: !note }, note), list); // (Undo comes where Clear was)
     panel.hidden = false;
+    const scr = list.querySelector(".pl-row.now .pl-scr"); if (scr && at1Left && was0.dataset.u === scr.closest(".pl-row").dataset.u) scr.scrollLeft = at1Left;
     placeSidePanel(panel);
     if (list.scrollHeight > list.clientHeight + 1 || (ph && list.querySelector(".pl-row.played"))) { // (room below, so the one playing, or the first to come, can be at the top)
       const n = headOf(list);

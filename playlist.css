@@ -137,9 +137,18 @@ body.pl-playlist .tg-card:is(:hover, :focus-within, .kb-on) .pl-tag, body.pl-pla
 /* the tags under the tracks look as they do everywhere: dotted, apart from each other (only smaller) */
 .pl-panel .pl-row .pl-sub .pl-tg { display: inline; }
 .pl-panel .pl-row .pl-sub .pl-dur { display: inline; }
-.pl-panel .pl-row .pl-sub .pl-dur:not(:empty):has(+ .pl-tg)::after { content: "·"; margin: 0 6px; }
+.pl-panel .pl-row .pl-sub .pl-dur:not(:empty):has(+ :is(.pl-tg, .pl-scr))::after { content: "·"; margin: 0 6px; }
 .pl-panel .pl-row .pl-sub .pl-tg { margin-right: 8px; color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .pl-panel .pl-row .pl-sub .pl-tg:last-child { margin-right: 0; }
+/* the one playing: the length stays, its tags can be moved sideways when they're too long, and pressed (what follows comes from that tag then) */
+.pl-panel .pl-row.now .pl-sub > .pl-tags { display: flex; align-items: baseline; overflow: visible; touch-action: auto; }
+.pl-panel .pl-row.now .pl-sub .pl-dur { flex: none; }
+.pl-panel .pl-row.now .pl-scr { flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; white-space: nowrap; text-overflow: clip; scrollbar-width: none; padding: 5px 0; margin: -5px 0; }
+.pl-panel .pl-row.now .pl-scr::-webkit-scrollbar { display: none; }
+.pl-row.now button.pl-tg { all: unset; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pl-panel .pl-row.now .pl-sub button.pl-tg:hover { color: var(--text); }
+.pl-panel .pl-row.now .pl-sub button.pl-tg[aria-pressed="true"] { color: var(--jade); }
+.pl-row.now button.pl-tg:focus-visible { outline: 2px solid var(--jade); outline-offset: -1px; }
 .pl-from-btns .pl-word { font-size: 11.5px; }
 
 /* the heading: press for the automatic tags */
