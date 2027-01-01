@@ -3534,3 +3534,4 @@
 {"action": "delete", "thread": "p1798732009", "id": "t1798734528_0", "ts": 1798734612, "url": "https://www.youtube.com/watch?v=13WAhlE02ew", "title": "Frou Frou - Let Go (2002)"}
 {"action": "tag", "ids": ["t1798732009_0"], "add": ["euphoric"], "remove": [], "ts": 1798734781}
 {"action": "tag", "ids": ["t2908618719154833_0"], "add": ["plays on youtube only"], "remove": [], "ts": 1798834529, "auto": "player", "via": "password"}
+{"action": "tag", "ids": ["t2880687831947922_0"], "add": ["synth pop"], "remove": [], "ts": 1798836074, "via": "password"}
