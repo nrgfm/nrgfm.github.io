@@ -4668,9 +4668,9 @@ document.addEventListener("keydown", (e) => {
   if (t.closest && t.closest("input:not([type=range]), textarea, select, [contenteditable]")) return; // the sliders don't keep the keys
   if ($("#dock").hidden) return;
   if (e.code === "Space") { e.preventDefault(); if (!$("#playBtn").disabled) $("#playBtn").click(); }
-  else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !IOS) { // volume in steps of 5
+  else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !IOS) { // volume in steps of 1 (held down: it keeps going)
     e.preventDefault();
-    const v = Math.max(0, Math.min(100, volume + (e.key === "ArrowUp" ? 5 : -5)));
+    const v = Math.max(0, Math.min(100, volume + (e.key === "ArrowUp" ? 1 : -1)));
     $("#vol").value = v; $("#vol").dispatchEvent(new Event("input")); flashBtn($("#volWrap"), "lit", 900); // (the number and speaker light up while the keys change it)
   }
   else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && adapter && adapter.controllable) {
