@@ -14,12 +14,12 @@
    POST /passwords (key)  {level2, level3}: set (or "" to turn off) the passwords
    GET  /passwords (key)  which are set
    GET  /logins   (key)  the logins (?days=)
-   POST /lookup/up   (key, or the phone's upload key: Authorization: Upload …) one image or video (the body itself, or
+   POST /lookup/up   (key, level 2, or the phone's upload key: Authorization: Upload …) one image or video (the body itself, or
                   form fields "file"): saved in R2 (bucket nrgfm-lookup); the artist and title in it are read by Gemini
-   GET  /lookup      (key)  the saved images and videos, newest first, each with a link (src) that works for two days
+   GET  /lookup      (key, level 2)  the saved images and videos, newest first, each with a link (src) that works for two days
    GET  /lookup/img  (that link: ?id=&e=&s=) one image or video (videos: in parts, as the browser asks)
-   POST /lookup/set  (key)  {id, done}, {id, lines} (corrected by hand: [{t, e}]) or {id, final} (the search typed together)
-   POST /lookup/read (key, or the upload key)  {id}: read the lines of text in it (answers when done)
+   POST /lookup/set  (key, level 2)  {id, done}, {id, lines} (corrected by hand: [{t, e}]) or {id, final} (the search typed together)
+   POST /lookup/read (key, level 2, or the upload key)  {id}: read the lines of text in it (answers when done)
    POST /lookup/del  (key)  {id}: deleted for good (the image too). Everything marked done is deleted every night (cron)
    POST /lookup/key  (key)  a new upload key for the phone (the old one stops working); shown once
    "key": the site's GitHub key (Authorization: Bearer …), accepted when it can write to the nrgfm repository. */
@@ -71,6 +71,7 @@ async function session(req, env) {
   const row = await env.DB.prepare("SELECT level, who, exp FROM sessions WHERE h = ?1").bind(await sha(t)).first();
   return row && row.exp > Math.floor(Date.now() / 1000) ? row : null;
 }
+const level2 = async (req, env) => { if (!/^Session\s/i.test(req.headers.get("Authorization") || "")) return false; const s = await session(req, env); return !!s && s.level === 2; };
 /* Lookup: read the songs in a screenshot or photo with Gemini (the repository's GEMINI_API_KEY, as the Worker secret GEMINI_KEY) */
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta/";
 let models = null, goodModel = null; // (the model that answered last is asked first)
@@ -337,7 +338,7 @@ export default {
           const k = auth.replace(/^Upload\s+/i, "").trim(), row = await env.DB.prepare("SELECT v FROM settings WHERE k = 'upkey'").first();
           if (!k || !row || row.v !== (await sha(k))) return json(req, { error: "wrong upload key" }, 401);
           src = "phone";
-        } else if (!(await isOwner(req))) return json(req, { error: "key needed" }, 401);
+        } else if (!(await level2(req, env)) && !(await isOwner(req))) return json(req, { error: "key needed" }, 401);
         if (!env.SHOTS) return json(req, { error: "no image storage on the server yet" }, 503);
         const r = await saveImages(req, env, ctx, src);
         // (from the phone: read right away, not only once the Lookup page is opened; what this doesn't finish, the
@@ -364,7 +365,8 @@ export default {
         const p = await req.json().catch(() => ({})), id = str(p.id, 80);
         return id ? json(req, await readImage(env, id)) : json(req, { error: "id?" }, 400);
       }
-      if (!(await isOwner(req))) return json(req, { error: "key needed" }, 401);
+      const may2 = ["/lookup", "/lookup/set", "/lookup/read"].includes(path) && (await level2(req, env)); // (a level 2 login: all of Identify but deleting and the phone's key)
+      if (!may2 && !(await isOwner(req))) return json(req, { error: "key needed" }, 401);
       if (path.startsWith("/lookup")) {
         if (!env.SHOTS) return json(req, { error: "no image storage on the server yet" }, 503);
         if (path === "/lookup" && req.method === "GET") {

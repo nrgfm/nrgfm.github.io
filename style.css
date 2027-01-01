@@ -1257,7 +1257,7 @@ html.inner-scroll { color-scheme: dark; }
 .thread.active .scroll-list.open { overscroll-behavior: auto !important; }
 
 /* Activity (only with the key): the days with plays, the devices, then one row per play */
-body:not(.key) .owner-only, body:not(.key) .key-only { display: none !important; }
+body:not(.can-add) .edit-only, body:not(.key) .owner-only, body:not(.key) .key-only { display: none !important; }
 .view-activity { position: sticky; top: var(--top-h, 60px); z-index: 4; background: var(--bg); border-bottom: 1px dotted var(--dots, var(--line-strong)); padding-bottom: 10px; }
 .act-days { justify-content: flex-start; gap: 0 18px; overflow-x: auto; scrollbar-width: none; font-size: 15px; }
 .act-days::-webkit-scrollbar { display: none; }

@@ -2299,7 +2299,7 @@ function session() { try { const s = JSON.parse(localStorage.getItem(SESSION_KEY
 const keyHidden = () => { try { return !!getToken() && !phone() && localStorage.getItem("nrgfm-key-hidden") === "1"; } catch { return false; } }; // the key's lock "closed": no tags under the tracks (all else stays)
 function level() { return getToken() ? 1 : (session() || {}).level || 4; }
 const canEdit = () => level() <= 2;
-const VIEW_LEVEL = { tagged: 3, tags: 3, tag: 3, history: 3, genres: 3, activity: 1, lookup: 1, mixes: 2, tagsold: 1, tagsrows: 1, threadsold: 1 }; // the highest level that may open each page (others: all)
+const VIEW_LEVEL = { tagged: 3, tags: 3, tag: 3, history: 3, genres: 3, activity: 1, lookup: 2, mixes: 2, tagsold: 1, tagsrows: 1, threadsold: 1 }; // the highest level that may open each page (others: all)
 const viewAllowed = (v, lv = level()) => lv <= (VIEW_LEVEL[v] || 4);
 let shownLevel = null, levelTimer = null;
 function updateCanAdd() {
@@ -2320,6 +2320,7 @@ function applyLevel() {
   if (before === null || before === lv) return;
   for (const t of threads) for (const tr of t.tracks) { tr._hay = null; tr._f = null; } // (search reads tags and notes again)
   refreshTags();
+  if (view === "lookup" && !viewAllowed(view)) { renderLookup(); return; } // (logged out: the images go)
   if (!viewAllowed(view)) return; // a page this level can't open stays as it is (its tags hidden) until you go elsewhere
   const y = scroller() === window ? scrollY : document.body.scrollTop;
   if (view === "tag" && !tagVisible(tagPageName || "")) { $("#threads").querySelectorAll(".tag-wrap").forEach((w) => w.replaceChildren()); document.querySelectorAll(".tp-back-arrow").forEach((a) => a.remove()); return; }
@@ -5137,22 +5138,23 @@ document.addEventListener("click", (e) => {
   checkSetupHash();
 })();
 
-/* Lookup (key only): screenshots and photos of songs to look up later. They come from the phone's share sheet (the
+/* Lookup (key, and level 2 without Delete): screenshots and photos of songs to look up later. They come from the phone's share sheet (the
    "Save to nrgfm" shortcut, with the upload key made here) or from Upload / dragging / pasting here. The artist and
    title in each are read on the Activity server; Youtube and Google search for them, Add opens Add track with them. */
 const lk = { items: [], used: 0, max: 0, phoneKey: false, reads: true, done: false, token: 0, head: el("div", { class: "act-head lk-head" }), poll: null, newKey: null };
-const lkApi = (path, body) => fetch(ACT_URL + path, body === undefined ? { headers: { Authorization: "Bearer " + getToken() } }
-  : { method: "POST", headers: { Authorization: "Bearer " + getToken(), "Content-Type": "text/plain" }, body: JSON.stringify(body) })
+const lkAuth = () => (getToken() ? "Bearer " + getToken() : "Session " + (session() || {}).token); // (the key, or a level 2 login)
+const lkApi = (path, body) => fetch(ACT_URL + path, body === undefined ? { headers: { Authorization: lkAuth() } }
+  : { method: "POST", headers: { Authorization: lkAuth(), "Content-Type": "text/plain" }, body: JSON.stringify(body) })
   .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "The Activity server answered " + r.status + "."); return d; });
 const lkFile = el("input", { type: "file", accept: "image/*,video/*", multiple: true, hidden: true, onchange: (e) => { lkUpload([...e.target.files]); e.target.value = ""; } });
 document.body.append(lkFile);
 async function lkUpload(files) {
   files = files.filter((f) => f && /^(image|video)\//.test(f.type || "image/"));
-  if (!files.length || !getToken() || !ACT_URL) return;
+  if (!files.length || !canEdit() || !ACT_URL) return;
   lk.uploading = (lk.uploading || 0) + files.length; drawLookupHead();
   for (const f of files) {
     try {
-      const r = await fetch(ACT_URL + "/lookup/up", { method: "POST", headers: { Authorization: "Bearer " + getToken(), "Content-Type": f.type || "application/octet-stream" }, body: f });
+      const r = await fetch(ACT_URL + "/lookup/up", { method: "POST", headers: { Authorization: lkAuth(), "Content-Type": f.type || "application/octet-stream" }, body: f });
       if (!r.ok) { const d = await r.json().catch(() => ({})); lk.error = d.error || "Upload failed (" + r.status + ")."; }
     } catch { lk.error = "Upload failed: no connection."; }
     lk.uploading--;
@@ -5163,7 +5165,7 @@ async function lkUpload(files) {
 async function renderLookup() {
   const list = $("#threads"), token = ++lk.token;
   clearTimeout(lk.poll);
-  if (!getToken()) { lk.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "Identify is only shown on a device with the key.")); return; }
+  if (!canEdit()) { lk.items = []; lk.open.clear(); lk.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "Identify is only shown after logging in.")); return; }
   if (!ACT_URL) { lk.head.replaceChildren(); list.replaceChildren(el("p", { class: "view-note" }, "The Activity server isn't set up yet.")); return; }
   if (!lk.items.length) list.replaceChildren(el("p", { class: "view-note" }, "Loading…"));
   let d;
@@ -5284,7 +5286,7 @@ function lkItemNode(x) {
             b.classList.add("saving"); // (blue until it's saved)
             x.done = x.done ? 0 : 1; lk.open.delete(x.id); await lkSave(x, { done: !!x.done }); drawLookupHead(); drawLookupList();
           } }, x.done ? "Not identified" : "Identified"),
-          del))));
+          level() === 1 ? del : null))));
 }
 /* draw one item again (keeps what's being typed in it); opened: brought to the top of the page */
 function lkReplace(x, scroll) {
@@ -5345,16 +5347,16 @@ addEventListener("keydown", (e) => {
   for (const id of [...lk.open]) { lk.open.delete(id); const x = lk.items.find((y) => y.id === id); if (x) lkReplace(x); }
 });
 /* Lookup on the computer: drop images anywhere on the page, or paste one */
-addEventListener("dragover", (e) => { if (view === "lookup" && getToken() && [...(e.dataTransfer?.items || [])].some((i) => i.kind === "file")) { e.preventDefault(); document.body.classList.add("lk-drop"); } });
+addEventListener("dragover", (e) => { if (view === "lookup" && canEdit() && [...(e.dataTransfer?.items || [])].some((i) => i.kind === "file")) { e.preventDefault(); document.body.classList.add("lk-drop"); } });
 addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("lk-drop"); });
 addEventListener("drop", (e) => {
   document.body.classList.remove("lk-drop");
-  if (view !== "lookup" || !getToken()) return;
+  if (view !== "lookup" || !canEdit()) return;
   const files = [...(e.dataTransfer?.files || [])];
   if (files.length) { e.preventDefault(); lkUpload(files); }
 });
 addEventListener("paste", (e) => {
-  if (view !== "lookup" || !getToken() || (e.target && e.target.closest && e.target.closest("input, textarea"))) return;
+  if (view !== "lookup" || !canEdit() || (e.target && e.target.closest && e.target.closest("input, textarea"))) return;
   const files = [...(e.clipboardData?.files || [])];
   if (files.length) { e.preventDefault(); lkUpload(files); }
 });
